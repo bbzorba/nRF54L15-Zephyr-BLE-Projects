@@ -82,7 +82,7 @@ help:
 	@echo "  build             - build the selected application"
 	@echo "  flash             - flash the DK (west flash --runner $(FLASH_RUNNER))"
 	@echo "  build-flash       - build then flash"
-	@echo "  monitor           - serial console on PORT (Ctrl+] to exit)"
+	@echo "  monitor           - picocom on PORT=$(PORT) (Ctrl+A Ctrl+X to exit, MONITOR_LOG=file to save)"
 	@echo "  flashmonitor-auto - build, flash, then monitor"
 	@echo "  clean / pristine  - delete build dir / force a pristine rebuild"
 	@echo "  menuconfig        - Kconfig menuconfig for the selected app"
@@ -212,10 +212,15 @@ debug: clean build
 	@echo ">>> Build ready. Press F5 in VS Code to start the debug session."
 
 # ------------------------------------------------------------ serial / USB
-monitor: $(VENV_MARKER)
-	@test -e "$(PORT)" || { echo "ERROR: $(PORT) not found. Attach the board to WSL (make usb-list / usb-attach) or pass PORT=..."; $(MAKE) --no-print-directory ports; exit 1; }
-	@echo ">>> Serial monitor on $(PORT) @ $(BAUD) (Ctrl+] to exit)"
-	$(PYTHON) -m serial.tools.miniterm --raw --eol LF "$(PORT)" $(BAUD)
+# Serial console with picocom (exit: Ctrl+A Ctrl+X).
+# MONITOR_LOG=file.log also saves the session to a file.
+MONITOR_LOG ?=
+
+monitor:
+	@command -v picocom >/dev/null || { echo "ERROR: picocom not installed: sudo apt install picocom"; exit 1; }
+	@test -e "$(PORT)" || { echo "ERROR: $(PORT) not found. Attach the board to WSL (make usb-autoattach-on / usb-attach) or pass PORT=..."; $(MAKE) --no-print-directory ports; exit 1; }
+	@echo ">>> picocom on $(PORT) @ $(BAUD) (exit: Ctrl+A Ctrl+X)"
+	picocom -b $(BAUD) $(if $(MONITOR_LOG),--logfile $(MONITOR_LOG)) $(PORT)
 
 ports:
 	@echo "Serial ports visible in WSL:"

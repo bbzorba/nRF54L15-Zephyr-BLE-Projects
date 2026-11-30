@@ -23,3 +23,6 @@ tools/*/
 
 # Archived STM32F4 workspace (local only; delete when no longer needed)
 _old_stm32_workspace/
+
+# Serial session logs (make monitor MONITOR_LOG=...)
+*.log

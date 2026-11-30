@@ -8,6 +8,8 @@
 #include <zephyr/kernel.h>
 #include <zephyr/drivers/gpio.h>
 #include <zephyr/sys/printk.h>
+#include <zephyr/bluetooth/bluetooth.h>
+#include <zephyr/bluetooth/addr.h>
 
 /* The devicetree node identifier for the "led0" alias. */
 #define LED0_NODE DT_ALIAS(led0)
@@ -51,6 +53,30 @@ static void set_all_leds(int value)
 	for (size_t i = 0; i < ARRAY_SIZE(leds); i++) {
 		(void)gpio_pin_set_dt(&leds[i], value);
 	}
+}
+
+/*
+ * Bring up the BLE stack (host + SoftDevice Controller) but leave it idle:
+ * no advertising, scanning or connections. To talk to another BLE device
+ * later, call bt_le_adv_start() (peripheral) or bt_le_scan_start() (central)
+ * after this - see applications/ble_nus_peripheral_nrf54l15.
+ */
+static int ble_init(void)
+{
+	bt_addr_le_t addr;
+	size_t count = 1;
+	char addr_str[BT_ADDR_LE_STR_LEN];
+	int err = bt_enable(NULL);
+
+	if (err) {
+		printk("BLE: bt_enable failed (err %d)\n", err);
+		return err;
+	}
+
+	bt_id_get(&addr, &count);
+	bt_addr_le_to_str(&addr, addr_str, sizeof(addr_str));
+	printk("BLE: ready, identity %s (idle: not advertising/scanning)\n", addr_str);
+	return 0;
 }
 
 static void button_ISR(const struct device *dev, struct gpio_callback *cb, uint32_t pins)
@@ -107,6 +133,9 @@ int main(void)
 		printf("Failed to configure button press interrupt (err %d)\n", ret);
 		return 0;
 	}
+
+	/* BLE failure is reported but does not stop the button/LED demo. */
+	(void)ble_init();
 
 	printk("Sleep demo started. Waiting for button press...\n");
 

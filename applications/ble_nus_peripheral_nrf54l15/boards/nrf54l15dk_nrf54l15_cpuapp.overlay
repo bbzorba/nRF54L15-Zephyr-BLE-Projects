@@ -1,0 +1,60 @@
+/*
+ * Devicetree overlay for the nRF54L15 DK (nrf54l15dk/nrf54l15/cpuapp).
+ *
+ * Zephyr picks this file up automatically because its name matches the board
+ * target (boards/<board>_<soc>_<cpu>.overlay). It is applied on top of:
+ *   zephyr/dts/vendor/nordic/nrf54l_05_10_15.dtsi            SoC: radio, UARTs, GPIO...
+ *   zephyr/dts/arm/nordic/nrf54l_05_10_15_cpuapp.dtsi        app core defaults
+ *   zephyr/boards/nordic/nrf54l15dk/nrf54l15dk_common.dtsi   DK LEDs / buttons
+ *   zephyr/boards/nordic/nrf54l15dk/nrf54l_05_10_15_cpuapp_common.dtsi  DK console
+ * The merged result of a build is in build/<app>/zephyr/zephyr.dts.
+ *
+ * Most of what is below matches the board defaults; it is spelled out here so
+ * the hardware this BLE application depends on is visible in one place.
+ *
+ * BLE data path:
+ *   app (main.c) -> Zephyr BT host + NUS GATT service
+ *     -> HCI (in-memory, no UART)  -> SoftDevice Controller (bt_hci_sdc)
+ *     -> MPSL radio scheduler      -> RADIO peripheral (2.4 GHz)  ~~~>  ESP32-C6
+ */
+
+/ {
+	chosen {
+		/* BLE link layer: Nordic SoftDevice Controller (CONFIG_BT_LL_SOFTDEVICE). */
+		zephyr,bt-hci = &bt_hci_sdc;
+		/* Logging / printk console: UART20 -> J-Link VCOM1 (/dev/ttyACM1, COM24). */
+		zephyr,console = &uart20;
+	};
+};
+
+/* 2.4 GHz radio used by the BLE controller. */
+&radio {
+	status = "okay";
+};
+
+/* Nordic SoftDevice Controller (closed-source, Bluetooth-qualified). */
+&bt_hci_sdc {
+	status = "okay";
+};
+
+/* Zephyr's open-source link layer: not used (only one controller may be enabled). */
+&bt_hci_controller {
+	status = "disabled";
+};
+
+/* IEEE 802.15.4 (Thread/Zigbee) shares the radio; not used by this app. */
+&ieee802154 {
+	status = "disabled";
+};
+
+/* Console UART: 115200 8N1, no flow control (TX P1.04, RX P1.05). */
+&uart20 {
+	status = "okay";
+	current-speed = <115200>;
+};
+
+/*
+ * LEDs (led0..led3) and buttons (button0..button3) come from the board's
+ * gpio-leds / gpio-keys nodes and are used through the DK library
+ * (CONFIG_DK_LIBRARY), so nothing needs to be added for them here.
+ */

@@ -15,7 +15,7 @@ Zephyr / nRF Connect SDK workspace for the **nRF54L15 DK**, developed on
 | App | What it does |
 |---|---|
 | `ble_nus_peripheral_nrf54l15` | BLE peripheral with the Nordic UART Service. A central (e.g. ESP32-C6-DevKitC) sends `ping n`, the DK answers `pong n` and notifies button presses. See its README for the GATT/message spec. |
-| `Intr_Btn_LED_Blink` | Plain GPIO button/LED demo (`led0..3`, `sw0`). |
+| `Intr_Btn_LED_Blink` | Interrupt-driven button/LED demo (`led0..3`, `sw0`). BLE stack is enabled and initialised for future use but idle (no advertising/connections). |
 
 ## First-time setup (WSL2)
 
@@ -59,7 +59,7 @@ Manager carries the app console).
 ```sh
 make                 # build the app selected at the top of the Makefile
 make flash           # west flash --runner jlink
-make monitor         # serial console, PORT=/dev/ttyACM1 by default
+make monitor         # picocom on /dev/ttyACM1 (exit Ctrl+A Ctrl+X)
 make build APP=Intr_Btn_LED_Blink   # build another app
 make help            # all targets
 ```
@@ -79,9 +79,8 @@ The DK shows up as two ports; the app console is the *second* one:
 Any terminal works (only one program can hold the port at a time):
 
 ```sh
-make monitor                                   # miniterm, exit Ctrl+]
-picocom -b 115200 /dev/ttyACM1                 # exit Ctrl+A Ctrl+X
-picocom -b 115200 --logfile ble.log /dev/ttyACM1   # ...and save to a file
+make monitor                                   # = picocom -b 115200 /dev/ttyACM1, exit Ctrl+A Ctrl+X
+make monitor MONITOR_LOG=ble.log               # ...and save the session to a file
 minicom -D /dev/ttyACM1 -b 115200              # exit Ctrl+A X
 screen /dev/ttyACM1 115200                     # exit Ctrl+A K
 make monitor-win                               # Windows side (COM24), if not attached to WSL
@@ -116,6 +115,34 @@ make ble-test BLE_TEST_ARGS="--listen 15"      # then press DK buttons
 
 Phone alternative: *nRF Connect for Mobile* → connect to `nRF54L15-BLE` →
 Nordic UART Service → enable TX notifications, write text to RX.
+
+## Devicetree and how BLE is enabled
+
+Hardware is described by devicetree. For `nrf54l15dk/nrf54l15/cpuapp` the
+layers are (lowest first):
+
+| File | Contents |
+|---|---|
+| `zephyr/dts/vendor/nordic/nrf54l_05_10_15.dtsi` | SoC peripherals: `radio` with `bt_hci_sdc` / `bt_hci_controller`, UARTs, GPIO |
+| `zephyr/dts/arm/nordic/nrf54l_05_10_15_cpuapp.dtsi` | App core: enables `bt_hci_sdc`, `chosen zephyr,bt-hci` |
+| `zephyr/boards/nordic/nrf54l15dk/nrf54l15dk_common.dtsi` | DK LEDs, buttons, aliases (`led0..3`, `sw0..3`) |
+| `zephyr/boards/nordic/nrf54l15dk/nrf54l_05_10_15_cpuapp_common.dtsi` | DK console (`uart20`), radio enabled |
+| `applications/<app>/boards/nrf54l15dk_nrf54l15_cpuapp.overlay` | **This repo:** per-app overrides, picked up automatically by name |
+
+The merged result of a build is `build/<app>/zephyr/zephyr.dts` (each property
+is annotated with the file that set it); the final Kconfig is
+`build/<app>/zephyr/.config`.
+
+BLE needs both halves:
+
+- **Devicetree** (`boards/*.overlay`): `&radio` and `&bt_hci_sdc` okay,
+  `chosen { zephyr,bt-hci = &bt_hci_sdc; }`, Zephyr's own link layer
+  (`&bt_hci_controller`) disabled.
+- **Kconfig** (`prj.conf`): `CONFIG_BT=y` (host stack) and
+  `CONFIG_BT_LL_SOFTDEVICE=y` (Nordic SoftDevice Controller), plus the role
+  (`CONFIG_BT_PERIPHERAL` / `CONFIG_BT_CENTRAL`) and services (e.g. `CONFIG_BT_NUS`).
+- **Code**: `bt_enable()`, then `bt_le_adv_start()` (peripheral) or
+  `bt_le_scan_start()` (central).
 
 ## Debugging
 

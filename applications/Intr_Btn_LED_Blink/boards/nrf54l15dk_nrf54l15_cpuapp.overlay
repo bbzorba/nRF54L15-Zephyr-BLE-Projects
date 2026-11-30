@@ -1,0 +1,64 @@
+/*
+ * Devicetree overlay for the nRF54L15 DK (nrf54l15dk/nrf54l15/cpuapp).
+ *
+ * Zephyr picks this file up automatically because its name matches the board
+ * target (boards/<board>_<soc>_<cpu>.overlay). It is applied on top of:
+ *   zephyr/dts/vendor/nordic/nrf54l_05_10_15.dtsi            SoC: radio, UARTs, GPIO...
+ *   zephyr/dts/arm/nordic/nrf54l_05_10_15_cpuapp.dtsi        app core defaults
+ *   zephyr/boards/nordic/nrf54l15dk/nrf54l15dk_common.dtsi   DK LEDs / buttons
+ *   zephyr/boards/nordic/nrf54l15dk/nrf54l_05_10_15_cpuapp_common.dtsi  DK console
+ * The merged result of a build is in build/<app>/zephyr/zephyr.dts.
+ *
+ * Bluetooth LE is enabled and initialised (bt_enable) but stays idle: the app
+ * does not advertise, scan or connect. It is here so BLE can be added later
+ * without touching the hardware configuration
+ * (see applications/ble_nus_peripheral_nrf54l15 for a working example).
+ *
+ * BLE data path:
+ *   app -> Zephyr BT host -> HCI (in-memory) -> SoftDevice Controller (bt_hci_sdc)
+ *       -> MPSL radio scheduler -> RADIO peripheral (2.4 GHz)
+ */
+
+/ {
+	chosen {
+		/* BLE link layer: Nordic SoftDevice Controller (CONFIG_BT_LL_SOFTDEVICE). */
+		zephyr,bt-hci = &bt_hci_sdc;
+		/* printf/printk console: UART20 -> J-Link VCOM1 (/dev/ttyACM1, COM24). */
+		zephyr,console = &uart20;
+	};
+
+	/* LEDs and buttons used by main.c (defined in nrf54l15dk_common.dtsi). */
+	aliases {
+		led0 = &led0;
+		led1 = &led1;
+		led2 = &led2;
+		led3 = &led3;
+		sw0 = &button0;
+	};
+};
+
+/* 2.4 GHz radio used by the BLE controller. */
+&radio {
+	status = "okay";
+};
+
+/* Nordic SoftDevice Controller (closed-source, Bluetooth-qualified). */
+&bt_hci_sdc {
+	status = "okay";
+};
+
+/* Zephyr's open-source link layer: not used (only one controller may be enabled). */
+&bt_hci_controller {
+	status = "disabled";
+};
+
+/* IEEE 802.15.4 (Thread/Zigbee) shares the radio; not used by this app. */
+&ieee802154 {
+	status = "disabled";
+};
+
+/* Console UART: 115200 8N1, no flow control (TX P1.04, RX P1.05). */
+&uart20 {
+	status = "okay";
+	current-speed = <115200>;
+};
