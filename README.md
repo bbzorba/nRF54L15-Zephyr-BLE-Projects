@@ -39,6 +39,11 @@ make usb-attach BUSID=<x-y>   # repeat after every replug / reboot
 make ports                    # should show two ttyACM ports
 ```
 
+**Without usbipd:** `make flash-win` flashes through the Windows J-Link install
+and `make monitor-win` reads the console from the Windows COM port
+(`WIN_COM=COM24` by default: the DK's *second* "JLink CDC UART Port" in Device
+Manager carries the app console).
+
 ## Build / flash / monitor
 
 ```sh
@@ -48,6 +53,59 @@ make monitor         # serial console, PORT=/dev/ttyACM1 by default
 make build APP=Intr_Btn_LED_Blink   # build another app
 make help            # all targets
 ```
+
+## Monitoring
+
+### UART console (logs from the DK)
+
+The app logs over **UART20 → J-Link VCOM1**, **115200 8N1, no flow control**.
+The DK shows up as two ports; the app console is the *second* one:
+
+| Where   | Port (J-Link interface 02)                                   |
+|---------|--------------------------------------------------------------|
+| WSL     | `/dev/ttyACM1` = `/dev/serial/by-id/usb-SEGGER_J-Link_*-if02` |
+| Windows | `COM24` (second "JLink CDC UART Port" in Device Manager)     |
+
+Any terminal works (only one program can hold the port at a time):
+
+```sh
+make monitor                                   # miniterm, exit Ctrl+]
+picocom -b 115200 /dev/ttyACM1                 # exit Ctrl+A Ctrl+X
+picocom -b 115200 --logfile ble.log /dev/ttyACM1   # ...and save to a file
+minicom -D /dev/ttyACM1 -b 115200              # exit Ctrl+A X
+screen /dev/ttyACM1 115200                     # exit Ctrl+A K
+make monitor-win                               # Windows side (COM24), if not attached to WSL
+```
+
+The console is output-only for this app (logging, no shell). Logs only print
+on events, so reset the board (or `make flash`) with the terminal open to see
+the boot banner:
+
+```
+*** Booting nRF Connect SDK v3.4.2 ***
+<inf> nus_peripheral: Bluetooth initialized
+<inf> nus_peripheral: Advertising as "nRF54L15-BLE"
+<inf> nus_peripheral: Connected: 8C:68:8B:E1:75:17 (public)
+<inf> nus_peripheral: RX from central: "ping 0"
+<inf> nus_peripheral: TX to central: "pong 0"
+```
+
+### BLE test from the PC (no ESP32 needed)
+
+`tools/ble_nus_test.py` acts as the central (like the ESP32-C6 will): it
+connects, sends `ping n`, checks each `pong n` and prints PASS/FAIL. WSL has
+no Bluetooth, so `make ble-test` runs it with Windows Python (it creates a
+venv with `bleak` in `%LOCALAPPDATA%\nus-ble-test-venv` on first use).
+Run it with a UART monitor open in a second terminal to see both sides:
+
+```sh
+make ble-test
+make ble-test BLE_TEST_ARGS="--count 20 --interval 0.2"
+make ble-test BLE_TEST_ARGS="--listen 15"      # then press DK buttons
+```
+
+Phone alternative: *nRF Connect for Mobile* → connect to `nRF54L15-BLE` →
+Nordic UART Service → enable TX notifications, write text to RX.
 
 ## Debugging
 

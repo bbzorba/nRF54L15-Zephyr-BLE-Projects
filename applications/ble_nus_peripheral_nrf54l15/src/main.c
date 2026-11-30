@@ -199,6 +199,30 @@ static void button_changed(uint32_t button_state, uint32_t has_changed)
 	}
 }
 
+/* ------------------------------------------------------------------ sending */
+
+/*
+ * One notification carries at most ATT_MTU - 3 bytes (20 with the default
+ * MTU of 23, up to 244 if the central negotiates a larger MTU), so longer
+ * messages are split into several notifications.
+ */
+static void send_msg(struct bt_conn *conn, const struct tx_msg *msg)
+{
+	uint32_t max_chunk = bt_nus_get_mtu(conn);
+
+	for (uint16_t off = 0; off < msg->len;) {
+		uint16_t n = MIN(msg->len - off, max_chunk);
+		int err = bt_nus_send(conn, (const uint8_t *)&msg->data[off], n);
+
+		if (err) {
+			LOG_WRN("NUS send failed (err %d) - notifications enabled?", err);
+			return;
+		}
+		off += n;
+	}
+	LOG_INF("TX to central: \"%.*s\"", msg->len, msg->data);
+}
+
 /* --------------------------------------------------------------------- main */
 
 int main(void)
@@ -242,13 +266,7 @@ int main(void)
 		/* Wait for something to send, but wake up regularly to blink LED0. */
 		if (k_msgq_get(&tx_queue, &msg, RUN_LED_BLINK) == 0) {
 			if (current_conn) {
-				err = bt_nus_send(current_conn, (const uint8_t *)msg.data, msg.len);
-				if (err) {
-					LOG_WRN("NUS send failed (err %d) - notifications enabled?",
-						err);
-				} else {
-					LOG_INF("TX to central: \"%.*s\"", msg.len, msg.data);
-				}
+				send_msg(current_conn, &msg);
 			}
 			continue;
 		}

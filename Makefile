@@ -12,6 +12,8 @@
 # WSL2 USB: attach the DK from Windows with usbipd-win first, e.g.
 #   make usb-list
 #   make usb-attach BUSID=2-3
+# ...or skip usbipd and use the Windows J-Link install + Windows COM port:
+#   make flash-win monitor-win
 # ============================================================
 
 # --- Select application to build (uncomment one) ---
@@ -35,6 +37,12 @@ PORT        ?= /dev/ttyACM1
 # west flash runner: jlink (SEGGER J-Link in WSL) or nrfutil (if installed)
 FLASH_RUNNER ?= jlink
 FLASH_ARGS  ?= --runner $(FLASH_RUNNER)
+
+# Fallback without usbipd: drive the J-Link through its Windows install and read
+# the console from the Windows COM port (VCOM1 of the DK, see Device Manager).
+JLINK_DEVICE ?= nRF54L15_M33
+WIN_JLINK   ?= $(shell ls -d "/mnt/c/Program Files/SEGGER"/JLink_V*/JLink.exe 2>/dev/null | sort -V | tail -1)
+WIN_COM     ?= COM24
 
 # Extra args, e.g. WEST_BUILD_ARGS="-- -DCONFIG_DEBUG_OPTIMIZATIONS=y"
 WEST_BUILD_ARGS ?=
@@ -63,7 +71,8 @@ unexport VIRTUAL_ENV
 .DEFAULT_GOAL := build
 .PHONY: help setup sdk prebuild-clean-stale build flash clean pristine \
         build-flash update debug monitor flashmonitor-auto menuconfig \
-        usb-list usb-attach usb-detach ports print-vars _gen-debug-context
+        usb-list usb-attach usb-detach ports print-vars _gen-debug-context \
+        flash-win monitor-win flashmonitor-win ble-test
 
 help:
 	@echo "Usage: make [target] [APP=<name>|COMPILE_DIR=...] [BOARD=...] [PORT=...]"
@@ -82,6 +91,10 @@ help:
 	@echo "  usb-list          - list Windows USB devices (usbipd.exe list)"
 	@echo "  usb-attach BUSID= - attach a Windows USB device to WSL (usbipd.exe attach --wsl)"
 	@echo "  usb-detach BUSID= - detach it again"
+	@echo "  flash-win         - flash via the Windows J-Link install (no usbipd needed)"
+	@echo "  monitor-win       - serial console on Windows port WIN_COM=$(WIN_COM) (Ctrl+C to exit)"
+	@echo "  flashmonitor-win  - build, flash-win, monitor-win"
+	@echo "  ble-test          - BLE ping/pong test from the PC (BLE_TEST_ARGS='--count 10 --listen 15')"
 	@echo ""
 	@echo "COMPILE_DIR=$(COMPILE_DIR)"
 	@echo "BOARD=$(BOARD)"
@@ -143,7 +156,46 @@ menuconfig: $(VENV_MARKER)
 	$(WEST) build -d $(BUILD_DIR) -t menuconfig
 
 flash: $(VENV_MARKER)
-	$(WEST) flash -d $(BUILD_DIR) $(FLASH_ARGS)
+	@$(WEST) flash -d $(BUILD_DIR) $(FLASH_ARGS) || { \
+		echo ""; \
+		echo ">>> Flash failed. Is the DK's J-Link attached to WSL? Check 'make ports'."; \
+		echo "    Attach it:   make usb-list ; make usb-attach BUSID=<x-y>"; \
+		echo "    Or use the Windows J-Link instead:   make flash-win"; \
+		exit 1; }
+
+# Application hex: sysbuild puts it in <build>/<app>/zephyr, plain builds in <build>/zephyr
+APP_HEX = $(firstword $(wildcard $(BUILD_DIR)/$(notdir $(COMPILE_DIR))/zephyr/zephyr.hex $(BUILD_DIR)/zephyr/zephyr.hex))
+WIN_JLINK_SCRIPT = $(BUILD_DIR)/flash-win.jlink
+
+flash-win:
+	@test -n "$(WIN_JLINK)" -a -f "$(WIN_JLINK)" || { echo "ERROR: Windows J-Link not found; set WIN_JLINK=/mnt/c/.../JLink.exe"; exit 1; }
+	@test -n "$(APP_HEX)" || { echo "ERROR: no zephyr.hex in $(BUILD_DIR) - run 'make build' first"; exit 1; }
+	@echo ">>> Flashing $(APP_HEX) via $(WIN_JLINK)"
+	@printf 'r\nloadfile "%s"\nr\ng\nq\n' "$$(wslpath -w "$(APP_HEX)")" > "$(WIN_JLINK_SCRIPT)"
+	"$(WIN_JLINK)" -nogui 1 -if swd -speed 4000 -device $(JLINK_DEVICE) -autoconnect 1 \
+		-ExitOnError 1 -CommanderScript "$$(wslpath -w "$(WIN_JLINK_SCRIPT)")"
+
+monitor-win:
+	@echo ">>> Windows serial monitor on $(WIN_COM) @ $(BAUD) (Ctrl+C to exit)"
+	powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$$(wslpath -w tools/monitor.ps1)" -ComPort $(WIN_COM) -Baud $(BAUD)
+
+flashmonitor-win: build flash-win monitor-win
+
+# ------------------------------------------------------------ BLE test central
+# tools/ble_nus_test.py acts as the BLE central (ping/pong against the DK).
+# WSL2 has no Bluetooth, so it runs on Windows Python using the PC's adapter;
+# a venv with `bleak` is created in %LOCALAPPDATA%\nus-ble-test-venv on first use.
+WIN_PY        ?= py.exe
+BLE_TEST_ARGS ?=
+
+ble-test:
+	@venv_win="$$(cmd.exe /c 'echo %LOCALAPPDATA%' 2>/dev/null | tr -d '\r')\\nus-ble-test-venv"; \
+	 py="$$(wslpath "$$venv_win")/Scripts/python.exe"; \
+	 if [ ! -x "$$py" ]; then \
+	   printf ">>> Creating Windows venv %s (bleak)\n" "$$venv_win"; \
+	   $(WIN_PY) -3 -m venv "$$venv_win" && "$$py" -m pip install -q bleak || exit 1; \
+	 fi; \
+	 "$$py" "$$(wslpath -w tools/ble_nus_test.py)" $(BLE_TEST_ARGS)
 
 clean:
 	$(HOST_PYTHON) tools/clean_build_dir.py --build-dir "$(BUILD_DIR)"
