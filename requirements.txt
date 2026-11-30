@@ -1,0 +1,8 @@
+# Python requirements for building nRF Connect SDK / Zephyr applications in
+# this workspace. Run from the repo root after `west update`:
+#   .venv/bin/python -m pip install -r requirements.txt
+# (`make setup` does this for you.)
+
+-r zephyr/scripts/requirements.txt
+-r nrf/scripts/requirements.txt
+-r bootloader/mcuboot/scripts/requirements.txt

@@ -1,0 +1,11 @@
+{
+  "version": 4,
+  "configurations": [
+    {
+      "name": "Zephyr (WSL)",
+      "intelliSenseMode": "linux-gcc-arm",
+      "cStandard": "c11",
+      "compileCommands": "${config:C_Cpp.default.compileCommands}"
+    }
+  ]
+}

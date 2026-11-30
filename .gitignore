@@ -1,0 +1,25 @@
+build/
+build-*/
+build-cmake/
+build-cmake-make/
+
+# Python virtual environment (OS-specific, never commit)
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# West workspace state + projects fetched by `west update` (never commit)
+.west/
+zephyr/
+nrf/
+nrfxlib/
+modules/
+bootloader/
+test/
+tools/*/
+!tools/*.py
+!tools/*.ps1
+
+# Archived STM32F4 workspace (local only; delete when no longer needed)
+_old_stm32_workspace/

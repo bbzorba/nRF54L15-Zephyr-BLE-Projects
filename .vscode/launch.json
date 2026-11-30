@@ -1,0 +1,39 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      // nRF54L15 DK via its on-board SEGGER J-Link (attach the DK to WSL with usbipd).
+      // Values come from settings.json, generated from the Makefile by gen-debug-context.
+      "name": "Debug: Active App on nRF54L15 DK (J-Link)",
+      "type": "cortex-debug",
+      "request": "launch",
+      "servertype": "jlink",
+      "serverpath": "/usr/bin/JLinkGDBServerCLExe",
+      "interface": "swd",
+      "device": "${config:zephyr.jlinkDevice}",
+      "cwd": "${workspaceFolder}",
+      "preLaunchTask": "debug-prep",
+      "executable": "${workspaceFolder}/${config:zephyr.appBuildDir}/zephyr/zephyr.elf",
+      "gdbPath": "${config:zephyr.gdbPath}",
+      "svdFile": "${workspaceFolder}/${config:zephyr.svdFile}",
+      "rtos": "Zephyr",
+      "runToEntryPoint": "main",
+      "showDevDebugOutput": "raw"
+    },
+    {
+      // Attach to the running firmware without rebuilding / reflashing.
+      "name": "Attach: nRF54L15 DK (J-Link)",
+      "type": "cortex-debug",
+      "request": "attach",
+      "servertype": "jlink",
+      "serverpath": "/usr/bin/JLinkGDBServerCLExe",
+      "interface": "swd",
+      "device": "${config:zephyr.jlinkDevice}",
+      "cwd": "${workspaceFolder}",
+      "executable": "${workspaceFolder}/${config:zephyr.appBuildDir}/zephyr/zephyr.elf",
+      "gdbPath": "${config:zephyr.gdbPath}",
+      "svdFile": "${workspaceFolder}/${config:zephyr.svdFile}",
+      "rtos": "Zephyr"
+    }
+  ]
+}

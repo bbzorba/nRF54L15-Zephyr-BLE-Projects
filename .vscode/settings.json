@@ -1,0 +1,29 @@
+{
+  "cmake.configureOnOpen": false,
+  "cortex-debug.enableTelemetry": false,
+  "peripheral-viewer.svdAddrGapThreshold": -1,
+  "nrf-connect.topdir": "${workspaceFolder}",
+  "files.watcherExclude": {
+    "**/build/**": true,
+    "**/_old_stm32_workspace/**": true,
+    "**/zephyr/**": true,
+    "**/nrf/**": true,
+    "**/nrfxlib/**": true,
+    "**/modules/**": true,
+    "**/bootloader/**": true
+  },
+  "search.exclude": {
+    "**/build": true,
+    "_old_stm32_workspace": true
+  },
+
+    // ─── Zephyr debug context (auto-generated — do not edit manually) ─────
+    "zephyr.compileDir": "applications/ble_nus_peripheral_nrf54l15",
+    "zephyr.appBuildDir": "applications/ble_nus_peripheral_nrf54l15/build/ble_nus_peripheral_nrf54l15",
+    "zephyr.board": "nrf54l15dk/nrf54l15/cpuapp",
+    "zephyr.gdbPath": "/root/zephyr-sdk-1.0.1/gnu/arm-zephyr-eabi/bin/arm-zephyr-eabi-gdb",
+    "zephyr.jlinkDevice": "nRF54L15_M33",
+    "zephyr.svdFile": "modules/hal/nordic/nrfx/bsp/stable/mdk/nrf54l15_application.svd",
+    "C_Cpp.default.compileCommands": "${workspaceFolder}/applications/ble_nus_peripheral_nrf54l15/build/ble_nus_peripheral_nrf54l15/compile_commands.json",
+    // ─────────────────────────────────────────────────────────────────────────
+}

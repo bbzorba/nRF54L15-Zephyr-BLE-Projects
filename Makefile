@@ -1,0 +1,183 @@
+# ============================================================
+# nRF54L15 DK BLE Workspace (nRF Connect SDK) - Makefile
+# Target host: Linux / WSL2 (Ubuntu)
+#
+# Select the application below (or pass APP=... on the command line), then:
+#   make setup          -> one-time: venv, west update, Python deps, Zephyr SDK
+#   make                -> build
+#   make flash          -> flash the nRF54L15 DK via its on-board J-Link
+#   make monitor        -> serial console
+#   make flashmonitor-auto
+#
+# WSL2 USB: attach the DK from Windows with usbipd-win first, e.g.
+#   make usb-list
+#   make usb-attach BUSID=2-3
+# ============================================================
+
+# --- Select application to build (uncomment one) ---
+COMPILE_DIR ?= applications/ble_nus_peripheral_nrf54l15
+#COMPILE_DIR ?= applications/Intr_Btn_LED_Blink
+
+# APP=<name> is a shortcut for COMPILE_DIR=applications/<name>
+ifdef APP
+COMPILE_DIR := applications/$(APP)
+endif
+
+BOARD       ?= nrf54l15dk/nrf54l15/cpuapp
+
+BUILD_DIR   ?= $(COMPILE_DIR)/build
+BAUD        ?= 115200
+
+# The DK's J-Link exposes two VCOMs; the app console (UART20) is VCOM1,
+# usually /dev/ttyACM1 in WSL. Check with `make ports`.
+PORT        ?= /dev/ttyACM1
+
+# west flash runner: jlink (SEGGER J-Link in WSL) or nrfutil (if installed)
+FLASH_RUNNER ?= jlink
+FLASH_ARGS  ?= --runner $(FLASH_RUNNER)
+
+# Extra args, e.g. WEST_BUILD_ARGS="-- -DCONFIG_DEBUG_OPTIMIZATIONS=y"
+WEST_BUILD_ARGS ?=
+
+# --- Toolchain / Python ---
+SDK_VERSION ?= 1.0.1
+ZEPHYR_SDK_INSTALL_DIR ?= $(HOME)/zephyr-sdk-$(SDK_VERSION)
+SDK_TOOLCHAINS ?= arm-zephyr-eabi
+export ZEPHYR_SDK_INSTALL_DIR
+export ZEPHYR_TOOLCHAIN_VARIANT := zephyr
+
+# Zephyr 4.4 / NCS 3.4 need Python >= 3.12 (Ubuntu 22.04's default python3 is older).
+HOST_PYTHON ?= $(firstword $(shell command -v python3.14 python3.13 python3.12 python3 2>/dev/null))
+
+VENV        := .venv
+PYTHON      := $(VENV)/bin/python
+WEST        := $(PYTHON) -m west
+VENV_MARKER := $(VENV)/.deps-installed
+
+# Put the workspace venv first on PATH so CMake finds its Python (and not e.g. an
+# activated venv from another project), and so west and its tools are found.
+export PATH := $(CURDIR)/$(VENV)/bin:$(PATH)
+unexport VIRTUAL_ENV
+
+# ============================================================
+.DEFAULT_GOAL := build
+.PHONY: help setup sdk prebuild-clean-stale build flash clean pristine \
+        build-flash update debug monitor flashmonitor-auto menuconfig \
+        usb-list usb-attach usb-detach ports print-vars _gen-debug-context
+
+help:
+	@echo "Usage: make [target] [APP=<name>|COMPILE_DIR=...] [BOARD=...] [PORT=...]"
+	@echo "  setup             - venv (Python >= 3.12), west update, Python deps, Zephyr SDK"
+	@echo "  sdk               - install Zephyr SDK $(SDK_VERSION) ($(SDK_TOOLCHAINS))"
+	@echo "  build             - build the selected application"
+	@echo "  flash             - flash the DK (west flash --runner $(FLASH_RUNNER))"
+	@echo "  build-flash       - build then flash"
+	@echo "  monitor           - serial console on PORT (Ctrl+] to exit)"
+	@echo "  flashmonitor-auto - build, flash, then monitor"
+	@echo "  clean / pristine  - delete build dir / force a pristine rebuild"
+	@echo "  menuconfig        - Kconfig menuconfig for the selected app"
+	@echo "  update            - west update (re-sync nRF Connect SDK)"
+	@echo "  debug             - clean build, then press F5 in VS Code (J-Link)"
+	@echo "  ports             - list serial ports visible in WSL"
+	@echo "  usb-list          - list Windows USB devices (usbipd.exe list)"
+	@echo "  usb-attach BUSID= - attach a Windows USB device to WSL (usbipd.exe attach --wsl)"
+	@echo "  usb-detach BUSID= - detach it again"
+	@echo ""
+	@echo "COMPILE_DIR=$(COMPILE_DIR)"
+	@echo "BOARD=$(BOARD)"
+	@echo "PORT=$(PORT)"
+
+print-vars:
+	@echo "COMPILE_DIR=$(COMPILE_DIR)"
+	@echo "BOARD=$(BOARD)"
+	@echo "BUILD_DIR=$(BUILD_DIR)"
+	@echo "PORT=$(PORT)"
+	@echo "ZEPHYR_SDK_INSTALL_DIR=$(ZEPHYR_SDK_INSTALL_DIR)"
+
+# ------------------------------------------------------------ bootstrap
+$(PYTHON):
+	@test -n "$(HOST_PYTHON)" || { echo "ERROR: no python3 found"; exit 1; }
+	@$(HOST_PYTHON) -c 'import sys; sys.exit(0 if sys.version_info >= (3, 12) else 1)' || \
+		{ echo "ERROR: $(HOST_PYTHON) is too old; nRF Connect SDK v3.4 needs Python >= 3.12"; \
+		  echo "       sudo add-apt-repository ppa:deadsnakes/ppa && sudo apt install python3.12-venv"; exit 1; }
+	$(HOST_PYTHON) -m venv $(VENV)
+	$(PYTHON) -m pip install --upgrade pip west
+
+# west update + Python requirements (re-run when the manifest changes)
+$(VENV_MARKER): $(PYTHON) manifest-local/west.yml
+	@test -d .west || $(WEST) init -l manifest-local
+	$(WEST) update --narrow -o=--depth=1
+	$(PYTHON) -m pip install -r requirements.txt
+	@touch $@
+
+$(ZEPHYR_SDK_INSTALL_DIR)/sdk_version:
+	$(WEST) sdk install --version $(SDK_VERSION) --install-dir $(ZEPHYR_SDK_INSTALL_DIR) \
+		--gnu-toolchains $(SDK_TOOLCHAINS)
+
+setup: $(VENV_MARKER) sdk
+
+sdk: $(VENV_MARKER) $(ZEPHYR_SDK_INSTALL_DIR)/sdk_version
+	@for t in $(SDK_TOOLCHAINS); do \
+		test -d "$(ZEPHYR_SDK_INSTALL_DIR)/gnu/$$t" -o -d "$(ZEPHYR_SDK_INSTALL_DIR)/$$t" || \
+		  { echo ">>> Installing missing toolchain $$t"; \
+		    "$(ZEPHYR_SDK_INSTALL_DIR)/setup.sh" -t $$t -c || exit 1; }; \
+	done
+
+update: $(PYTHON)
+	$(PYTHON) -m pip install --upgrade pip west
+	$(WEST) update --narrow -o=--depth=1
+	$(PYTHON) -m pip install -r requirements.txt
+	@touch $(VENV_MARKER)
+
+# ------------------------------------------------------------ build / flash
+prebuild-clean-stale: $(VENV_MARKER)
+	$(PYTHON) tools/prepare_build_dir.py --build-dir "$(BUILD_DIR)" --source-dir "$(COMPILE_DIR)"
+
+build: $(VENV_MARKER) prebuild-clean-stale
+	$(WEST) build -b $(BOARD) $(COMPILE_DIR) -d $(BUILD_DIR) --pristine=auto $(WEST_BUILD_ARGS)
+
+pristine: $(VENV_MARKER) prebuild-clean-stale
+	$(WEST) build -b $(BOARD) $(COMPILE_DIR) -d $(BUILD_DIR) --pristine=always $(WEST_BUILD_ARGS)
+
+menuconfig: $(VENV_MARKER)
+	$(WEST) build -d $(BUILD_DIR) -t menuconfig
+
+flash: $(VENV_MARKER)
+	$(WEST) flash -d $(BUILD_DIR) $(FLASH_ARGS)
+
+clean:
+	$(HOST_PYTHON) tools/clean_build_dir.py --build-dir "$(BUILD_DIR)"
+
+build-flash: build flash
+
+flashmonitor-auto: build flash monitor
+
+debug: clean build
+	@echo ""
+	@echo ">>> Build ready. Press F5 in VS Code to start the debug session."
+
+# ------------------------------------------------------------ serial / USB
+monitor: $(VENV_MARKER)
+	@test -e "$(PORT)" || { echo "ERROR: $(PORT) not found. Attach the board to WSL (make usb-list / usb-attach) or pass PORT=..."; $(MAKE) --no-print-directory ports; exit 1; }
+	@echo ">>> Serial monitor on $(PORT) @ $(BAUD) (Ctrl+] to exit)"
+	$(PYTHON) -m serial.tools.miniterm --raw --eol LF "$(PORT)" $(BAUD)
+
+ports:
+	@echo "Serial ports visible in WSL:"
+	@ls -l /dev/serial/by-id/ 2>/dev/null || ls /dev/ttyACM* /dev/ttyUSB* 2>/dev/null || echo "  (none - attach the board with: make usb-attach BUSID=<x-y>)"
+
+usb-list:
+	usbipd.exe list
+
+usb-attach:
+	@test -n "$(BUSID)" || { echo "Usage: make usb-attach BUSID=<x-y>  (see make usb-list)"; exit 1; }
+	@echo ">>> If this fails with 'not shared', run once in an *admin* Windows terminal:"
+	@echo "      usbipd bind --busid $(BUSID)"
+	usbipd.exe attach --wsl --busid $(BUSID)
+
+usb-detach:
+	@test -n "$(BUSID)" || { echo "Usage: make usb-detach BUSID=<x-y>"; exit 1; }
+	usbipd.exe detach --busid $(BUSID)
+
+_gen-debug-context:
+	$(PYTHON) .vscode/gen_debug_context.py
