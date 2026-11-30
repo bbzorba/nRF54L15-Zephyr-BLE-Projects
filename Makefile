@@ -72,7 +72,8 @@ unexport VIRTUAL_ENV
 .PHONY: help setup sdk prebuild-clean-stale build flash clean pristine \
         build-flash update debug monitor flashmonitor-auto menuconfig \
         usb-list usb-attach usb-detach ports print-vars _gen-debug-context \
-        flash-win monitor-win flashmonitor-win ble-test
+        flash-win monitor-win flashmonitor-win ble-test \
+        usb-autoattach-on usb-autoattach-off usb-autoattach-status
 
 help:
 	@echo "Usage: make [target] [APP=<name>|COMPILE_DIR=...] [BOARD=...] [PORT=...]"
@@ -91,6 +92,8 @@ help:
 	@echo "  usb-list          - list Windows USB devices (usbipd.exe list)"
 	@echo "  usb-attach BUSID= - attach a Windows USB device to WSL (usbipd.exe attach --wsl)"
 	@echo "  usb-detach BUSID= - detach it again"
+	@echo "  usb-autoattach-on - keep the J-Link ($(USB_HWID)) attached to WSL automatically (survives replug/reboot)"
+	@echo "  usb-autoattach-off / usb-autoattach-status"
 	@echo "  flash-win         - flash via the Windows J-Link install (no usbipd needed)"
 	@echo "  monitor-win       - serial console on Windows port WIN_COM=$(WIN_COM) (Ctrl+C to exit)"
 	@echo "  flashmonitor-win  - build, flash-win, monitor-win"
@@ -230,6 +233,21 @@ usb-attach:
 usb-detach:
 	@test -n "$(BUSID)" || { echo "Usage: make usb-detach BUSID=<x-y>"; exit 1; }
 	usbipd.exe detach --busid $(BUSID)
+
+# Auto-attach: a per-user Windows scheduled task runs
+# `usbipd attach --wsl --hardware-id $(USB_HWID) --auto-attach` hidden at logon,
+# so the DK is re-attached to WSL after every replug (no admin rights needed).
+USB_HWID ?= 1366:1069
+USB_AUTOATTACH_PS = powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$$(wslpath -w tools/usb-autoattach.ps1)" -HardwareId $(USB_HWID)
+
+usb-autoattach-on:
+	@$(USB_AUTOATTACH_PS) -Action Enable
+
+usb-autoattach-off:
+	@$(USB_AUTOATTACH_PS) -Action Disable
+
+usb-autoattach-status:
+	@$(USB_AUTOATTACH_PS) -Action Status
 
 _gen-debug-context:
 	$(PYTHON) .vscode/gen_debug_context.py

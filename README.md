@@ -39,6 +39,16 @@ make usb-attach BUSID=<x-y>   # repeat after every replug / reboot
 make ports                    # should show two ttyACM ports
 ```
 
+**Automatic attach (recommended):** `make usb-autoattach-on` registers a
+per-user Windows scheduled task (`usbipd-autoattach-1366-1069`, no admin
+needed) that runs `usbipd attach --wsl --hardware-id 1366:1069 --auto-attach`
+hidden at every logon, so the DK is re-attached to WSL within a few seconds
+of every replug or reboot. `make usb-autoattach-status` shows the state;
+`make usb-autoattach-off` removes it. Other USB devices: `USB_HWID=<vid:pid>`.
+The device still has to be shared once with `usbipd bind` (admin); plugging the
+DK into a *different* USB port may need another bind
+(`usbipd bind --hardware-id 1366:1069` covers it).
+
 **Without usbipd:** `make flash-win` flashes through the Windows J-Link install
 and `make monitor-win` reads the console from the Windows COM port
 (`WIN_COM=COM24` by default: the DK's *second* "JLink CDC UART Port" in Device
