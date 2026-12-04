@@ -5,6 +5,8 @@
  *   service    a7c10001-1b2c-4d3e-8f90-6c6976696e67
  *   heartbeat  a7c10002-...  uint32 LE counter, read + notify, every 5 s
  *   light_lux  a7c10003-...  uint32 LE milli-lux, read + notify
+ *   moisture   a7c10004-...  N x uint8 soil moisture % (0..100, 255 = no reading),
+ *                         one byte per sensor in order, read + notify
  *
  * All values need an encrypted link (LESC Just Works bond is enough).
  */
@@ -18,11 +20,15 @@
 #define LR_UUID_SVC_VAL       LR_UUID_BASE(1)
 #define LR_UUID_HEARTBEAT_VAL LR_UUID_BASE(2)
 #define LR_UUID_LUX_VAL       LR_UUID_BASE(3)
+#define LR_UUID_MOIST_VAL     LR_UUID_BASE(4)
 
 /* Notify subscribed centrals (no-op when nobody is subscribed). */
 void lr_svc_heartbeat_update(uint32_t counter);
 
 /* Hook for a light-sensor module: value in milli-lux. */
 void lr_svc_lux_update(uint32_t milli_lux);
+
+/* Soil moisture percent per sensor (n bytes, 255 = invalid). */
+void lr_svc_moisture_update(const uint8_t *pct, uint8_t n);
 
 #endif

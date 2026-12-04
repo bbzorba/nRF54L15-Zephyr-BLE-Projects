@@ -99,3 +99,41 @@
 		zephyr,deferred-init;
 	};
 };
+
+/*
+ * HW390 capacitive soil-moisture sensor (src/moisture.c).
+ *  - VCC from a GPIO (switched on only while sampling): P2.01
+ *    (P2.01 is the DK's external-flash SCK; spi00/mx25r64 are disabled below
+ *    so the pin is a plain GPIO. Unused by this app.)
+ *  - AOUT must be on an SAADC analog pin. nRF54L15 analog inputs exist only
+ *    on port P1: AIN0..7 = P1.04 P1.05 P1.06 P1.07 P1.11 P1.12 P1.13 P1.14.
+ *    P2.xx pins are NOT analog capable. P1.14 (AIN7, DK LED3, unused here)
+ *    is used.
+ * To add more sensors: add a channel@N + another io-channels entry and
+ * another power gpio (or share one), and extend MOIST_N in moisture.h.
+ */
+&spi00 {
+	status = "disabled";
+};
+
+&adc {
+	#address-cells = <1>;
+	#size-cells = <0>;
+
+	channel@7 {
+		reg = <7>;
+		zephyr,gain = "ADC_GAIN_1_4";          /* full scale 3.6 V */
+		zephyr,reference = "ADC_REF_INTERNAL";
+		zephyr,acquisition-time = <ADC_ACQ_TIME_DEFAULT>;
+		zephyr,input-positive = <NRF_SAADC_AIN7>; /* P1.14 */
+		zephyr,resolution = <12>;
+		zephyr,oversampling = <4>;
+	};
+};
+
+/ {
+	zephyr,user {
+		io-channels = <&adc 7>;
+		moisture-power-gpios = <&gpio2 1 GPIO_ACTIVE_HIGH>;
+	};
+};

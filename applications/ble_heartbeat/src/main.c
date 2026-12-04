@@ -19,6 +19,7 @@
 
 #include "living_room_svc.h"
 #include "light.h"
+#include "moisture.h"
 
 static bool light_err_logged;
 
@@ -126,6 +127,7 @@ int main(void)
 	}
 
 	(void)light_probe();
+	(void)moisture_init();
 
 	bt_conn_auth_info_cb_register(&auth_info_cb);
 
@@ -153,6 +155,20 @@ int main(void)
 					light_err_logged = true;
 				}
 			}
+			uint8_t mp[MOIST_N];
+
+			for (int i = 0; i < MOIST_N; i++) {
+				int32_t raw, mv;
+
+				if (moisture_read(i, &raw, &mv, &mp[i])) {
+					mp[i] = MOIST_INVALID;
+					LOG_WRN("moisture %d: read failed", i);
+				} else {
+					LOG_INF("moisture %d: raw %d, %d mV, %u %%", i, raw, mv,
+						mp[i]);
+				}
+			}
+			lr_svc_moisture_update(mp, MOIST_N);
 			lr_svc_lux_update(mlux);
 			lr_svc_heartbeat_update(++heartbeat);
 			LOG_INF("heartbeat %u, light %u.%03u lx", heartbeat, mlux / 1000, mlux % 1000);

@@ -1,3 +1,4 @@
+#include <string.h>
 #include <zephyr/kernel.h>
 #include <zephyr/sys/byteorder.h>
 #include <zephyr/bluetooth/gatt.h>
@@ -8,6 +9,10 @@ static struct bt_uuid_128 svc_uuid = BT_UUID_INIT_128(LR_UUID_SVC_VAL);
 static struct bt_uuid_128 hb_uuid = BT_UUID_INIT_128(LR_UUID_HEARTBEAT_VAL);
 static struct bt_uuid_128 lux_uuid = BT_UUID_INIT_128(LR_UUID_LUX_VAL);
 
+static struct bt_uuid_128 moist_uuid = BT_UUID_INIT_128(LR_UUID_MOIST_VAL);
+
+static uint8_t moist_value[8];
+static uint8_t moist_len;
 static uint32_t hb_value;
 static uint32_t lux_value;
 
@@ -20,6 +25,12 @@ static ssize_t read_u32(struct bt_conn *conn, const struct bt_gatt_attr *attr, v
 	return bt_gatt_attr_read(conn, attr, buf, len, offset, le, sizeof(le));
 }
 
+static ssize_t read_moist(struct bt_conn *conn, const struct bt_gatt_attr *attr, void *buf,
+			  uint16_t len, uint16_t offset)
+{
+	return bt_gatt_attr_read(conn, attr, buf, len, offset, moist_value, moist_len);
+}
+
 /* CCC write needs encryption, so subscribing triggers pairing on the central. */
 #define LR_CCC BT_GATT_CCC(NULL, BT_GATT_PERM_READ | BT_GATT_PERM_WRITE_ENCRYPT)
 
@@ -30,6 +41,9 @@ BT_GATT_SERVICE_DEFINE(lr_svc,
 	LR_CCC,
 	BT_GATT_CHARACTERISTIC(&lux_uuid.uuid, BT_GATT_CHRC_READ | BT_GATT_CHRC_NOTIFY,
 			       BT_GATT_PERM_READ_ENCRYPT, read_u32, NULL, &lux_value),
+	LR_CCC,
+	BT_GATT_CHARACTERISTIC(&moist_uuid.uuid, BT_GATT_CHRC_READ | BT_GATT_CHRC_NOTIFY,
+			       BT_GATT_PERM_READ_ENCRYPT, read_moist, NULL, NULL),
 	LR_CCC,
 );
 
@@ -52,4 +66,14 @@ void lr_svc_lux_update(uint32_t milli_lux)
 {
 	lux_value = milli_lux;
 	notify_u32(&lr_svc.attrs[5], milli_lux);
+}
+
+void lr_svc_moisture_update(const uint8_t *pct, uint8_t n)
+{
+	if (n > sizeof(moist_value)) {
+		n = sizeof(moist_value);
+	}
+	memcpy(moist_value, pct, n);
+	moist_len = n;
+	(void)bt_gatt_notify(NULL, &lr_svc.attrs[8], moist_value, moist_len);
 }
