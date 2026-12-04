@@ -125,6 +125,8 @@ int main(void)
 		LOG_ERR("LED init failed");
 	}
 
+	(void)light_probe();
+
 	bt_conn_auth_info_cb_register(&auth_info_cb);
 
 	err = bt_enable(NULL);
