@@ -4,7 +4,7 @@ Sensor: Adafruit TSL2591 (I2C address 0x29). Bus: I2C22 (TWIM22), 3.3 V logic.
 
 | TSL2591 pin | nRF54L15 DK | Note |
 |---|---|---|
-| VIN | 3V3 (VDD) | 3.3 V; the on-board regulator accepts it |
+| VIN | VDD pin (not VDD:IO; never 3Vo) | 3.3 V (DK VDD set to 3300 mV); verified 2026-12-04 |
 | GND | GND | |
 | SDA | P1.12 | 10k pull-up on the breakout |
 | SCL | P1.11 | 10k pull-up on the breakout |
