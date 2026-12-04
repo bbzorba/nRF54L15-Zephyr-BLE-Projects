@@ -190,6 +190,7 @@ flashmonitor-win: build flash-win monitor-win
 # a venv with `bleak` is created in %LOCALAPPDATA%\nus-ble-test-venv on first use.
 WIN_PY        ?= py.exe
 BLE_TEST_ARGS ?=
+BLE_TEST_SCRIPT ?= tools/ble_nus_test.py
 
 ble-test:
 	@venv_win="$$(cmd.exe /c 'echo %LOCALAPPDATA%' 2>/dev/null | tr -d '\r')\\nus-ble-test-venv"; \
@@ -198,7 +199,7 @@ ble-test:
 	   printf ">>> Creating Windows venv %s (bleak)\n" "$$venv_win"; \
 	   $(WIN_PY) -3 -m venv "$$venv_win" && "$$py" -m pip install -q bleak || exit 1; \
 	 fi; \
-	 "$$py" "$$(wslpath -w tools/ble_nus_test.py)" $(BLE_TEST_ARGS)
+	 "$$py" "$$(wslpath -w $(BLE_TEST_SCRIPT))" $(BLE_TEST_ARGS)
 
 clean:
 	$(HOST_PYTHON) tools/clean_build_dir.py --build-dir "$(BUILD_DIR)"

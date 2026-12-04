@@ -1,0 +1,161 @@
+/*
+ * nRF54L15 DK - "living-room-node" BLE peripheral.
+ *
+ * Central: ESP32-C6 home hub (ESP32 repo, applications/ble_central).
+ * GATT: see living_room_svc.h. Every 5 s the TSL2591 (light.c, I2C22) is
+ * read and heartbeat + light_lux (milli-lux, 0 if no sensor) are notified.
+ *
+ * LEDs: LED0 blinks (running), LED1 on while connected, LED2 on while encrypted.
+ */
+
+#include <zephyr/kernel.h>
+#include <zephyr/logging/log.h>
+#include <zephyr/settings/settings.h>
+#include <zephyr/bluetooth/bluetooth.h>
+#include <zephyr/bluetooth/conn.h>
+#include <zephyr/bluetooth/gatt.h>
+
+#include <dk_buttons_and_leds.h>
+
+#include "living_room_svc.h"
+#include "light.h"
+
+static bool light_err_logged;
+
+LOG_MODULE_REGISTER(ble_heartbeat, LOG_LEVEL_INF);
+
+#define DEVICE_NAME     CONFIG_BT_DEVICE_NAME
+#define DEVICE_NAME_LEN (sizeof(DEVICE_NAME) - 1)
+#define HEARTBEAT_EVERY K_SECONDS(5)
+
+#define RUN_LED  DK_LED1
+#define CONN_LED DK_LED2
+#define SEC_LED  DK_LED3
+
+/* Service UUID in the advertisement, name in the scan response. */
+static const struct bt_data ad[] = {
+	BT_DATA_BYTES(BT_DATA_FLAGS, (BT_LE_AD_GENERAL | BT_LE_AD_NO_BREDR)),
+	BT_DATA_BYTES(BT_DATA_UUID128_ALL, LR_UUID_SVC_VAL),
+};
+static const struct bt_data sd[] = {
+	BT_DATA(BT_DATA_NAME_COMPLETE, DEVICE_NAME, DEVICE_NAME_LEN),
+};
+
+static struct k_work adv_work;
+static uint32_t heartbeat;
+
+static void adv_work_handler(struct k_work *work)
+{
+	int err = bt_le_adv_start(BT_LE_ADV_CONN_FAST_2, ad, ARRAY_SIZE(ad), sd, ARRAY_SIZE(sd));
+
+	if (err && err != -EALREADY) {
+		LOG_ERR("adv start failed (%d)", err);
+		return;
+	}
+	LOG_INF("Advertising as \"%s\"", DEVICE_NAME);
+}
+
+static void connected(struct bt_conn *conn, uint8_t err)
+{
+	char addr[BT_ADDR_LE_STR_LEN];
+
+	bt_addr_le_to_str(bt_conn_get_dst(conn), addr, sizeof(addr));
+	if (err) {
+		LOG_WRN("Connect to %s failed (0x%02x)", addr, err);
+		return;
+	}
+	LOG_INF("Connected %s", addr);
+	dk_set_led_on(CONN_LED);
+}
+
+static void disconnected(struct bt_conn *conn, uint8_t reason)
+{
+	LOG_INF("Disconnected (reason 0x%02x)", reason);
+	dk_set_led_off(CONN_LED);
+	dk_set_led_off(SEC_LED);
+}
+
+static void recycled(void)
+{
+	k_work_submit(&adv_work);
+}
+
+static void security_changed(struct bt_conn *conn, bt_security_t level, enum bt_security_err err)
+{
+	if (err) {
+		LOG_WRN("Security failed: level %u err %d", level, err);
+		return;
+	}
+	LOG_INF("Security level %u", level);
+	if (level >= BT_SECURITY_L2) {
+		dk_set_led_on(SEC_LED);
+	}
+}
+
+BT_CONN_CB_DEFINE(conn_callbacks) = {
+	.connected = connected,
+	.disconnected = disconnected,
+	.recycled = recycled,
+	.security_changed = security_changed,
+};
+
+static void pairing_complete(struct bt_conn *conn, bool bonded)
+{
+	LOG_INF("Pairing complete, bonded=%d", bonded);
+}
+
+static void pairing_failed(struct bt_conn *conn, enum bt_security_err reason)
+{
+	LOG_WRN("Pairing failed (%d)", reason);
+}
+
+/* No pairing callbacks for passkey/confirm -> Just Works (NoInputNoOutput). */
+static struct bt_conn_auth_info_cb auth_info_cb = {
+	.pairing_complete = pairing_complete,
+	.pairing_failed = pairing_failed,
+};
+
+int main(void)
+{
+	int err;
+	bool led = false;
+	int64_t next_hb;
+
+	if (dk_leds_init()) {
+		LOG_ERR("LED init failed");
+	}
+
+	bt_conn_auth_info_cb_register(&auth_info_cb);
+
+	err = bt_enable(NULL);
+	if (err) {
+		LOG_ERR("bt_enable failed (%d)", err);
+		return 0;
+	}
+	settings_load(); /* restore bonds */
+
+	k_work_init(&adv_work, adv_work_handler);
+	k_work_submit(&adv_work);
+
+	next_hb = k_uptime_get();
+	for (;;) {
+		if (k_uptime_get() >= next_hb) {
+			next_hb += 5000;
+			uint32_t mlux;
+			int lerr = light_get_lux(&mlux);
+
+			if (lerr) {
+				mlux = 0; /* no sensor / read error: report 0 */
+				if (!light_err_logged) {
+					LOG_WRN("light sensor unavailable (%d), sending 0", lerr);
+					light_err_logged = true;
+				}
+			}
+			lr_svc_lux_update(mlux);
+			lr_svc_heartbeat_update(++heartbeat);
+			LOG_INF("heartbeat %u, light %u.%03u lx", heartbeat, mlux / 1000, mlux % 1000);
+		}
+		dk_set_led(RUN_LED, led = !led);
+		k_sleep(K_MSEC(500));
+	}
+}

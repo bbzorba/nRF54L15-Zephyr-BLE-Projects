@@ -1,0 +1,28 @@
+/*
+ * "Living room" GATT service (custom 128-bit UUIDs, shared with the ESP32-C6
+ * hub's ble_central app - keep both in sync).
+ *
+ *   service    a7c10001-1b2c-4d3e-8f90-6c6976696e67
+ *   heartbeat  a7c10002-...  uint32 LE counter, read + notify, every 5 s
+ *   light_lux  a7c10003-...  uint32 LE milli-lux, read + notify
+ *
+ * All values need an encrypted link (LESC Just Works bond is enough).
+ */
+#ifndef LIVING_ROOM_SVC_H_
+#define LIVING_ROOM_SVC_H_
+
+#include <stdint.h>
+#include <zephyr/bluetooth/uuid.h>
+
+#define LR_UUID_BASE(n) BT_UUID_128_ENCODE(0xa7c10000 | (n), 0x1b2c, 0x4d3e, 0x8f90, 0x6c6976696e67)
+#define LR_UUID_SVC_VAL       LR_UUID_BASE(1)
+#define LR_UUID_HEARTBEAT_VAL LR_UUID_BASE(2)
+#define LR_UUID_LUX_VAL       LR_UUID_BASE(3)
+
+/* Notify subscribed centrals (no-op when nobody is subscribed). */
+void lr_svc_heartbeat_update(uint32_t counter);
+
+/* Hook for a light-sensor module: value in milli-lux. */
+void lr_svc_lux_update(uint32_t milli_lux);
+
+#endif
