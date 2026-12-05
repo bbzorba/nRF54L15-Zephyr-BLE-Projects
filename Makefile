@@ -47,6 +47,14 @@ WIN_COM     ?= COM24
 # Extra args, e.g. WEST_BUILD_ARGS="-- -DCONFIG_DEBUG_OPTIMIZATIONS=y"
 WEST_BUILD_ARGS ?=
 
+# MCUboot signing key (apps with a sysbuild.conf, e.g. ble_heartbeat): kept
+# off NTFS and out of git. Override with SIGN_KEY=... or in the git-ignored
+# local.mk. Falls back to <app>/keys/ (git-ignored backup) if the default is absent.
+-include local.mk
+SIGN_KEY ?= $(firstword $(wildcard /root/.secrets/nrf-node/node-signing-key.pem $(COMPILE_DIR)/keys/node-signing-key.pem))
+SYSBUILD_ON := $(wildcard $(COMPILE_DIR)/sysbuild.conf)
+SIGN_ARGS = $(if $(and $(SYSBUILD_ON),$(SIGN_KEY)),-- -DSB_CONFIG_BOOT_SIGNATURE_KEY_FILE=\"$(abspath $(SIGN_KEY))\")
+
 # --- Toolchain / Python ---
 SDK_VERSION ?= 1.0.1
 ZEPHYR_SDK_INSTALL_DIR ?= $(HOME)/zephyr-sdk-$(SDK_VERSION)
@@ -72,7 +80,7 @@ unexport VIRTUAL_ENV
 .PHONY: help setup sdk prebuild-clean-stale build flash clean pristine \
         build-flash update debug monitor flashmonitor-auto menuconfig \
         usb-list usb-attach usb-detach ports print-vars _gen-debug-context \
-        flash-win monitor-win flashmonitor-win ble-test \
+        flash-win monitor-win flashmonitor-win ble-test ota-win \
         usb-autoattach-on usb-autoattach-off usb-autoattach-status
 
 help:
@@ -98,6 +106,7 @@ help:
 	@echo "  monitor-win       - serial console on Windows port WIN_COM=$(WIN_COM) (Ctrl+C to exit)"
 	@echo "  flashmonitor-win  - build, flash-win, monitor-win"
 	@echo "  ble-test          - BLE ping/pong test from the PC (BLE_TEST_ARGS='--count 10 --listen 15')"
+	@echo "  ota-win           - firmware update over BLE from the Windows PC (passkey pairing + mcumgr SMP)"
 	@echo ""
 	@echo "COMPILE_DIR=$(COMPILE_DIR)"
 	@echo "BOARD=$(BOARD)"
@@ -150,10 +159,10 @@ prebuild-clean-stale: $(VENV_MARKER)
 	$(PYTHON) tools/prepare_build_dir.py --build-dir "$(BUILD_DIR)" --source-dir "$(COMPILE_DIR)"
 
 build: $(VENV_MARKER) prebuild-clean-stale
-	$(WEST) build -b $(BOARD) $(COMPILE_DIR) -d $(BUILD_DIR) --pristine=auto $(WEST_BUILD_ARGS)
+	$(WEST) build -b $(BOARD) $(COMPILE_DIR) -d $(BUILD_DIR) --pristine=auto $(WEST_BUILD_ARGS) $(SIGN_ARGS)
 
 pristine: $(VENV_MARKER) prebuild-clean-stale
-	$(WEST) build -b $(BOARD) $(COMPILE_DIR) -d $(BUILD_DIR) --pristine=always $(WEST_BUILD_ARGS)
+	$(WEST) build -b $(BOARD) $(COMPILE_DIR) -d $(BUILD_DIR) --pristine=always $(WEST_BUILD_ARGS) $(SIGN_ARGS)
 
 menuconfig: $(VENV_MARKER)
 	$(WEST) build -d $(BUILD_DIR) -t menuconfig
@@ -166,15 +175,22 @@ flash: $(VENV_MARKER)
 		echo "    Or use the Windows J-Link instead:   make flash-win"; \
 		exit 1; }
 
-# Application hex: sysbuild puts it in <build>/<app>/zephyr, plain builds in <build>/zephyr
-APP_HEX = $(firstword $(wildcard $(BUILD_DIR)/$(notdir $(COMPILE_DIR))/zephyr/zephyr.hex $(BUILD_DIR)/zephyr/zephyr.hex))
+# Hex files to flash: with MCUboot (sysbuild.conf), the bootloader plus the
+# signed app; otherwise the app (<build>/<app>/zephyr with sysbuild, <build>/zephyr plain).
+# With MCUboot, the range up to the settings partition (0x174000, bonds) is
+# erased first so no stale image/swap state is left in slot 0/1.
+APP_HEX = $(if $(SYSBUILD_ON),$(wildcard $(BUILD_DIR)/mcuboot/zephyr/zephyr.hex $(BUILD_DIR)/$(notdir $(COMPILE_DIR))/zephyr/zephyr.signed.hex),$(firstword $(wildcard $(BUILD_DIR)/$(notdir $(COMPILE_DIR))/zephyr/zephyr.hex $(BUILD_DIR)/zephyr/zephyr.hex)))
+FLASH_ERASE ?= $(if $(SYSBUILD_ON),erase 0x0 0x174000)
 WIN_JLINK_SCRIPT = $(BUILD_DIR)/flash-win.jlink
 
 flash-win:
 	@test -n "$(WIN_JLINK)" -a -f "$(WIN_JLINK)" || { echo "ERROR: Windows J-Link not found; set WIN_JLINK=/mnt/c/.../JLink.exe"; exit 1; }
-	@test -n "$(APP_HEX)" || { echo "ERROR: no zephyr.hex in $(BUILD_DIR) - run 'make build' first"; exit 1; }
+	@test -n "$(APP_HEX)" || { echo "ERROR: no hex in $(BUILD_DIR) - run 'make build' first"; exit 1; }
+	@test -z "$(SYSBUILD_ON)" -o $(words $(APP_HEX)) -eq 2 || { echo "ERROR: need mcuboot + signed app hex in $(BUILD_DIR) - run 'make build'"; exit 1; }
 	@echo ">>> Flashing $(APP_HEX) via $(WIN_JLINK)"
-	@printf 'r\nloadfile "%s"\nr\ng\nq\n' "$$(wslpath -w "$(APP_HEX)")" > "$(WIN_JLINK_SCRIPT)"
+	@{ printf 'r\n'; $(if $(FLASH_ERASE),printf '%s\n' "$(FLASH_ERASE)";) \
+	   for f in $(APP_HEX); do printf 'loadfile "%s"\n' "$$(wslpath -w "$$f")"; done; \
+	   printf 'r\ng\nq\n'; } > "$(WIN_JLINK_SCRIPT)"
 	"$(WIN_JLINK)" -nogui 1 -if swd -speed 4000 -device $(JLINK_DEVICE) -autoconnect 1 \
 		-ExitOnError 1 -CommanderScript "$$(wslpath -w "$(WIN_JLINK_SCRIPT)")"
 
@@ -189,6 +205,7 @@ flashmonitor-win: build flash-win monitor-win
 # WSL2 has no Bluetooth, so it runs on Windows Python using the PC's adapter;
 # a venv with `bleak` is created in %LOCALAPPDATA%\nus-ble-test-venv on first use.
 WIN_PY        ?= py.exe
+SMPCLIENT_VER ?= 7.4.0
 BLE_TEST_ARGS ?=
 BLE_TEST_SCRIPT ?= tools/ble_nus_test.py
 
@@ -200,6 +217,28 @@ ble-test:
 	   $(WIN_PY) -3 -m venv "$$venv_win" && "$$py" -m pip install -q bleak || exit 1; \
 	 fi; \
 	 "$$py" "$$(wslpath -w $(BLE_TEST_SCRIPT))" $(BLE_TEST_ARGS)
+
+# ------------------------------------------------------------ OTA over BLE
+# Firmware update of a running node over BLE (mcumgr SMP), from Windows
+# (WSL2 has no Bluetooth). tools/ble_ota.py pairs with the passkey from
+# <app>/passkey.conf (read from the file, never on a command line), uploads
+# the signed image, marks it for test, resets the node and waits until it
+# runs and has confirmed the new image. Venv %USERPROFILE%\.nrf-ota-venv
+# (not under AppData: the Claude desktop app redirects AppData writes).
+#   make ota-win APP=ble_heartbeat [OTA_ARGS="--name living-room-node"]
+OTA_IMAGE ?= $(BUILD_DIR)/$(notdir $(COMPILE_DIR))/zephyr/zephyr.signed.bin
+OTA_ARGS  ?=
+
+ota-win:
+	@test -f "$(OTA_IMAGE)" || { echo "ERROR: no $(OTA_IMAGE) - run 'make build' first"; exit 1; }
+	@venv_win="$$(cmd.exe /c 'echo %USERPROFILE%' 2>/dev/null | tr -d '\r')\\.nrf-ota-venv"; \
+	 py="$$(wslpath "$$venv_win")/Scripts/python.exe"; \
+	 if [ ! -x "$$py" ]; then \
+	   printf ">>> Creating Windows venv %s (smpclient, bleak)\n" "$$venv_win"; \
+	   $(WIN_PY) -3 -m venv "$$venv_win" && "$$py" -m pip install -q "smpclient[ble]==$(SMPCLIENT_VER)" || exit 1; \
+	 fi; \
+	 "$$py" "$$(wslpath -w tools/ble_ota.py)" --passkey-file "$$(wslpath -w $(COMPILE_DIR)/passkey.conf)" \
+	   "$$(wslpath -w $(OTA_IMAGE))" $(OTA_ARGS)
 
 clean:
 	$(HOST_PYTHON) tools/clean_build_dir.py --build-dir "$(BUILD_DIR)"

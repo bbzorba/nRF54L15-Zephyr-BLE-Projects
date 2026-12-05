@@ -26,3 +26,10 @@ _old_stm32_workspace/
 
 # Serial session logs (make monitor MONITOR_LOG=...)
 *.log
+
+# Firmware signing keys: never commit, back up separately
+**/keys/
+# Local Makefile overrides (SIGN_KEY=..., WIN_COM=...)
+local.mk
+# BLE pairing passkey (see applications/ble_heartbeat/passkey.conf.example)
+**/passkey.conf

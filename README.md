@@ -15,6 +15,7 @@ Zephyr / nRF Connect SDK workspace for the **nRF54L15 DK**, developed on
 | App | What it does |
 |---|---|
 | `ble_nus_peripheral_nrf54l15` | BLE peripheral with the Nordic UART Service. A central (e.g. ESP32-C6-DevKitC) sends `ping n`, the DK answers `pong n` and notifies button presses. See its README for the GATT/message spec. |
+| `ble_heartbeat` | "living-room-node" for the ESP32-C6 home hub: TSL2591 lux + HW390 soil moisture over encrypted BLE GATT, MCUboot + firmware updates over BLE (see "Firmware updates over BLE"). |
 | `Intr_Btn_LED_Blink` | Interrupt-driven button/LED demo (`led0..3`, `sw0`). BLE stack is enabled and initialised for future use but idle (no advertising/connections). |
 
 ## First-time setup (WSL2)
@@ -115,6 +116,75 @@ make ble-test BLE_TEST_ARGS="--listen 15"      # then press DK buttons
 
 Phone alternative: *nRF Connect for Mobile* → connect to `nRF54L15-BLE` →
 Nordic UART Service → enable TX notifications, write text to RX.
+
+## Firmware updates over BLE (`ble_heartbeat`)
+
+The living-room node can be updated after it is mounted, over Bluetooth, from
+the PC or a phone. Pieces (mirrors the hub's MCUboot + mcumgr OTA):
+
+| | |
+|---|---|
+| Bootloader | MCUboot via sysbuild (`sysbuild.conf`), swap using move, **ED25519-signed** images only |
+| Signing key | `/root/.secrets/nrf-node/node-signing-key.pem` (mode 600, not in git). `Makefile`: `SIGN_KEY ?=`, override in git-ignored `local.mk`. Backup: `applications/ble_heartbeat/keys/` (git-ignored). Lose it and no update can be installed (only a USB flash with a new MCUboot). |
+| Version | `applications/ble_heartbeat/VERSION` (bump it for every release) |
+| Update service | mcumgr SMP over BLE, image + os groups only (`prj.conf`) |
+| Confirm / rollback | a new image boots on trial and confirms itself once Bluetooth is up and advertising (`src/ota.c`). Not confirmed within 120 s, or hung (watchdog WDT31, 30 s) -> reset -> MCUboot restores the previous image. |
+| Connections | 2: the hub stays connected while the PC/phone updates |
+| Size (v1.1.x) | app 212.6 KB of 712 KB slot (30 %), RAM 52.8 KB of 256 KB (20 %); MCUboot 40.5 KB of 62 KB. Layout: MCUboot 0x0, slot 0 0x10000, slot 1 0xC2000 (712 KB each), settings/bonds 0x174000 (36 KB) |
+
+### Security model
+
+- The sensor characteristics (heartbeat, lux `a7c10003`, moisture `a7c10004`)
+  need an **encrypted** link (level 2). The hub pairs with LESC Just Works (it
+  has no display/keyboard); this is unchanged.
+- The SMP characteristic needs an **encrypted and authenticated** link
+  (`CONFIG_MCUMGR_TRANSPORT_BT_PERM_RW_AUTHEN`): only a central that paired with
+  **LE Secure Connections passkey entry** may update. The node acts as
+  DisplayOnly with a fixed passkey, `CONFIG_APP_BLE_PASSKEY`, in
+  `applications/ble_heartbeat/passkey.conf` (git-ignored; template
+  `passkey.conf.example`; the build fails without it). The passkey is never logged.
+- Bonds are kept (up to 4: hub, PC, phone, spare). An unpaired or Just Works
+  client (like the hub) gets "insufficient authentication" on the SMP characteristic.
+- Only images signed with the node key boot; a broken image rolls back.
+
+### Update from the PC (Windows owns the Bluetooth adapter)
+
+```sh
+make build APP=ble_heartbeat        # after bumping VERSION
+make ota-win APP=ble_heartbeat      # pair (passkey from passkey.conf), upload, test, reset, wait for confirm
+make ota-win APP=ble_heartbeat OTA_ARGS=--check          # pair + echo + list image slots
+make ota-win APP=ble_heartbeat OTA_ARGS=--unpaired-test  # drop the PC bond, prove SMP is refused
+make ota-win APP=ble_heartbeat OTA_ARGS=--repair         # forget the bond and pair again
+```
+
+`tools/ble_ota.py` runs on Windows Python in `%USERPROFILE%\.nrf-ota-venv`
+(created on first use: `smpclient[ble]`, bleak, WinRT). It reads the passkey from
+the file itself (not on a command line), pairs through Windows' custom pairing
+(passkey entry only, Just Works is not accepted), uploads
+`build/ble_heartbeat/zephyr/zephyr.signed.bin`, marks it for test by hash,
+resets the node and waits until slot 0 runs that hash and is confirmed.
+
+### Update from a phone (nRF Connect Device Manager)
+
+1. Copy `applications/ble_heartbeat/build/ble_heartbeat/zephyr/zephyr.signed.bin`
+   or `build/dfu_application.zip` to the phone.
+2. *nRF Connect Device Manager* (Android/iOS) -> scan -> `living-room-node`.
+3. Image tab -> Firmware Upgrade -> select the file -> mode **Test and confirm**
+   -> Start. The phone asks to pair: enter the passkey from `passkey.conf`.
+4. The node resets, MCUboot swaps, the new image confirms itself once BLE is up.
+   Image tab -> Read state: slot 0 shows the new version, `confirmed`.
+
+Verified on the DK (2026-12-05): USB flash 1.1.0, passkey pairing from
+Windows, OTA 1.1.0 -> 1.1.1 -> 1.1.2 (~95 s upload, swap, confirm after BLE up)
+while the hub stayed connected (hub link level 2, PC level 4); an unpaired
+client gets "Insufficient Encryption" on the SMP characteristic.
+
+### Flash over USB (first time, or recovery)
+
+`make flash-win APP=ble_heartbeat` erases 0x0-0x174000 (keeps the bonds),
+then writes `build/mcuboot/zephyr/zephyr.hex` and
+`build/ble_heartbeat/zephyr/zephyr.signed.hex`. Back up the RRAM first, e.g.
+J-Link `savebin <file> 0x0 0x17D000`.
 
 ## Devicetree and how BLE is enabled
 

@@ -1,0 +1,17 @@
+mainmenu "living-room-node (ble_heartbeat)"
+
+menu "living-room-node"
+
+config APP_BLE_PASSKEY
+	int "Fixed BLE pairing passkey (6 digits) for firmware updates"
+	range 0 999999
+	default 0
+	help
+	  A PC or phone must pair with this passkey (LE Secure Connections,
+	  authenticated) before it may use the mcumgr SMP service, i.e. upload
+	  firmware. Set it in passkey.conf (git-ignored), never here.
+	  0 = not set: the build fails.
+
+endmenu
+
+source "Kconfig.zephyr"

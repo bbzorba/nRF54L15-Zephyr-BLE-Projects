@@ -1,0 +1,6 @@
+# Copy this file to passkey.conf (same folder) and set your own 6-digit
+# passkey. passkey.conf is git-ignored so it never ends up in the repo.
+# It protects the firmware update service (mcumgr SMP over BLE): a PC or
+# phone must pair with this passkey before it can upload firmware.
+# Make one:  echo "CONFIG_APP_BLE_PASSKEY=$(shuf -i 100000-999999 -n 1)" > passkey.conf
+CONFIG_APP_BLE_PASSKEY=123456

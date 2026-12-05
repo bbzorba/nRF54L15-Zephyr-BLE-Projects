@@ -137,3 +137,8 @@
 		moisture-power-gpios = <&gpio2 1 GPIO_ACTIVE_HIGH>;
 	};
 };
+
+/* Watchdog (alias watchdog0): resets a hung trial image so MCUboot rolls back (src/ota.c). */
+&wdt31 {
+	status = "okay";
+};

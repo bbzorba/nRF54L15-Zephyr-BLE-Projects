@@ -5,6 +5,10 @@
  * GATT: see living_room_svc.h. Every 5 s the TSL2591 (light.c, I2C22) is
  * read and heartbeat + light_lux (milli-lux, 0 if no sensor) are notified.
  *
+ * Firmware updates: mcumgr SMP over BLE (ota.c, prj.conf). Up to two
+ * connections (hub + PC/phone). The SMP characteristic needs an authenticated
+ * link: passkey pairing with CONFIG_APP_BLE_PASSKEY (passkey.conf).
+ *
  * LEDs: LED0 blinks (running), LED1 on while connected, LED2 on while encrypted.
  */
 
@@ -20,6 +24,10 @@
 #include "living_room_svc.h"
 #include "light.h"
 #include "moisture.h"
+#include "ota.h"
+
+BUILD_ASSERT(CONFIG_APP_BLE_PASSKEY >= 100000,
+	     "Set a 6-digit CONFIG_APP_BLE_PASSKEY in passkey.conf (see passkey.conf.example)");
 
 static bool light_err_logged;
 
@@ -49,11 +57,17 @@ static void adv_work_handler(struct k_work *work)
 {
 	int err = bt_le_adv_start(BT_LE_ADV_CONN_FAST_2, ad, ARRAY_SIZE(ad), sd, ARRAY_SIZE(sd));
 
+	if (err == -ENOMEM) {
+		/* All CONFIG_BT_MAX_CONN links in use; restarted on disconnect */
+		LOG_INF("Connection slots full, advertising paused");
+		return;
+	}
 	if (err && err != -EALREADY) {
 		LOG_ERR("adv start failed (%d)", err);
 		return;
 	}
 	LOG_INF("Advertising as \"%s\"", DEVICE_NAME);
+	ota_ble_up(); /* BLE works: keep this firmware */
 }
 
 static void connected(struct bt_conn *conn, uint8_t err)
@@ -67,13 +81,25 @@ static void connected(struct bt_conn *conn, uint8_t err)
 	}
 	LOG_INF("Connected %s", addr);
 	dk_set_led_on(CONN_LED);
+	/* Keep advertising so a second central (PC/phone) can connect */
+	k_work_submit(&adv_work);
+}
+
+static void count_conn(struct bt_conn *conn, void *data)
+{
+	(*(int *)data)++;
 }
 
 static void disconnected(struct bt_conn *conn, uint8_t reason)
 {
+	int n = 0;
+
 	LOG_INF("Disconnected (reason 0x%02x)", reason);
-	dk_set_led_off(CONN_LED);
-	dk_set_led_off(SEC_LED);
+	bt_conn_foreach(BT_CONN_TYPE_LE, count_conn, &n);
+	if (n <= 1) { /* the one going away is still counted */
+		dk_set_led_off(CONN_LED);
+		dk_set_led_off(SEC_LED);
+	}
 }
 
 static void recycled(void)
@@ -110,7 +136,34 @@ static void pairing_failed(struct bt_conn *conn, enum bt_security_err reason)
 	LOG_WRN("Pairing failed (%d)", reason);
 }
 
-/* No pairing callbacks for passkey/confirm -> Just Works (NoInputNoOutput). */
+/*
+ * IO capability DisplayOnly with a fixed passkey: a PC/phone (keyboard) pairs
+ * with passkey entry -> authenticated (level 4 with LE Secure Connections).
+ * The hub has no IO -> Just Works -> encrypted only (level 2): it can read the
+ * sensors but not use the SMP (firmware update) characteristic.
+ * The passkey is never logged.
+ */
+static uint32_t app_passkey(struct bt_conn *conn)
+{
+	return CONFIG_APP_BLE_PASSKEY;
+}
+
+static void passkey_display(struct bt_conn *conn, unsigned int passkey)
+{
+	LOG_INF("Passkey pairing requested: enter the passkey from passkey.conf");
+}
+
+static void auth_cancel(struct bt_conn *conn)
+{
+	LOG_WRN("Pairing cancelled");
+}
+
+static struct bt_conn_auth_cb auth_cb = {
+	.app_passkey = app_passkey,
+	.passkey_display = passkey_display,
+	.cancel = auth_cancel,
+};
+
 static struct bt_conn_auth_info_cb auth_info_cb = {
 	.pairing_complete = pairing_complete,
 	.pairing_failed = pairing_failed,
@@ -126,9 +179,11 @@ int main(void)
 		LOG_ERR("LED init failed");
 	}
 
+	ota_init();
 	(void)light_probe();
 	(void)moisture_init();
 
+	bt_conn_auth_cb_register(&auth_cb);
 	bt_conn_auth_info_cb_register(&auth_info_cb);
 
 	err = bt_enable(NULL);
@@ -173,6 +228,7 @@ int main(void)
 			lr_svc_heartbeat_update(++heartbeat);
 			LOG_INF("heartbeat %u, light %u.%03u lx", heartbeat, mlux / 1000, mlux % 1000);
 		}
+		ota_feed();
 		dk_set_led(RUN_LED, led = !led);
 		k_sleep(K_MSEC(500));
 	}
