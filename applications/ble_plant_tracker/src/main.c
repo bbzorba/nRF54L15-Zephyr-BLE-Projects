@@ -2,14 +2,19 @@
  * nRF54L15 DK - "living-room-node" BLE peripheral.
  *
  * Central: ESP32-C6 home hub (ESP32 repo, applications/ble_central).
- * GATT: see living_room_svc.h. Every 5 s the TSL2591 (light.c, I2C22) is
- * read and heartbeat + light_lux (milli-lux, 0 if no sensor) are notified.
+ * GATT: see living_room_svc.h. Every CONFIG_APP_SAMPLE_INTERVAL_S (60 s) the
+ * TSL2591 (light.c, I2C22, powered down in between) and the soil-moisture
+ * sensor are read and light_lux (milli-lux, 0 if no sensor) + moisture are
+ * notified; the heartbeat counter every CONFIG_APP_HEARTBEAT_INTERVAL_S.
+ *
+ * Low power: between samples the main thread sleeps and Zephyr idles the CPU
+ * (System ON, WFI; System OFF is not used, it would drop the BLE link). The
+ * hub's link gets low-power connection parameters (HUB_CONN_PARAM below).
+ * No LEDs are driven (TODO: dry-plant LED alert, see main()).
  *
  * Firmware updates: mcumgr SMP over BLE (ota.c, prj.conf). Up to two
  * connections (hub + PC/phone). The SMP characteristic needs an authenticated
  * link: passkey pairing with CONFIG_APP_BLE_PASSKEY (passkey.conf).
- *
- * LEDs: LED0 blinks (running), LED1 on while connected, LED2 on while encrypted.
  */
 
 #include <zephyr/kernel.h>
@@ -31,15 +36,27 @@ BUILD_ASSERT(CONFIG_APP_BLE_PASSKEY >= 100000,
 
 static bool light_err_logged;
 
-LOG_MODULE_REGISTER(ble_heartbeat, LOG_LEVEL_INF);
+LOG_MODULE_REGISTER(ble_plant_tracker, LOG_LEVEL_INF);
 
 #define DEVICE_NAME     CONFIG_BT_DEVICE_NAME
 #define DEVICE_NAME_LEN (sizeof(DEVICE_NAME) - 1)
-#define HEARTBEAT_EVERY K_SECONDS(5)
+#define SAMPLE_MS    (CONFIG_APP_SAMPLE_INTERVAL_S * 1000LL)
+#define HEARTBEAT_MS (CONFIG_APP_HEARTBEAT_INTERVAL_S * 1000LL)
+/* Wake at least this often to feed the 30 s hardware watchdog (ota.c). */
+#define WDT_FEED_MS  20000LL
 
-#define RUN_LED  DK_LED1
-#define CONN_LED DK_LED2
-#define SEC_LED  DK_LED3
+/*
+ * Connection parameters requested for the hub's link (the one that is only
+ * encrypted, Just Works = security level 2; a PC/phone doing an update is
+ * passkey-authenticated and keeps its fast parameters).
+ * Interval 400-500 ms, peripheral latency 3: when it has nothing to send the
+ * node listens only every 4th event (every 1.6-2 s); notifications still go
+ * out at the next event. Supervision timeout 8 s (> 2 x 4 x 500 ms = 4 s,
+ * with margin for the hub's shared Wi-Fi/BLE radio).
+ * Sent 10 s after encryption so the hub's GATT discovery runs fast first.
+ */
+#define HUB_CONN_PARAM BT_LE_CONN_PARAM(320, 400, 3, 800)
+#define HUB_PARAM_DELAY K_SECONDS(10)
 
 /* Service UUID in the advertisement, name in the scan response. */
 static const struct bt_data ad[] = {
@@ -52,6 +69,34 @@ static const struct bt_data sd[] = {
 
 static struct k_work adv_work;
 static uint32_t heartbeat;
+static K_SEM_DEFINE(wake_sem, 0, 1);
+static atomic_t sample_now;
+
+static struct k_work_delayable param_work;
+static struct bt_conn *param_conn; /* ref held while an update is pending */
+
+void lr_svc_subscribed(void)
+{
+	/* Called from the BT stack: let the main thread sample and notify now */
+	atomic_set(&sample_now, 1);
+	k_sem_give(&wake_sem);
+}
+
+static void param_work_handler(struct k_work *work)
+{
+	struct bt_conn *c = param_conn;
+	int err;
+
+	param_conn = NULL;
+	if (!c) {
+		return;
+	}
+	err = bt_conn_le_param_update(c, HUB_CONN_PARAM);
+	if (err && err != -EALREADY) {
+		LOG_WRN("conn param update request failed (%d)", err);
+	}
+	bt_conn_unref(c);
+}
 
 static void adv_work_handler(struct k_work *work)
 {
@@ -80,26 +125,24 @@ static void connected(struct bt_conn *conn, uint8_t err)
 		return;
 	}
 	LOG_INF("Connected %s", addr);
-	dk_set_led_on(CONN_LED);
 	/* Keep advertising so a second central (PC/phone) can connect */
 	k_work_submit(&adv_work);
 }
 
-static void count_conn(struct bt_conn *conn, void *data)
-{
-	(*(int *)data)++;
-}
-
 static void disconnected(struct bt_conn *conn, uint8_t reason)
 {
-	int n = 0;
-
 	LOG_INF("Disconnected (reason 0x%02x)", reason);
-	bt_conn_foreach(BT_CONN_TYPE_LE, count_conn, &n);
-	if (n <= 1) { /* the one going away is still counted */
-		dk_set_led_off(CONN_LED);
-		dk_set_led_off(SEC_LED);
+	if (param_conn == conn && k_work_cancel_delayable(&param_work) == 0) {
+		param_conn = NULL;
+		bt_conn_unref(conn);
 	}
+}
+
+static void le_param_updated(struct bt_conn *conn, uint16_t interval, uint16_t latency,
+			     uint16_t timeout)
+{
+	LOG_INF("Conn params: interval %u.%02u ms, latency %u, timeout %u ms",
+		interval * 125 / 100, (interval * 125) % 100, latency, timeout * 10);
 }
 
 static void recycled(void)
@@ -114,8 +157,10 @@ static void security_changed(struct bt_conn *conn, bt_security_t level, enum bt_
 		return;
 	}
 	LOG_INF("Security level %u", level);
-	if (level >= BT_SECURITY_L2) {
-		dk_set_led_on(SEC_LED);
+	/* Encrypted but not authenticated: the hub (Just Works). */
+	if (level == BT_SECURITY_L2 && !param_conn) {
+		param_conn = bt_conn_ref(conn);
+		k_work_reschedule(&param_work, HUB_PARAM_DELAY);
 	}
 }
 
@@ -124,6 +169,7 @@ BT_CONN_CB_DEFINE(conn_callbacks) = {
 	.disconnected = disconnected,
 	.recycled = recycled,
 	.security_changed = security_changed,
+	.le_param_updated = le_param_updated,
 };
 
 static void pairing_complete(struct bt_conn *conn, bool bonded)
@@ -169,12 +215,51 @@ static struct bt_conn_auth_info_cb auth_info_cb = {
 	.pairing_failed = pairing_failed,
 };
 
+/* Read all sensors and notify light_lux + moisture. */
+static void sample_and_notify(void)
+{
+	uint32_t mlux;
+	int lerr = light_get_lux(&mlux);
+	uint8_t mp[MOIST_N];
+
+	if (lerr) {
+		mlux = 0; /* no sensor / read error: report 0 */
+		if (!light_err_logged) {
+			LOG_WRN("light sensor unavailable (%d), sending 0", lerr);
+			light_err_logged = true;
+		}
+	}
+	for (int i = 0; i < MOIST_N; i++) {
+		int32_t raw, mv;
+
+		int merr = moisture_read(i, &raw, &mv, &mp[i]);
+
+		if (merr == -ENODEV) {
+			mp[i] = MOIST_INVALID; /* ADC absent: logged once by moisture.c */
+		} else if (merr) {
+			mp[i] = MOIST_INVALID;
+			LOG_WRN("S%d: read failed (%d)", i + 1, merr);
+		} else if (mp[i] == MOIST_INVALID) {
+			LOG_DBG("S%d: %d mV, N/A", i + 1, mv);
+		} else {
+			LOG_INF("S%d: raw %d, %d mV, %u %%", i + 1, raw, mv, mp[i]);
+		}
+	}
+	lr_svc_moisture_update(mp, MOIST_N);
+	lr_svc_lux_update(mlux);
+	LOG_INF("light %u.%03u lx", mlux / 1000, mlux % 1000);
+	/* TODO: dry-plant alert on an LED (mp[i] below a threshold), later. */
+}
+
 int main(void)
 {
 	int err;
-	bool led = false;
-	int64_t next_hb;
+	int64_t now, next_hb, next_sample, wake_at;
 
+	/* All DK LEDs off (dk_leds_init drives them low) and left off to save
+	 * power: no run/connection/security indication any more.
+	 * TODO: LED logic for dry plants (see sample_and_notify()).
+	 */
 	if (dk_leds_init()) {
 		LOG_ERR("LED init failed");
 	}
@@ -194,42 +279,36 @@ int main(void)
 	settings_load(); /* restore bonds */
 
 	k_work_init(&adv_work, adv_work_handler);
+	k_work_init_delayable(&param_work, param_work_handler);
 	k_work_submit(&adv_work);
 
-	next_hb = k_uptime_get();
+	LOG_INF("Sampling every %d s, heartbeat every %d s", CONFIG_APP_SAMPLE_INTERVAL_S,
+		CONFIG_APP_HEARTBEAT_INTERVAL_S);
+	next_hb = next_sample = k_uptime_get();
 	for (;;) {
-		if (k_uptime_get() >= next_hb) {
-			next_hb += 5000;
-			uint32_t mlux;
-			int lerr = light_get_lux(&mlux);
-
-			if (lerr) {
-				mlux = 0; /* no sensor / read error: report 0 */
-				if (!light_err_logged) {
-					LOG_WRN("light sensor unavailable (%d), sending 0", lerr);
-					light_err_logged = true;
-				}
-			}
-			uint8_t mp[MOIST_N];
-
-			for (int i = 0; i < MOIST_N; i++) {
-				int32_t raw, mv;
-
-				if (moisture_read(i, &raw, &mv, &mp[i])) {
-					mp[i] = MOIST_INVALID;
-					LOG_WRN("moisture %d: read failed", i);
-				} else {
-					LOG_INF("moisture %d: raw %d, %d mV, %u %%", i, raw, mv,
-						mp[i]);
-				}
-			}
-			lr_svc_moisture_update(mp, MOIST_N);
-			lr_svc_lux_update(mlux);
+		now = k_uptime_get();
+		if (atomic_clear(&sample_now)) {
+			/* New subscriber (e.g. the hub after a reboot): the hub shows
+			 * the node online only after a heartbeat, so send it too.
+			 */
+			next_hb = now;
+			next_sample = now;
+		}
+		if (now >= next_sample) {
+			sample_and_notify();
+			next_sample = now + SAMPLE_MS;
+		}
+		if (now >= next_hb) {
 			lr_svc_heartbeat_update(++heartbeat);
-			LOG_INF("heartbeat %u, light %u.%03u lx", heartbeat, mlux / 1000, mlux % 1000);
+			LOG_DBG("heartbeat %u", heartbeat);
+			next_hb = now + HEARTBEAT_MS;
 		}
 		ota_feed();
-		dk_set_led(RUN_LED, led = !led);
-		k_sleep(K_MSEC(500));
+
+		/* Sleep (CPU idle) until the next deadline, a watchdog feed, or a
+		 * new subscriber (lr_svc_subscribed).
+		 */
+		wake_at = MIN(MIN(next_sample, next_hb), k_uptime_get() + WDT_FEED_MS);
+		(void)k_sem_take(&wake_sem, K_TIMEOUT_ABS_MS(wake_at));
 	}
 }
