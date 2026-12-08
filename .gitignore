@@ -31,5 +31,5 @@ _old_stm32_workspace/
 **/keys/
 # Local Makefile overrides (SIGN_KEY=..., WIN_COM=...)
 local.mk
-# BLE pairing passkey (see applications/ble_heartbeat/passkey.conf.example)
+# BLE pairing passkey (see applications/ble_plant_tracker/passkey.conf.example)
 **/passkey.conf

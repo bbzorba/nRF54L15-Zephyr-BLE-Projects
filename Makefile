@@ -17,7 +17,9 @@
 # ============================================================
 
 # --- Select application to build (uncomment one) ---
-COMPILE_DIR ?= applications/ble_nus_peripheral_nrf54l15
+COMPILE_DIR ?= applications/ble_plant_tracker
+#COMPILE_DIR ?= applications/ble_heartbeat
+#COMPILE_DIR ?= applications/ble_nus_peripheral_nrf54l15
 #COMPILE_DIR ?= applications/Intr_Btn_LED_Blink
 
 # APP=<name> is a shortcut for COMPILE_DIR=applications/<name>
@@ -47,7 +49,7 @@ WIN_COM     ?= COM24
 # Extra args, e.g. WEST_BUILD_ARGS="-- -DCONFIG_DEBUG_OPTIMIZATIONS=y"
 WEST_BUILD_ARGS ?=
 
-# MCUboot signing key (apps with a sysbuild.conf, e.g. ble_heartbeat): kept
+# MCUboot signing key (apps with a sysbuild.conf, e.g. ble_plant_tracker): kept
 # off NTFS and out of git. Override with SIGN_KEY=... or in the git-ignored
 # local.mk. Falls back to <app>/keys/ (git-ignored backup) if the default is absent.
 -include local.mk
@@ -225,7 +227,7 @@ ble-test:
 # the signed image, marks it for test, resets the node and waits until it
 # runs and has confirmed the new image. Venv %USERPROFILE%\.nrf-ota-venv
 # (not under AppData: the Claude desktop app redirects AppData writes).
-#   make ota-win APP=ble_heartbeat [OTA_ARGS="--name living-room-node"]
+#   make ota-win APP=ble_plant_tracker [OTA_ARGS="--name living-room-node"]
 OTA_IMAGE ?= $(BUILD_DIR)/$(notdir $(COMPILE_DIR))/zephyr/zephyr.signed.bin
 OTA_ARGS  ?=
 

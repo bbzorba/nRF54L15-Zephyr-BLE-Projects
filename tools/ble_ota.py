@@ -1,6 +1,6 @@
 """Firmware update of the living-room node over BLE (mcumgr SMP), from Windows.
 
-Runs on Windows Python (WSL2 has no Bluetooth): `make ota-win APP=ble_heartbeat`.
+Runs on Windows Python (WSL2 has no Bluetooth): `make ota-win APP=ble_plant_tracker`.
 Mirrors the hub's tools/ota.sh (ESP32 repo):
 
   1. pair with the node using passkey entry (LE Secure Connections,
