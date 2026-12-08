@@ -1,4 +1,4 @@
-mainmenu "living-room-node (ble_heartbeat)"
+mainmenu "living-room-node (ble_plant_tracker)"
 
 menu "living-room-node"
 
@@ -11,6 +11,27 @@ config APP_BLE_PASSKEY
 	  authenticated) before it may use the mcumgr SMP service, i.e. upload
 	  firmware. Set it in passkey.conf (git-ignored), never here.
 	  0 = not set: the build fails.
+
+config APP_SAMPLE_INTERVAL_S
+	int "Sensor sample + notify interval (s)"
+	range 5 3600
+	default 60
+	help
+	  Every APP_SAMPLE_INTERVAL_S the TSL2591 (powered up only for the
+	  reading) and the soil-moisture sensors are read and light_lux +
+	  moisture are notified. In between the CPU idles (System ON) and the
+	  BLE link stays up with low-power connection parameters (main.c).
+	  The hub marks the node offline when nothing arrives for 90 s.
+
+config APP_HEARTBEAT_INTERVAL_S
+	int "Heartbeat notify interval (s)"
+	range 5 3600
+	default 60
+	help
+	  The heartbeat counter is notified this often (independent of the
+	  sensor samples). Default: together with each sample. Lower it only
+	  for a hub that drops a silent link sooner (hub fw <= 1.3.10 drops
+	  after 20 s: use 10).
 
 endmenu
 

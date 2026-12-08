@@ -34,6 +34,24 @@ static ssize_t read_moist(struct bt_conn *conn, const struct bt_gatt_attr *attr,
 /* CCC write needs encryption, so subscribing triggers pairing on the central. */
 #define LR_CCC BT_GATT_CCC(NULL, BT_GATT_PERM_READ | BT_GATT_PERM_WRITE_ENCRYPT)
 
+/* A central wrote the moisture CCC (the hub subscribes heartbeat, lux, then
+ * moisture on every connection): send fresh values now instead of after up
+ * to CONFIG_APP_SAMPLE_INTERVAL_S. cfg_write runs on every CCC write; the
+ * cfg_changed callback would not do, a bonded peer's CCC is already restored
+ * at encryption, before the hub has subscribed.
+ */
+static ssize_t moist_ccc_write(struct bt_conn *conn, const struct bt_gatt_attr *attr,
+			       uint16_t value)
+{
+	if (value & BT_GATT_CCC_NOTIFY) {
+		lr_svc_subscribed();
+	}
+	return sizeof(value);
+}
+
+static struct bt_gatt_ccc_managed_user_data moist_ccc =
+	BT_GATT_CCC_MANAGED_USER_DATA_INIT(NULL, moist_ccc_write, NULL);
+
 BT_GATT_SERVICE_DEFINE(lr_svc,
 	BT_GATT_PRIMARY_SERVICE(&svc_uuid),
 	BT_GATT_CHARACTERISTIC(&hb_uuid.uuid, BT_GATT_CHRC_READ | BT_GATT_CHRC_NOTIFY,
@@ -44,7 +62,7 @@ BT_GATT_SERVICE_DEFINE(lr_svc,
 	LR_CCC,
 	BT_GATT_CHARACTERISTIC(&moist_uuid.uuid, BT_GATT_CHRC_READ | BT_GATT_CHRC_NOTIFY,
 			       BT_GATT_PERM_READ_ENCRYPT, read_moist, NULL, NULL),
-	LR_CCC,
+	BT_GATT_CCC_MANAGED(&moist_ccc, BT_GATT_PERM_READ | BT_GATT_PERM_WRITE_ENCRYPT),
 );
 
 static void notify_u32(const struct bt_gatt_attr *attr, uint32_t v)

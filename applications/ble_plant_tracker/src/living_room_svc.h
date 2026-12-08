@@ -31,4 +31,8 @@ void lr_svc_lux_update(uint32_t milli_lux);
 /* Soil moisture percent per sensor (n bytes, 255 = invalid). */
 void lr_svc_moisture_update(const uint8_t *pct, uint8_t n);
 
+/* Implemented by the application: a central enabled moisture notifications
+ * (called from the BT stack: only wake a thread). */
+void lr_svc_subscribed(void);
+
 #endif

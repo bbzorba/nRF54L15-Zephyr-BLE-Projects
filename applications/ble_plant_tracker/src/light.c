@@ -1,3 +1,4 @@
+#include <zephyr/kernel.h>
 #include <zephyr/device.h>
 #include <zephyr/drivers/sensor.h>
 #include <zephyr/drivers/i2c.h>
@@ -8,10 +9,42 @@
 LOG_MODULE_REGISTER(light, LOG_LEVEL_INF);
 
 static const struct device *const dev = DEVICE_DT_GET(DT_NODELABEL(tsl2591));
+static const struct i2c_dt_spec tsl_i2c = I2C_DT_SPEC_GET(DT_NODELABEL(tsl2591));
+
+/*
+ * Power-down between samples (TSL2591: ~275 uA active, ~2.3 uA powered down).
+ * The Zephyr driver only does this through CONFIG_PM_DEVICE, which would also
+ * keep the console UARTE enabled all the time (its low-power mode is compiled
+ * out with PM_DEVICE). So the ENABLE register (0x00) is written directly:
+ * PON|AEN = 0x03 (same value the driver's init writes) or 0 = power down.
+ * Gain/integration registers keep their values while powered down.
+ */
+#define TSL_CMD_NORMAL 0xA0 /* CMD | normal transaction */
+#define TSL_REG_ENABLE 0x00
+#define TSL_REG_STATUS 0x13
+#define TSL_PON_AEN    0x03
+#define TSL_AVALID     BIT(0)
+/* Default integration time 100 ms; a cycle may take up to 105 ms. */
+#define TSL_INTEG_MS   110
+
+static int tsl_power(bool on)
+{
+	uint8_t cmd[2] = {TSL_CMD_NORMAL | TSL_REG_ENABLE, on ? TSL_PON_AEN : 0};
+
+	return i2c_write_dt(&tsl_i2c, cmd, sizeof(cmd));
+}
+
+void light_suspend(void)
+{
+	if (device_is_ready(dev)) {
+		(void)tsl_power(false);
+	}
+}
 
 int light_get_lux(uint32_t *milli_lux)
 {
 	struct sensor_value v;
+	uint8_t reg = TSL_CMD_NORMAL | TSL_REG_STATUS, status = 0;
 	int err;
 
 	if (!milli_lux) {
@@ -21,7 +54,22 @@ int light_get_lux(uint32_t *milli_lux)
 		/* Driver init failed (sensor missing/miswired); device_init is not retried. */
 		return -ENODEV;
 	}
-	err = sensor_sample_fetch_chan(dev, SENSOR_CHAN_LIGHT);
+	/* Power up, wait for one full integration cycle, read, power down. */
+	err = tsl_power(true);
+	if (err) {
+		return err;
+	}
+	for (int i = 0; i < 3; i++) {
+		k_msleep(TSL_INTEG_MS);
+		err = i2c_write_read_dt(&tsl_i2c, &reg, 1, &status, 1);
+		if (err || (status & TSL_AVALID)) {
+			break;
+		}
+	}
+	if (!err) {
+		err = sensor_sample_fetch_chan(dev, SENSOR_CHAN_LIGHT);
+	}
+	(void)tsl_power(false);
 	if (err) {
 		return err;
 	}
@@ -59,10 +107,12 @@ int light_probe(void)
 	}
 	LOG_INF("I2C scan done: %d device(s)", found);
 	if (device_is_ready(dev)) {
+		light_suspend();
 		return 0;
 	}
 	int err = device_init(dev);
 
 	LOG_INF("TSL2591 init: %d (%s)", err, device_is_ready(dev) ? "ready" : "not ready");
+	light_suspend(); /* powered up only while sampling */
 	return device_is_ready(dev) ? 0 : -ENODEV;
 }
