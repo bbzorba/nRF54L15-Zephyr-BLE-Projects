@@ -1,4 +1,4 @@
-# nRF54L15 DK sensor shield v2 (Fritzing)
+# nRF54L15 DK sensor shield v2.2 (Fritzing)
 
 **v2** (this file, `nRF54L15_DK_sensor_shield.fzz`): board outline = DK outline, **117.0 x 63.5 mm**, 6 mounting
 holes, 6x 1 MOhm pull-downs. v1 (62.5 x 35.5 mm, no pull-downs) is kept as `*_v1` files (`README_v1.md`,
@@ -7,20 +7,41 @@ still applies to pin choices, assumptions and sources unless this section says o
 
 ![PCB v2](images/nRF54L15_DK_sensor_shield_pcb.png)
 
-## v2.1: ADS1115 mounted face down (2026-12-09)
+## v2.2: ADS1115 below the light sensor, P0/P2 kept free (2026-12-10)
 
-The ADS1115 breakout's 1x10 header was soldered on the **component side**, so the module plugs in
-**face down** and its pins are mirrored. The PCB footprint is mirrored left-right to match (pads and
-silkscreen; Fritzing 0.9.3b can't place a THT part on the bottom, so the mirror is in the footprint).
-The breadboard and schematic views are unchanged (checked: identical instances, geometry, wires, SVGs).
+- **ADS1115, face down** (its header is soldered on the component side): a vertical pad column at x = 108.5 mm,
+  right of and below the TSL2591. Top view, **top to bottom: VDD GND SCL SDA ADDR ALERT A0 A1 A2 A3** (labels on the
+  silkscreen next to each pad). The module body lies left of the column (x 93.3..110.4, y 26.1..54.0 mm): clear of
+  P0/P2, of the TSL2591 (gap 1.8 mm) and of the screw at (106, 58.5). The footprint is the Adafruit one transposed
+  (x'' = y, y'' = x), i.e. a mirror image turned 90 degrees, because Fritzing 0.9.3b cannot put a THT part on the bottom.
+- **P0 and P2: 2x10 pass-through pads, not connected** to anything on the shield (no traces). Fit stacking headers
+  (female on the bottom onto the DK, long pins up) to reach the DK pins from a board on top later. The DK ties all
+  header GND (pins 2/19) and VDD:IO (pins 1/20) together, so those pads are DK GND / VDD:IO through the DK itself.
+  Note for later: P2.00..P2.05 are the DK's external flash and P0.00..P0.03 the VCOM0 UART.
+- Nothing stands over P0/P2: the TSL2591, ADS1115, headers and resistors are all elsewhere; traces only pass between
+  the headers (y = 9, 19.8, 21.6, 30.5, 31.5 mm), never over a P0/P2 pad.
+- **Routing, no vias:** A0..A3 leave the column straight to the left on the bottom layer and drop to S2..S5 (top pad to
+  leftmost header), so no two analog traces cross. SCL/SDA to the ADS branch off the TSL2591 pads; ADS VDD is fed from the
+  y = 9 VDD line down the right edge; ADS GND + ADDR use a strap right of the column into the x = 88 GND riser. J7 GND
+  goes to P1 pin 2 (DK GND).
+- Breadboard and schematic views unchanged (checked identical to v2.1). Checks: 10/10 nets in all three views,
+  69 trace segments, 0 vias, min clearance 0.851 mm, all pads at the DK header positions, all pass.
 
-- ADS pads, top view, left to right: **A3 A2 A1 A0 ALERT ADDR SDA SCL GND VDD** (VDD is the pad nearest S5/R5).
-  The silkscreen says so under the module.
-- The mirror reverses A0..A3 against S2..S5, so the analog traces were rerouted: A0 top (to R2),
-  A3 bottom (to S5), A1 and A2 on bottom lanes, then up through **2 vias** (Via1 62.20/51.30 mm,
-  Via2 68.55/52.30 mm, 0.4 mm hole, 0.3 mm ring) to S3/S4 on top. ADDR and GND now go down to the GND
-  row between R3/S4 and R4/S5; ADS VDD goes to the VCC row between S5 and S6. Nets are unchanged.
-- Checks: 10/10 nets in all three views, 80 trace segments, 2 vias, min clearance 0.350 mm, all pass.
+### Where each sensor plugs in
+
+Each HW390 sensor has a 3-wire cable: **AOUT, GND, VCC**. Header S1..S6 (bottom edge, left to right) has its pins
+top to bottom **AOUT, GND, VCC** (VCC is the pin nearest the board edge; silkscreen "AOUT/GND/VCC" next to S1).
+
+| Header | Sensor AOUT goes to | Read as |
+|---|---|---|
+| S1 | P1.13 (AIN6), direct | sensor 1 |
+| S2 | ADS1115 A0 | sensor 2 |
+| S3 | ADS1115 A1 | sensor 3 |
+| S4 | ADS1115 A2 | sensor 4 |
+| S5 | ADS1115 A3 | sensor 5 |
+| S6 | P1.06 (AIN2), direct (VCOM1 flow control must be off) | sensor 6 |
+
+Every AOUT also has its 1 MOhm pull-down (R1..R6) to GND, so an empty header reads N/A.
 
 ### Hand wiring (same nets as the PCB)
 
@@ -33,7 +54,7 @@ The breadboard and schematic views are unchanged (checked: identical instances, 
 | ADS1115 ADDR | GND (address 0x48) |
 | ADS1115 ALERT | not connected |
 | ADS1115 A0 / A1 / A2 / A3 | S2 / S3 / S4 / S5 AOUT, each also 1 MOhm to GND |
-| Each HW390 sensor | VCC to VDD 3.3 V, GND to GND, AOUT as above (S1 AOUT to P1.13, S6 AOUT to P1.06) |
+| Each HW390 sensor | VCC to VDD 3.3 V, GND to GND, AOUT as in the table above |
 
 ## v2 changes
 

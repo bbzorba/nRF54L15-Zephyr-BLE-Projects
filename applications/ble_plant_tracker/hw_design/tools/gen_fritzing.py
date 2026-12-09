@@ -274,35 +274,37 @@ def dk_pcb_svg():
     o.append('<line x1="%s" y1="%s" x2="%s" y2="%s" stroke="#000000" stroke-width="0.3"/>'
              % (f(x1 - 1.8 - ox), f(26.0 - oy), f(x1 - 1.8 - ox), f(27.4 - oy)))
     # DK male pins under the shield: keep-out outlines (P2 and the P31/P32 5 V headers)
-    _, y2e = HDR_ROW['P2']
-    o.append('<rect x="%s" y="%s" width="25.4" height="5.08" fill="none" stroke="#000000" stroke-width="0.12" stroke-dasharray="0.6,0.6"/>'
-             % (f(x1 - 1.27 - ox), f(y2e - 1.27 - oy)))
+    for h in ('P0', 'P2'):   # pass-through headers: solid outline + pin 1 mark like P1
+        _, yhe = HDR_ROW[h]
+        o.append('<rect x="%s" y="%s" width="25.4" height="5.08" fill="none" stroke="#000000" stroke-width="0.2"/>'
+                 % (f(x1 - 1.27 - ox), f(yhe - 1.27 - oy)))
+        o.append('<line x1="%s" y1="%s" x2="%s" y2="%s" stroke="#000000" stroke-width="0.3"/>'
+                 % (f(x1 - 1.8 - ox), f(HDR_ROW[h][0] - 0.7 - oy), f(x1 - 1.8 - ox), f(HDR_ROW[h][0] + 0.7 - oy)))
     for name in ('P31', 'P32'):
         cy = P5V0_HDR[name]
         o.append('<rect x="%s" y="%s" width="5.08" height="5.08" fill="none" stroke="#000000" stroke-width="0.12" stroke-dasharray="0.6,0.6"/>'
                  % (f(P5V0_X[0] - 1.27 - ox), f(cy - 2.54 - oy)))
-    _, y0e = HDR_ROW['P0']
-    o.append('<rect x="%s" y="%s" width="25.4" height="5.08" fill="none" stroke="#000000" stroke-width="0.12" stroke-dasharray="0.6,0.6"/>'
-             % (f(x1 - 1.27 - ox), f(y0e - 1.27 - oy)))
     o.append('<rect x="%s" y="%s" width="5.08" height="5.08" fill="none" stroke="#000000" stroke-width="0.12" stroke-dasharray="0.6,0.6"/>'
              % (f(P5V0_X[0] - 1.27 - ox), f(P5V0_HDR['P30'] - 2.54 - oy)))
-    t(63.0, 42.0, 'DK P2 PINS BELOW', 0.9)
-    t(63.0, 9.4, 'DK P0 PINS BELOW', 0.9)
+    t(63.05, 42.2, 'P2 PASS-THROUGH, NOT CONNECTED', 0.9)
+    t(63.05, 16.4, 'P0 PASS-THROUGH, NOT CONNECTED', 0.9)
     t(44.0, 41.4, 'DK 5V', 0.8)
-    t(4.0, 30.0, 'nRF54L15 DK SENSOR SHIELD v2.1', 1.4, 'start')
+    t(4.0, 30.0, 'nRF54L15 DK SENSOR SHIELD v2.2', 1.4, 'start')
     t(4.0, 32.4, 'P1 SOCKET ON BOTTOM', 1.0, 'start')
     t(4.0, 34.4, 'R1-R6 1M STANDING', 1.0, 'start')
     t(4.0, 36.4, 'ADS1115 MOUNTED FACE DOWN', 1.0, 'start')
-    t(63.47, 46.2, 'ADS1115 FACE DOWN', 0.9)
-    t(63.47, 47.6, 'A3 A2 A1 A0 AL AD SDA SCL GND VDD', 0.7)
+    t(98.0, 56.6, 'ADS1115 FACE DOWN', 0.9)
+    for i, nm in enumerate(('VDD', 'GND', 'SCL', 'SDA', 'ADDR', 'ALRT', 'A0', 'A1', 'A2', 'A3')):
+        t(ADS_X - 1.5, ADS_Y0 + 2.54 * i + 0.3, nm, 0.8, 'end')
     for hx, hy in MOUNT_HOLES:   # screw head outline
         o.append('<circle cx="%s" cy="%s" r="2.9" fill="none" stroke="#000000" stroke-width="0.15"/>' % (f(hx - ox), f(hy - oy)))
     o.append('</g>')
     o.append('<g id="copper1"><g id="copper0">')
-    for n in range(1, 21):
-        x, y = hdr_pin_xy('P1', n)
-        o.append('<circle id="%spin" cx="%s" cy="%s" r="%s" fill="none" stroke="#F7BD13" stroke-width="%s"/>'
-                 % (dk_cid('P1', n), f(x - ox), f(y - oy), f(P1_PAD_R), f(P1_PAD_SW)))
+    for hdr in ('P0', 'P1', 'P2'):   # P0/P2: pass-through pads for stacking headers, no shield traces
+        for n in range(1, 21):
+            x, y = hdr_pin_xy(hdr, n)
+            o.append('<circle id="%spin" cx="%s" cy="%s" r="%s" fill="none" stroke="#F7BD13" stroke-width="%s"/>'
+                     % (dk_cid(hdr, n), f(x - ox), f(y - oy), f(P1_PAD_R), f(P1_PAD_SW)))
     o += ['</g></g>', '</svg>']
     return '\n'.join(o)
 
@@ -323,7 +325,7 @@ def dk_fzp(base):
          '(pin n = port pin n-3; pins 1/20 VDD:IO, 2/19 GND) and the DK VDD pin (P6 pin 2 per Nordic, position approximate). '
          'Header positions from the community KiCad template robbsabolovic/nRF54L15_Rebble_Shield_ThroughHole (MIT), checked '
          'against the Nordic user guide figure. Breadboard view: top view of the DK. PCB view: the shield-side footprint only, '
-         'i.e. the 2x10 socket for P1 at its DK position (P0, P2 and VDD are hybrid connectors there) plus silkscreen.</description>',
+         'i.e. the 2x10 socket for P1 at its DK position, 2x10 pass-through pads for P0 and P2 (no shield traces) and silkscreen; VDD is a hybrid connector there.</description>',
          ' <views>',
          '  <iconView><layers image="icon/%s_icon.svg"><layer layerId="icon"/></layers></iconView>' % base,
          '  <breadboardView><layers image="breadboard/%s_breadboard.svg"><layer layerId="breadboard"/></layers></breadboardView>' % base,
@@ -337,7 +339,7 @@ def dk_fzp(base):
             d = '%s pin %d: %s' % (hdr, n, name)
             if name in DK_NOTES:
                 d += ' (%s)' % DK_NOTES[name]
-        pcb_hybrid = '' if hdr == 'P1' else ' hybrid="yes"'
+        pcb_hybrid = '' if hdr in ('P0', 'P1', 'P2') else ' hybrid="yes"'
         o += ['  <connector id="%s" name="%s" type="male">' % (cid, escape(name)),
               '   <description>%s</description>' % escape(d), '   <views>',
               '    <breadboardView><p layer="breadboard" svgId="%spin"/></breadboardView>' % cid,
@@ -477,22 +479,29 @@ def build_ads_part():
 
 def mirror_ads_pcb(txt):
     """The user's ADS1115 breakout has its header soldered on the component side, so it plugs in
-    FACE DOWN: seen from the shield's top its pins are mirrored. Mirror the footprint left-right
-    (pads and silkscreen) about the middle of the 1x10 row; the row is centred in the outline, so the
-    outline stays where it was. Breadboard and schematic art are unchanged.
-    Top view, left to right: A3 A2 A1 A0 ALERT ADDR SDA SCL GND VDD."""
+    FACE DOWN and its pins are mirrored. Footprint = the Adafruit one transposed (x'' = y, y'' = x):
+    a mirror image (face down) turned so the 1x10 row is vertical with VDD at the top and A3 at the
+    bottom, and the module body to the left of the row. Pads and silkscreen are transformed; the
+    breadboard and schematic art are unchanged.
+    Top view, top to bottom: VDD GND SCL SDA ADDR ALERT A0 A1 A2 A3."""
     import xml.etree.ElementTree as ET
     ET.register_namespace('', 'http://www.w3.org/2000/svg')
     r = ET.fromstring(txt.encode('utf-8'))
-    W = float(r.get('viewBox').split()[2])
+    vb = [float(v) for v in r.get('viewBox').split()]
+    r.set('viewBox', '%s %s %s %s' % (f(vb[1]), f(vb[0]), f(vb[3]), f(vb[2])))
+    w, h = r.get('width'), r.get('height')
+    r.set('width', h)
+    r.set('height', w)
     pads = 0
     for el in r.iter():
         i = el.get('id') or ''
         if re.fullmatch(r'connector\d+pad', i):
-            el.set('cx', f(W - float(el.get('cx'))))
+            cx, cy = el.get('cx'), el.get('cy')
+            el.set('cx', cy)
+            el.set('cy', cx)
             pads += 1
         elif i == 'silkscreen':
-            g = ET.Element('{http://www.w3.org/2000/svg}g', {'transform': 'matrix(-1 0 0 1 %s 0)' % f(W)})
+            g = ET.Element('{http://www.w3.org/2000/svg}g', {'transform': 'matrix(0 1 1 0 0 0)'})
             for ch in list(el):
                 el.remove(ch)
                 g.append(ch)
@@ -741,10 +750,12 @@ class Part:
 # PCB pad positions (DK mm)
 # v2 layout: TSL2591 top right (far from the sensor headers), ADS1115 above S2..S5, S1..S6 along the bottom edge
 TSL_X0, TSL_PIN_Y = 86.0, 22.0     # VIN pad; VIN 3Vo GND SCL SDA INT at 2.54 mm steps
-ADS_X0, ADS_PIN_Y = 52.04, 49.5    # leftmost pad; mirrored (face-down) row: A3 A2 A1 A0 ALERT ADDR SDA SCL GND VDD
-# Vias: the mirrored row reverses A0..A3 against S2..S5, so two of the four analog nets change layer
-VIA_HOLE, VIA_RING = 0.4, 0.3      # mm (Fritzing default via)
-VIA_XY = {'A1': (62.2, 51.3), 'A2': (68.55, 52.3)}
+# ADS1115 (face down): a vertical pad column right of the TSL2591, below it; top to bottom
+# VDD GND SCL SDA ADDR ALERT A0 A1 A2 A3; the module body lies left of the column (x 93.3..110.4,
+# y 26.1..54.0), clear of P0/P2 and of the hole at (106, 58.5)
+ADS_X, ADS_Y0 = 108.5, 28.6
+VIA_HOLE, VIA_RING = 0.4, 0.3      # mm (Fritzing default via), if one is ever needed
+VIA_XY = {}                        # none: the column layout routes without crossings
 S_X0, S_PITCH = 49.5, 6.35         # S1; S1..S6 at 6.35 mm steps (room for the standing pull-downs)
 S_Y = {'AOUT': 55.0, 'GND': 57.54, 'VCC': 60.08}
 R_DX = 3.175                       # R_k pads half way to the next header: pad 1 on the AOUT row, pad 2 on the GND row
@@ -757,9 +768,9 @@ def tsl_xy(i):
 
 
 def ads_xy(i):
-    """Pad i in the part's pin order (0 VDD, 1 GND, 2 SCL, 3 SDA, 4 ADDR, 5 ALERT, 6..9 A0..A3).
-    The board is mounted face down (mirror_ads_pcb), so VDD is the rightmost pad."""
-    return ADS_X0 + 2.54 * (9 - i), ADS_PIN_Y
+    """Pad i in the part's pin order (0 VDD, 1 GND, 2 SCL, 3 SDA, 4 ADDR, 5 ALERT, 6..9 A0..A3):
+    one column, VDD at the top (see mirror_ads_pcb)."""
+    return ADS_X, ADS_Y0 + 2.54 * i
 
 
 class Via:
@@ -974,64 +985,60 @@ def main():
     RA = lambda k: (R[k - 1], 'connector0')
     RG = lambda k: (R[k - 1], 'connector1')
     yA, yG, yV = S_Y['AOUT'], S_Y['GND'], S_Y['VCC']
-    X_VDD = (sx(5) + r_xy(5, 0)[0]) / 2
+    AX = ADS_X                    # ADS pad column (face down, VDD at the top, A3 at the bottom)
+    ay = lambda i: ads_xy(i)[1]
+    X_GR = AX + 2.5               # ADS GND/ADDR strap column (top), right of the pads
+    X_VR = AX + 2.0               # ADS VDD feed column (bottom), right of the pads
+    Y_GL = 53.5                   # GND link (top) from the ADS strap to the x=88 GND riser
     routes = [
         # net, layer, width, points, start ref, end ref
-        # SCL (top): TSL SCL up to y=19.8, left above the P1 even row; drop into P1.11; ADS SCL joins around the left end of P1
+        # SCL (top): TSL SCL up to y=19.8 and left above the P1 even row into P1.11; and down + right to ADS SCL
         ('SCL', TOP, SIG, [tsl_xy(3), (tx(3), 19.8), (P1(14)[0], 19.8)], (TSL, T['SCL']), None),
         ('SCL', TOP, SIG, [(P1(14)[0], 19.8), P1(14)], None, D('P1', 14)),
-        ('SCL', TOP, SIG, [(P1(14)[0], 19.8), (50.0, 19.8), (50.0, 32.5), (ax(2), 32.5), ads_xy(2)], None, (ADS, A['SCL'])),
-        # SDA (bottom): TSL and ADS meet at (69.40, 31.5) below P1, then up into P1.12 (ADS SDA joins from the left)
+        ('SCL', TOP, SIG, [tsl_xy(3), (tx(3), ay(2)), ads_xy(2)], (TSL, T['SCL']), (ADS, A['SCL'])),
+        # SDA (bottom): TSL SDA down to y=31.5 (between P1 and P2), left and up into P1.12; ADS SDA joins at the corner
         ('SDA', BOT, SIG, [tsl_xy(4), (tx(4), 31.5), (P1(15)[0], 31.5)], (TSL, T['SDA']), None),
         ('SDA', BOT, SIG, [(P1(15)[0], 31.5), P1(15)], None, D('P1', 15)),
-        ('SDA', BOT, SIG, [ads_xy(3), (ax(3), 31.5), (P1(15)[0], 31.5)], (ADS, A['SDA']), None),
-        # S1 AOUT -> P1.13 (bottom): up the left side of P1, into the even row from above
+        ('SDA', BOT, SIG, [(tx(4), 31.5), (tx(4), ay(3)), ads_xy(3)], None, (ADS, A['SDA'])),
+        # S1 AOUT -> P1.13 (bottom): up the left side of P2/P1, into the P1 even row from above
         ('P1.13', BOT, SIG, [s_xy(1, 'AOUT'), (sx(1), 21.6), (P1(16)[0], 21.6), P1(16)], SA(1), D('P1', 16)),
-        # S6 AOUT -> P1.06 (top): up the right side, left below the P1 odd row
+        # S6 AOUT -> P1.06 (top): up the right side, left between P1 and P2
         ('P1.06', TOP, SIG, [s_xy(6, 'AOUT'), (sx(6), 30.5), (P1(9)[0], 30.5), P1(9)], SA(6), D('P1', 9)),
-        # ADS A0..A3 -> S2..S5 AOUT. The face-down row has A3 A2 A1 A0 left to right, the reverse of
-        # S2..S5, so every pair crosses: A0 all top (to R2 pad 1), A3 all bottom (lowest lane, to S5),
-        # A1 and A2 run bottom lanes and come up through a via to their S pad on top.
-        ('A0', TOP, SIG, [ads_xy(6), (ax(6), 53.6), (r_xy(2, 0)[0], 53.6), r_xy(2, 0)], (ADS, A['AIN0']), RA(2)),
-        ('A1', BOT, SIG, [ads_xy(7), (ax(7), VIA_XY['A1'][1]), VIA_XY['A1']], (ADS, A['AIN1']), (VIAS['A1'], 'connector0')),
-        ('A1', TOP, SIG, [VIA_XY['A1'], s_xy(3, 'AOUT')], (VIAS['A1'], 'connector0'), SA(3)),
-        ('A2', BOT, SIG, [ads_xy(8), (ax(8), VIA_XY['A2'][1]), VIA_XY['A2']], (ADS, A['AIN2']), (VIAS['A2'], 'connector0')),
-        ('A2', TOP, SIG, [VIA_XY['A2'], s_xy(4, 'AOUT')], (VIAS['A2'], 'connector0'), SA(4)),
-        ('A3', BOT, SIG, [ads_xy(9), (ax(9), 53.3), (sx(5), 53.3), s_xy(5, 'AOUT')], (ADS, A['AIN3']), SA(5)),
+    ] + [
+        # ADS A0..A3 -> S2..S5 AOUT (bottom): straight left from each pad, then down to the sensor header.
+        # Top pad (A0) -> leftmost header (S2) ... bottom pad (A3) -> S5: the lanes nest, nothing crosses.
+        ('A%d' % c, BOT, SIG, [ads_xy(6 + c), (sx(2 + c), ay(6 + c)), s_xy(2 + c, 'AOUT')], (ADS, A['AIN%d' % c]), SA(2 + c))
+        for c in range(4)
     ] + [
         # S_k AOUT -> R_k pad 1 (1 MOhm pull-down; pad 2 sits on the GND row)
         ('AOUT%d' % k, TOP, SIG, [s_xy(k, 'AOUT'), r_xy(k, 0)], SA(k), RA(k)) for k in range(1, 7)
     ]
-    # GND row (top): S1 GND, R1, S2 GND, R2, ... S6 GND, R6, then up the right side to P1 pin 19.
-    # Joints: ADS ADDR between R3 and S4, ADS GND between R4 and S5.
-    X_ADDR, X_AGND = (r_xy(3, 0)[0] + sx(4)) / 2, (r_xy(4, 0)[0] + sx(5)) / 2
+    # GND row (top): S1 GND, R1, S2 GND, R2, ... S6 GND, R6, then up the right side (x=88) to P1 pin 19
     gnd_nodes = []
     for k in range(1, 7):
         gnd_nodes += [(s_xy(k, 'GND'), SG(k)), (r_xy(k, 1), RG(k))]
-    gnd_nodes += [((X_ADDR, yG), None), ((X_AGND, yG), None)]
-    gnd_nodes.sort(key=lambda n: n[0][0])
     for a, b in zip(gnd_nodes, gnd_nodes[1:]):
         routes.append(('GND', TOP, PWR, [a[0], b[0]], a[1], b[1]))
     routes += [
-        ('GND', TOP, PWR, [r_xy(6, 1), (88.0, yG), (88.0, P1(19)[1])], RG(6), None),
+        ('GND', TOP, PWR, [r_xy(6, 1), (88.0, yG), (88.0, Y_GL)], RG(6), None),
+        ('GND', TOP, PWR, [(88.0, Y_GL), (88.0, P1(19)[1])], None, None),
         ('GND', TOP, PWR, [(88.0, P1(19)[1]), P1(19)], None, D('P1', 19)),
-        ('GND', TOP, PWR, [ads_xy(1), (ax(1), 51.0), (X_AGND, 51.0), (X_AGND, yG)], (ADS, A['GND']), None),
         ('GND', TOP, PWR, [tsl_xy(2), (tx(2), P1(19)[1])], (TSL, T['GND']), None),
-        ('GND', TOP, PWR, [(J7_X, J7_Y['GND']), (23.5, J7_Y['GND']), (23.5, 10.0), (103.0, 10.0), (103.0, P1(19)[1]),
-                           (tx(2), P1(19)[1])], (J7, 'connector1'), None),
         ('GND', TOP, PWR, [(tx(2), P1(19)[1]), (88.0, P1(19)[1])], None, None),
-        # ADS ADDR -> GND row (top): down, right below the SDA pad, down between R3 and S4
-        ('GND', TOP, PWR, [ads_xy(4), (ax(4), 52.0), (X_ADDR, 52.0), (X_ADDR, yG)], (ADS, A['ADDR']), None),
-        # VDD (bottom): J7 -> left side -> bottom edge -> S VCC row; J7 -> along y=9 -> TSL VIN; ADS VDD -> VCC row
+        # J7 GND -> down the left side -> along the P1 even row into P1 pin 2 (DK GND; the DK joins it to pin 19)
+        ('GND', TOP, PWR, [(J7_X, J7_Y['GND']), (23.5, J7_Y['GND']), (23.5, P1(2)[1]), P1(2)], (J7, 'connector1'), D('P1', 2)),
+        # ADS GND and ADDR (address 0x48) -> strap right of the pads -> down -> left to the x=88 riser
+        ('GND', TOP, PWR, [ads_xy(1), (X_GR, ay(1)), (X_GR, ay(4))], (ADS, A['GND']), None),
+        ('GND', TOP, PWR, [ads_xy(4), (X_GR, ay(4))], (ADS, A['ADDR']), None),
+        ('GND', TOP, PWR, [(X_GR, ay(4)), (X_GR, Y_GL), (88.0, Y_GL)], None, None),
+        # VDD (bottom): J7 -> left side -> bottom edge -> S VCC row; J7 -> along y=9 -> TSL VIN; on to the ADS VDD
         ('VDD', BOT, PWR, [(J7_X, J7_Y['VDD']), (J7_X, 9.0)], (J7, 'connector0'), None),
         ('VDD', BOT, PWR, [(J7_X, 9.0), (J7_X, 62.5), (sx(1), 62.5), s_xy(1, 'VCC')], None, SV(1)),
-        ('VDD', BOT, PWR, [(J7_X, 9.0), (tx(0), 9.0), tsl_xy(0)], None, (TSL, T['VIN'])),
-        # ADS VDD (rightmost pad) -> down between S5 and R5 -> VCC row joint between S5 and S6
-        ('VDD', BOT, PWR, [ads_xy(0), (ax(0), 50.9), (X_VDD, 50.9), (X_VDD, yV)], (ADS, A['VDD']), None),
-        ('VDD', BOT, PWR, [s_xy(5, 'VCC'), (X_VDD, yV)], SV(5), None),
-        ('VDD', BOT, PWR, [(X_VDD, yV), s_xy(6, 'VCC')], None, SV(6)),
+        ('VDD', BOT, PWR, [(J7_X, 9.0), (tx(0), 9.0)], None, None),
+        ('VDD', BOT, PWR, [(tx(0), 9.0), tsl_xy(0)], None, (TSL, T['VIN'])),
+        ('VDD', BOT, PWR, [(tx(0), 9.0), (X_VR, 9.0), (X_VR, ay(0)), ads_xy(0)], None, (ADS, A['VDD'])),
     ] + [
-        ('VDD', BOT, PWR, [s_xy(k, 'VCC'), s_xy(k + 1, 'VCC')], SV(k), SV(k + 1)) for k in range(1, 5)
+        ('VDD', BOT, PWR, [s_xy(k, 'VCC'), s_xy(k + 1, 'VCC')], SV(k), SV(k + 1)) for k in range(1, 6)
     ]
     pcb_wires = [{'pts': [mm(*p) for p in pts], 'start': s, 'end': e, 'layer': layer, 'mils': w, 'net': net}
                  for net, layer, w, pts, s, e in routes]

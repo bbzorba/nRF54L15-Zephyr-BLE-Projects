@@ -426,12 +426,18 @@ for mi, d in inst.items():
         if bx < 0 or by < 0 or bx + bw > G.DK_W or by + bh > G.DK_H:
             err('shield outline is not inside the DK footprint')
 
-# P1 socket pads at the DK P1 positions
-for n in range(1, 21):
-    want = G.hdr_pin_xy('P1', n)
-    got = pad_center.get('DK1.%s' % G.dk_cid('P1', n))
-    if got is None or math.dist(want, got) > 0.005:
-        err('P1 pad %d at %s, expected %s' % (n, got, want))
+# P1 socket pads and the P0/P2 pass-through pads at the DK header positions
+for hdr in ('P0', 'P1', 'P2'):
+    for n in range(1, 21):
+        want = G.hdr_pin_xy(hdr, n)
+        got = pad_center.get('DK1.%s' % G.dk_cid(hdr, n))
+        if got is None or math.dist(want, got) > 0.005:
+            err('%s pad %d at %s, expected %s' % (hdr, n, got, want))
+# P0/P2 pass-through pads carry no shield traces
+for t in traces:
+    for (omi, ocid, ol) in [x for c in t['conns'] for x in c[2]]:
+        if title_of.get(omi) == 'DK1' and int(ocid[9:]) < 60 and not (20 <= int(ocid[9:]) < 40):
+            err('trace %s ends on P0/P2 pad %s' % (t['mi'], ocid))
 
 # shield THT pads must stay away from the DK male pins under the shield (P0, P2, P30..P32)
 dk_pins_under = [G.hdr_pin_xy(h, n) for h in ('P0', 'P2') for n in range(1, 21)]
