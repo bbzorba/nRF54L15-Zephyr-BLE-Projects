@@ -7,6 +7,34 @@ still applies to pin choices, assumptions and sources unless this section says o
 
 ![PCB v2](images/nRF54L15_DK_sensor_shield_pcb.png)
 
+## v2.1: ADS1115 mounted face down (2026-12-09)
+
+The ADS1115 breakout's 1x10 header was soldered on the **component side**, so the module plugs in
+**face down** and its pins are mirrored. The PCB footprint is mirrored left-right to match (pads and
+silkscreen; Fritzing 0.9.3b can't place a THT part on the bottom, so the mirror is in the footprint).
+The breadboard and schematic views are unchanged (checked: identical instances, geometry, wires, SVGs).
+
+- ADS pads, top view, left to right: **A3 A2 A1 A0 ALERT ADDR SDA SCL GND VDD** (VDD is the pad nearest S5/R5).
+  The silkscreen says so under the module.
+- The mirror reverses A0..A3 against S2..S5, so the analog traces were rerouted: A0 top (to R2),
+  A3 bottom (to S5), A1 and A2 on bottom lanes, then up through **2 vias** (Via1 62.20/51.30 mm,
+  Via2 68.55/52.30 mm, 0.4 mm hole, 0.3 mm ring) to S3/S4 on top. ADDR and GND now go down to the GND
+  row between R3/S4 and R4/S5; ADS VDD goes to the VCC row between S5 and S6. Nets are unchanged.
+- Checks: 10/10 nets in all three views, 80 trace segments, 2 vias, min clearance 0.350 mm, all pass.
+
+### Hand wiring (same nets as the PCB)
+
+| From | To |
+|---|---|
+| ADS1115 VDD | DK **VDD** (3.3 V, the same rail as the sensors' VCC) - never 5 V |
+| ADS1115 GND | DK GND |
+| ADS1115 SCL | **P1.11** (shared with TSL2591 SCL) |
+| ADS1115 SDA | **P1.12** (shared with TSL2591 SDA) |
+| ADS1115 ADDR | GND (address 0x48) |
+| ADS1115 ALERT | not connected |
+| ADS1115 A0 / A1 / A2 / A3 | S2 / S3 / S4 / S5 AOUT, each also 1 MOhm to GND |
+| Each HW390 sensor | VCC to VDD 3.3 V, GND to GND, AOUT as above (S1 AOUT to P1.13, S6 AOUT to P1.06) |
+
 ## v2 changes
 
 - **Outline** 117.0 x 63.5 mm at the DK origin (the DK part outline, see "Part and dimension sources"). P1 pads sit at

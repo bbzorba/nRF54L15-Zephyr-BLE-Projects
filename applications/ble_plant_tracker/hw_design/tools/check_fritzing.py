@@ -8,7 +8,8 @@
 * every wire end is attached (no dangling ends) in all views
 * geometric DRC of the PCB: copper clearance between different nets per layer (>= 0.254 mm),
   trace widths (signals >= 0.3 mm, VDD/GND >= 0.6 mm), trace ends on their pads, all copper inside
-  the board (with keepout), no vias, shield THT pads away from the DK male pins under the shield
+  the board (with keepout), vias (core ViaModuleID) as copper on both layers with traces on both,
+  shield THT pads and vias away from the DK male pins under the shield
 """
 import math
 import os
@@ -211,9 +212,10 @@ for v, r in results.items():
 # ---------- PCB geometric DRC (mm) ----------
 uf = build('pcbView')
 shapes = []
-vias = [mi for mi, d in inst.items() if 'via' in d['module'].lower()]
-if vias:
-    err('PCB has %d vias' % len(vias))
+vias = [mi for mi, d in inst.items() if d['module'] == 'ViaModuleID']
+for mi, d in inst.items():
+    if 'via' in d['module'].lower() and d['module'] != 'ViaModuleID':
+        err('unknown via module %s' % d['module'])
 
 
 def pcb_svg_for(mi):
@@ -261,6 +263,24 @@ for mi, d in inst.items():
         for ch in el:
             walk(ch, m2, lay2)
     walk(s.root, IDENT, set())
+
+# vias: a ring on both copper layers; geometry like the Hole (2 px margin at 90 dpi)
+for mi in vias:
+    d = inst[mi]
+    el = [i for i in root.find('instances') if i.get('modelIndex') == mi][0]
+    props = {p.get('name'): p.get('value') for p in el.findall('property')}
+    hole, ring = (float(x.replace('mm', '')) for x in props['hole size'].split(','))
+    g = d['views']['pcbView']['geom']
+    off = hole / 2 + ring + 25.4 * 2 / 90.0
+    c = (float(g['x']) / PXMM + off, float(g['y']) / PXMM + off)
+    net = uf.f((mi, 'connector0'))
+    for L in ('copper0', 'copper1'):
+        shapes.append({'kind': 'c', 'layer': L, 'net': net, 'c': c, 'r': hole / 2 + ring, 'who': '%s.connector0' % d['title']})
+    pads_tht.append((d['title'], 'connector0', c))
+    layers = {cl for cid, cl, cons in d['views']['pcbView']['conns'] if cons}
+    if layers != {'copper0', 'copper1'}:
+        err('%s has traces only on %s' % (d['title'], sorted(layers)))
+    notes.append('%s at (%.2f, %.2f) mm, hole %.1f mm, ring %.1f mm' % (d['title'], c[0], c[1], hole, ring))
 
 traces = []
 for mi, d in inst.items():
