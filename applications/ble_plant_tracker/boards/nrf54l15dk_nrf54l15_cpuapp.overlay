@@ -161,8 +161,8 @@
  *  - nRF54L15 analog inputs exist only on port P1:
  *    AIN0..7 = P1.04 P1.05 P1.06 P1.07 P1.11 P1.12 P1.13 P1.14.
  *  - S1: P1.13 (AIN6), direct SAADC. On the DK P1.13 is also button 0 (to
- *    GND, not initialised by this app). P1.14 is LED3 (driven by
- *    dk_leds_init), so it cannot be used.
+ *    GND, not initialised by this app). P1.14 is LED3 (left undriven by
+ *    main.c, but wired to the LED), so it cannot be used.
  *  - S6: P1.06 (AIN2), direct SAADC (uart20 RTS removed above).
  *  - S2..S5: ADS1115 AIN0..3 on I2C22 (see &i2c22).
  * The shield has 1 MOhm pull-downs on every AOUT: an unplugged sensor reads

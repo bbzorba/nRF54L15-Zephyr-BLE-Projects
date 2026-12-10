@@ -12,6 +12,11 @@
  * hub's link gets low-power connection parameters (HUB_CONN_PARAM below).
  * No LEDs are driven (TODO: dry-plant LED alert, see main()).
  *
+ * Console: in normal operation the app writes to the console (UART20 ->
+ * debugger VCOM) only once per sample, when the readings are notified to the
+ * hub; connection/advertising/pairing events are LOG_DBG, warnings and errors
+ * are still logged. Each console write makes the debugger LED (LD1) flash.
+ *
  * Firmware updates: mcumgr SMP over BLE (ota.c, prj.conf). Up to two
  * connections (hub + PC/phone). The SMP characteristic needs an authenticated
  * link: passkey pairing with CONFIG_APP_BLE_PASSKEY (passkey.conf).
@@ -23,8 +28,6 @@
 #include <zephyr/bluetooth/bluetooth.h>
 #include <zephyr/bluetooth/conn.h>
 #include <zephyr/bluetooth/gatt.h>
-
-#include <dk_buttons_and_leds.h>
 
 #include "living_room_svc.h"
 #include "light.h"
@@ -104,14 +107,14 @@ static void adv_work_handler(struct k_work *work)
 
 	if (err == -ENOMEM) {
 		/* All CONFIG_BT_MAX_CONN links in use; restarted on disconnect */
-		LOG_INF("Connection slots full, advertising paused");
+		LOG_DBG("Connection slots full, advertising paused");
 		return;
 	}
 	if (err && err != -EALREADY) {
 		LOG_ERR("adv start failed (%d)", err);
 		return;
 	}
-	LOG_INF("Advertising as \"%s\"", DEVICE_NAME);
+	LOG_DBG("Advertising as \"%s\"", DEVICE_NAME);
 	ota_ble_up(); /* BLE works: keep this firmware */
 }
 
@@ -124,14 +127,14 @@ static void connected(struct bt_conn *conn, uint8_t err)
 		LOG_WRN("Connect to %s failed (0x%02x)", addr, err);
 		return;
 	}
-	LOG_INF("Connected %s", addr);
+	LOG_DBG("Connected %s", addr);
 	/* Keep advertising so a second central (PC/phone) can connect */
 	k_work_submit(&adv_work);
 }
 
 static void disconnected(struct bt_conn *conn, uint8_t reason)
 {
-	LOG_INF("Disconnected (reason 0x%02x)", reason);
+	LOG_DBG("Disconnected (reason 0x%02x)", reason);
 	if (param_conn == conn && k_work_cancel_delayable(&param_work) == 0) {
 		param_conn = NULL;
 		bt_conn_unref(conn);
@@ -141,7 +144,7 @@ static void disconnected(struct bt_conn *conn, uint8_t reason)
 static void le_param_updated(struct bt_conn *conn, uint16_t interval, uint16_t latency,
 			     uint16_t timeout)
 {
-	LOG_INF("Conn params: interval %u.%02u ms, latency %u, timeout %u ms",
+	LOG_DBG("Conn params: interval %u.%02u ms, latency %u, timeout %u ms",
 		interval * 125 / 100, (interval * 125) % 100, latency, timeout * 10);
 }
 
@@ -156,7 +159,7 @@ static void security_changed(struct bt_conn *conn, bt_security_t level, enum bt_
 		LOG_WRN("Security failed: level %u err %d", level, err);
 		return;
 	}
-	LOG_INF("Security level %u", level);
+	LOG_DBG("Security level %u", level);
 	/* Encrypted but not authenticated: the hub (Just Works). */
 	if (level == BT_SECURITY_L2 && !param_conn) {
 		param_conn = bt_conn_ref(conn);
@@ -174,7 +177,7 @@ BT_CONN_CB_DEFINE(conn_callbacks) = {
 
 static void pairing_complete(struct bt_conn *conn, bool bonded)
 {
-	LOG_INF("Pairing complete, bonded=%d", bonded);
+	LOG_DBG("Pairing complete, bonded=%d", bonded);
 }
 
 static void pairing_failed(struct bt_conn *conn, enum bt_security_err reason)
@@ -196,7 +199,7 @@ static uint32_t app_passkey(struct bt_conn *conn)
 
 static void passkey_display(struct bt_conn *conn, unsigned int passkey)
 {
-	LOG_INF("Passkey pairing requested: enter the passkey from passkey.conf");
+	LOG_DBG("Passkey pairing requested: enter the passkey from passkey.conf");
 }
 
 static void auth_cancel(struct bt_conn *conn)
@@ -256,14 +259,10 @@ int main(void)
 	int err;
 	int64_t now, next_hb, next_sample, wake_at;
 
-	/* All DK LEDs off (dk_leds_init drives them low) and left off to save
-	 * power: no run/connection/security indication any more.
-	 * TODO: LED logic for dry plants (see sample_and_notify()).
+	/* DK LEDs: not initialised, their pins (LED3 = P1.14) stay undriven
+	 * inputs and the LEDs off (active high, 1 MOhm gate pull-down), to save
+	 * power. TODO: LED logic for dry plants (see sample_and_notify()).
 	 */
-	if (dk_leds_init()) {
-		LOG_ERR("LED init failed");
-	}
-
 	ota_init();
 	(void)light_probe();
 	(void)moisture_init();

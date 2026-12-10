@@ -1,0 +1,34 @@
+/*
+ * nRF54L15 DK (nrf54l15dk/nrf54l15/cpuapp): soil-moisture sensor AOUT on
+ * P1.13 = AIN6. Channel settings are IDENTICAL to applications/ble_plant_tracker
+ * (gain 1/4 -> 3.6 V full scale, internal reference, 12 bit, 4x oversampling)
+ * so the calibration millivolts are the ones the plant tracker measures.
+ * On the DK P1.13 is also button 0 (to GND): do not press it while measuring.
+ * Console: UART20 -> J-Link VCOM1 (COM24), board default.
+ */
+&spi00 {
+	/* DK external flash, unused */
+	status = "disabled";
+};
+
+&adc {
+	#address-cells = <1>;
+	#size-cells = <0>;
+	status = "okay";
+
+	channel@6 {
+		reg = <6>;
+		zephyr,gain = "ADC_GAIN_1_4";
+		zephyr,reference = "ADC_REF_INTERNAL";
+		zephyr,acquisition-time = <ADC_ACQ_TIME_DEFAULT>;
+		zephyr,input-positive = <NRF_SAADC_AIN6>; /* P1.13 */
+		zephyr,resolution = <12>;
+		zephyr,oversampling = <4>;
+	};
+};
+
+/ {
+	zephyr,user {
+		io-channels = <&adc 6>;
+	};
+};
