@@ -15,7 +15,7 @@
 #define MOIST_INVALID 0xFF
 
 /* ---- Calibration (millivolts at AOUT). HW390 output is HIGH when dry and
- * LOW when wet. Measure in air (dry) and in water (wet) and edit these. ---- */
+ * LOW when wet. Defaults; per-header values come from moisture_calibration (moisture.c). ---- */
 #define MOIST_DRY_MV 2800
 #define MOIST_WET_MV 1300
 

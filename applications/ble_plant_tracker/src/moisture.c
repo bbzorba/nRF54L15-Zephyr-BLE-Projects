@@ -6,6 +6,19 @@
 
 #include "moisture.h"
 
+/* Per-header calibration from applications/moisture_calibration (0 = use the
+ * global MOIST_DRY_MV / MOIST_WET_MV defaults). Re-run the calibration tool and
+ * rebuild to update. */
+#if __has_include("../../moisture_calibration/calibration/moisture_cal.h")
+#include "../../moisture_calibration/calibration/moisture_cal.h"
+#endif
+#ifndef MOIST_CAL_DRY_MV
+#define MOIST_CAL_DRY_MV { 0 }
+#define MOIST_CAL_WET_MV { 0 }
+#endif
+static const int32_t cal_dry_mv[MOIST_N] = MOIST_CAL_DRY_MV;
+static const int32_t cal_wet_mv[MOIST_N] = MOIST_CAL_WET_MV;
+
 LOG_MODULE_REGISTER(moisture, LOG_LEVEL_INF);
 
 #define ZU DT_PATH(zephyr_user)
@@ -124,8 +137,14 @@ int moisture_read(int idx, int32_t *raw, int32_t *mv, uint8_t *pct)
 	if (*mv < MOIST_MIN_MV || *mv > MOIST_MAX_MV) {
 		return 0; /* nothing plugged in (pull-down) or broken wire: N/A */
 	}
-	/* Linear map dry..wet -> 0..100 %, clamped. */
-	int32_t p = (MOIST_DRY_MV - *mv) * 100 / (MOIST_DRY_MV - MOIST_WET_MV);
+	/* Linear map dry..wet -> 0..100 %, clamped; per-header calibration if valid. */
+	int32_t dry = MOIST_DRY_MV, wet = MOIST_WET_MV;
+
+	if (cal_dry_mv[idx] > cal_wet_mv[idx] && cal_wet_mv[idx] > 0) {
+		dry = cal_dry_mv[idx];
+		wet = cal_wet_mv[idx];
+	}
+	int32_t p = (dry - *mv) * 100 / (dry - wet);
 
 	*pct = (uint8_t)CLAMP(p, 0, 100);
 	return 0;
