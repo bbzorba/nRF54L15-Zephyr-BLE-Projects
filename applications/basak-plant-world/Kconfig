@@ -1,0 +1,38 @@
+mainmenu "living-room-node (basak_plant_world)"
+
+menu "living-room-node"
+
+config APP_BLE_PASSKEY
+	int "Fixed BLE pairing passkey (6 digits) for firmware updates"
+	range 0 999999
+	default 0
+	help
+	  A PC or phone must pair with this passkey (LE Secure Connections,
+	  authenticated) before it may use the mcumgr SMP service, i.e. upload
+	  firmware. Set it in passkey.conf (git-ignored), never here.
+	  0 = not set: the build fails.
+
+config APP_SAMPLE_INTERVAL_S
+	int "Sensor sample + notify interval (s)"
+	range 5 3600
+	default 60
+	help
+	  Every APP_SAMPLE_INTERVAL_S the TSL2591 (powered up only for the
+	  reading) and the soil-moisture sensors are read and light_lux +
+	  moisture are notified. In between the CPU idles (System ON) and the
+	  BLE link stays up with low-power connection parameters (main.c).
+	  The hub marks the node offline when nothing arrives for 90 s.
+
+config APP_HEARTBEAT_INTERVAL_S
+	int "Heartbeat notify interval (s)"
+	range 5 3600
+	default 60
+	help
+	  The heartbeat counter is notified this often (independent of the
+	  sensor samples). Default: together with each sample. Lower it only
+	  for a hub that drops a silent link sooner (hub fw <= 1.3.10 drops
+	  after 20 s: use 10).
+
+endmenu
+
+source "Kconfig.zephyr"

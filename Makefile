@@ -18,6 +18,7 @@
 
 # --- Select application to build (uncomment one) ---
 COMPILE_DIR ?= applications/ble_plant_tracker
+#COMPILE_DIR ?= applications/basak-plant-world
 #COMPILE_DIR ?= applications/ble_heartbeat
 #COMPILE_DIR ?= applications/ble_nus_peripheral_nrf54l15
 #COMPILE_DIR ?= applications/Intr_Btn_LED_Blink
