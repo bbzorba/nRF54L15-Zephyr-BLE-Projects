@@ -4,7 +4,7 @@
  * Central: ESP32-C6 home hub (ESP32 repo, applications/ble_central).
  * GATT: see living_room_svc.h. Every CONFIG_APP_SAMPLE_INTERVAL_S (60 s) the
  * TSL2591 (light.c, I2C22, powered down in between) and the soil-moisture
- * sensor are read and light_lux (milli-lux, 0 if no sensor) + moisture are
+ * sensor are read and light_lux (milli-lux, 0xFFFFFFFF if no sensor) + moisture are
  * notified; the heartbeat counter every CONFIG_APP_HEARTBEAT_INTERVAL_S.
  *
  * Low power: between samples the main thread sleeps and Zephyr idles the CPU
@@ -226,9 +226,9 @@ static void sample_and_notify(void)
 	uint8_t mp[MOIST_N];
 
 	if (lerr) {
-		mlux = 0; /* no sensor / read error: report 0 */
+		mlux = LIGHT_INVALID; /* no sensor / read error: N/A */
 		if (!light_err_logged) {
-			LOG_WRN("light sensor unavailable (%d), sending 0", lerr);
+			LOG_WRN("light sensor unavailable (%d), sending N/A", lerr);
 			light_err_logged = true;
 		}
 	}
@@ -250,7 +250,9 @@ static void sample_and_notify(void)
 	}
 	lr_svc_moisture_update(mp, MOIST_N);
 	lr_svc_lux_update(mlux);
-	LOG_INF("light %u.%03u lx", mlux / 1000, mlux % 1000);
+	if (mlux != LIGHT_INVALID) {
+		LOG_INF("light %u.%03u lx", mlux / 1000, mlux % 1000);
+	}
 	/* TODO: dry-plant alert on an LED (mp[i] below a threshold), later. */
 }
 

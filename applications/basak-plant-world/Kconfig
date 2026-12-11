@@ -33,6 +33,15 @@ config APP_HEARTBEAT_INTERVAL_S
 	  for a hub that drops a silent link sooner (hub fw <= 1.3.10 drops
 	  after 20 s: use 10).
 
+config APP_MOIST_ENABLED_MASK
+	hex "Enabled soil-moisture sensors (bit0 = S1 .. bit5 = S6)"
+	range 0x0 0x3F
+	default 0x3F
+	help
+	  A sensor whose bit is clear is not sampled and reports N/A. Use it
+	  while inputs are unconnected (no shield pull-downs: they float and
+	  read garbage). Default: all six (the shield PCB).
+
 endmenu
 
 source "Kconfig.zephyr"

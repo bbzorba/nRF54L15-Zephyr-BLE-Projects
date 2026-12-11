@@ -105,6 +105,9 @@ int moisture_read(int idx, int32_t *raw, int32_t *mv, uint8_t *pct)
 	if (idx < 0 || idx >= MOIST_N) {
 		return -EINVAL;
 	}
+	if (!(CONFIG_APP_MOIST_ENABLED_MASK & BIT(idx))) {
+		return -ENODEV; /* disabled in Kconfig: reported as N/A */
+	}
 	if (idx == 0 || idx == MOIST_N - 1) {
 		int k = idx ? 1 : 0;
 
