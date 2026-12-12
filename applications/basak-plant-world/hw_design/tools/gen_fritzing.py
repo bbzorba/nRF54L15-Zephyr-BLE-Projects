@@ -3,7 +3,7 @@
 
 Outputs (relative to hw_design/):
   parts/nRF54L15_DK_PCA10156.fzpz              DK part (drawn here; P0/P1/P2 headers, VDD pin)
-  parts/Adafruit_TSL2591_header_only.fzpz      derived from Adafruit's TSL2591 part (STEMMA QT pads removed)
+  parts/Adafruit_TSL2591_header_only.fzpz      derived from Adafruit's TSL2591 part (header pads only, upright footprint)
   parts/Adafruit_ADS1115_16Bit_I2C_ADC.fzpz    Adafruit's ADS1115 part (breadboard art wrapped in a layer group)
   parts/Sensor_header_1x3_S1..S6.fzpz          1x3 2.54 mm headers VCC/GND/AOUT
   parts/VDD_IN_header_1x2.fzpz                 J7, wire input from the DK VDD pin
@@ -289,11 +289,15 @@ def dk_pcb_svg():
     t(63.05, 42.2, 'P2 PASS-THROUGH, NOT CONNECTED', 0.9)
     t(63.05, 16.4, 'P0 PASS-THROUGH, NOT CONNECTED', 0.9)
     t(44.0, 41.4, 'DK 5V', 0.8)
-    t(4.0, 30.0, 'nRF54L15 DK SENSOR SHIELD v2.2', 1.4, 'start')
+    t(4.0, 30.0, 'nRF54L15 DK SENSOR SHIELD v2.3', 1.4, 'start')
     t(4.0, 32.4, 'P1 SOCKET ON BOTTOM', 1.0, 'start')
     t(4.0, 34.4, 'R1-R6 1M STANDING', 1.0, 'start')
     t(4.0, 36.4, 'ADS1115 MOUNTED FACE DOWN', 1.0, 'start')
     t(98.0, 56.6, 'ADS1115 FACE DOWN', 0.9)
+    t(4.0, 38.4, 'TSL2591 UPRIGHT, SENSOR FACES TOP EDGE', 1.0, 'start')
+    for i, nm in enumerate(TSL_PADS):
+        t(TSL_X0 + 2.54 * i, TSL_PIN_Y + 2.6, '3Vo' if nm == '3.3V' else nm, 0.7)
+    t(TSL_X0 - 4.6, TSL_PIN_Y + 0.3, 'TSL2591', 0.8, 'end')
     for i, nm in enumerate(('VDD', 'GND', 'SCL', 'SDA', 'ADDR', 'ALRT', 'A0', 'A1', 'A2', 'A3')):
         t(ADS_X - 1.5, ADS_Y0 + 2.54 * i + 0.3, nm, 0.8, 'end')
     for hx, hy in MOUNT_HOLES:   # screw head outline
@@ -408,6 +412,36 @@ ADS_BASE = 'Adafruit_ADS1115_shield_8d3f1c6b2a7e4f90b1c5d7e9a2f4b6c8'
 ADS_ID = ADS_BASE + '_1'
 
 
+TSL_W = 25.4                       # module width (mm); 1x6 header centred on it
+TSL_FP_H = 6.0                     # footprint height (mm)
+TSL_FP_PAD_Y = 4.5                 # pad row inside the footprint
+TSL_BODY_Y = (0.5, 3.0)            # standing module (PCB + parts, ~2.5 mm), on the board-edge side of the pads
+# Upright, sensor face towards the board edge: seen from the top, left to right INT SDA SCL GND 3Vo VIN
+# (the front view, labels VIN..INT left to right, looks at it from outside the board).
+TSL_UPRIGHT_ORDER = ['connector32', 'connector31', 'connector30', 'connector29', 'connector28', 'connector27']
+
+
+def tsl_upright_pcb_svg():
+    """TSL2591 standing on the shield edge (right-angle or bent 1x6 header). Copper: the 6 header pads only
+    (same 1.78 mm pads as Adafruit's part); silkscreen: the module seen from above (a thin bar) on the
+    board-edge side of the pads, with the sensor face towards the edge."""
+    o = [SVG_HEAD + '<svg xmlns="http://www.w3.org/2000/svg" version="1.2" baseProfile="tiny" width="%smm" height="%smm" '
+         'viewBox="0 0 %s %s">' % (f(TSL_W), f(TSL_FP_H), f(TSL_W), f(TSL_FP_H)), '<g id="silkscreen">']
+    y0, y1 = TSL_BODY_Y
+    o.append('<rect x="0.1" y="%s" width="%s" height="%s" fill="none" stroke="#000000" stroke-width="0.2"/>'
+             % (f(y0), f(TSL_W - 0.2), f(y1 - y0)))
+    # sensor face = the edge-side line of the bar; mark the TSL2591 chip position (centre) with a short tick
+    o.append('<line x1="%s" y1="%s" x2="%s" y2="%s" stroke="#000000" stroke-width="0.4"/>'
+             % (f(TSL_W / 2 - 1.5), f(y0 + 0.1), f(TSL_W / 2 + 1.5), f(y0 + 0.1)))
+    o.append('</g><g id="copper1"><g id="copper0">')
+    x0 = TSL_W / 2 - 2.5 * 2.54
+    for i, c in enumerate(TSL_UPRIGHT_ORDER):
+        o.append('<circle id="%spad" cx="%s" cy="%s" r="0.6945" fill="none" stroke="#F7BD13" stroke-width="0.389"/>'
+                 % (c, f(x0 + 2.54 * i), f(TSL_FP_PAD_Y)))
+    o.append('</g></g></svg>')
+    return '\n'.join(o)
+
+
 def build_tsl_part():
     import xml.etree.ElementTree as ET
     ET.register_namespace('', 'http://www.w3.org/2000/svg')
@@ -416,12 +450,13 @@ def build_tsl_part():
     r.set('moduleId', TSL_ID)
     r.set('fritzingVersion', '0.9.3b')
     r.attrib.pop('referenceFile', None)
-    r.find('title').text = 'Adafruit TSL2591 (0.1in header pads only)'
+    r.find('title').text = 'Adafruit TSL2591 (0.1in header, upright)'
     d = r.find('description')
     d.text = ('Adafruit TSL2591 high dynamic range light sensor (PID 1980), derived from the Adafruit Fritzing part '
               '(github.com/adafruit/Fritzing-Library, CC BY-SA 3.0). PCB footprint reduced to the 1x6 0.1in header '
               '(VIN, 3Vo, GND, SCL, SDA, INT); STEMMA QT pads and mounting holes removed so no extra copper lands on '
-              'the shield.')
+              'the shield. Mounted UPRIGHT on the shield edge (right-angle/bent header), sensor facing the edge: '
+              'top view left to right INT SDA SCL GND 3Vo VIN.')
     for lay in r.iter('layers'):
         lay.set('image', lay.get('image').replace(TSL_SVG_ID, TSL_ID))
     conns = r.find('connectors')
@@ -436,20 +471,7 @@ def build_tsl_part():
     if buses is not None:
         r.remove(buses)
     fzp = '<?xml version="1.0" encoding="UTF-8"?>\n' + ET.tostring(r, encoding='unicode')
-    pcb = ET.fromstring(src['svg.pcb.%s_pcb.svg' % TSL_SVG_ID].encode('utf-8'))
-    keep = [k + 'pad' for k in TSL_KEEP]
-
-    def prune(g):
-        for ch in list(g):
-            if ch.get('id') in ('copper0', 'copper1'):
-                prune(ch)
-            elif ch.get('id') not in keep:
-                g.remove(ch)
-    for g in pcb.iter():
-        if g.get('id') == 'copper1':
-            prune(g)
-            break
-    pcb_txt = black_silk(SVG_HEAD + ET.tostring(pcb, encoding='unicode'))
+    pcb_txt = tsl_upright_pcb_svg()
     files = {
         'part.%s.fzp' % TSL_ID: fzp,
         'svg.breadboard.%s_breadboard.svg' % TSL_ID: wrap_breadboard(src['svg.breadboard.%s_breadboard.svg' % TSL_SVG_ID]),
@@ -748,8 +770,11 @@ class Part:
 # 5. Layout + connectivity (the shield netlist)
 # =============================================================================================
 # PCB pad positions (DK mm)
-# v2 layout: TSL2591 top right (far from the sensor headers), ADS1115 above S2..S5, S1..S6 along the bottom edge
-TSL_X0, TSL_PIN_Y = 86.0, 22.0     # VIN pad; VIN 3Vo GND SCL SDA INT at 2.54 mm steps
+# v2.3 layout: TSL2591 upright on the top edge, top right (far from the sensor headers), sensor facing out;
+# ADS1115 above S2..S5, S1..S6 along the bottom edge
+TSL_X0, TSL_PIN_Y = 86.0, 4.5      # leftmost pad (INT); INT SDA SCL GND 3Vo VIN at 2.54 mm steps
+TSL_PADS = ['INT', 'SDA', 'SCL', 'GND', '3.3V', 'VIN']
+X_VDD_R = 114.5                    # VDD feed (bottom) up the right edge: S6 VCC -> TSL VIN + ADS VDD
 # ADS1115 (face down): a vertical pad column right of the TSL2591, below it; top to bottom
 # VDD GND SCL SDA ADDR ALERT A0 A1 A2 A3; the module body lies left of the column (x 93.3..110.4,
 # y 26.1..54.0), clear of P0/P2 and of the hole at (106, 58.5)
@@ -763,8 +788,8 @@ J7_X = 21.0                        # next to the DK VDD pin (P6), short wire aro
 J7_Y = {'GND': 3.0, 'VDD': 5.54}
 
 
-def tsl_xy(i):
-    return TSL_X0 + 2.54 * i, TSL_PIN_Y
+def tsl_xy(name):
+    return TSL_X0 + 2.54 * TSL_PADS.index(name), TSL_PIN_Y
 
 
 def ads_xy(i):
@@ -963,7 +988,7 @@ def main():
 
     # ---------------- PCB placement ----------------
     DK.pos['pcbView'] = mm(BOARD_X0, BOARD_Y0)
-    TSL.place_by('pcbView', T['VIN'], mm(*tsl_xy(0)))
+    TSL.place_by('pcbView', T['VIN'], mm(*tsl_xy('VIN')))
     ADS.place_by('pcbView', A['VDD'], mm(*ads_xy(0)))
     for k, s in enumerate(S, 1):
         s.place_by('pcbView', 'connector0', mm(*s_xy(k, 'VCC')))
@@ -975,7 +1000,7 @@ def main():
     TOP, BOT = 'copper1trace', 'copper0trace'
     SIG, PWR = 0.3 / 0.0254, 0.6 / 0.0254   # mils
     P1 = lambda n: hdr_pin_xy('P1', n)
-    tx = lambda i: tsl_xy(i)[0]
+    tx = lambda n: tsl_xy(n)[0]
     ax = lambda i: ads_xy(i)[0]
     sx = lambda k: s_xy(k, 'AOUT')[0]
     yS = S_Y
@@ -992,14 +1017,14 @@ def main():
     Y_GL = 53.5                   # GND link (top) from the ADS strap to the x=88 GND riser
     routes = [
         # net, layer, width, points, start ref, end ref
-        # SCL (top): TSL SCL up to y=19.8 and left above the P1 even row into P1.11; and down + right to ADS SCL
-        ('SCL', TOP, SIG, [tsl_xy(3), (tx(3), 19.8), (P1(14)[0], 19.8)], (TSL, T['SCL']), None),
+        # SCL (top): TSL SCL down to y=19.8 and left above the P1 even row into P1.11; on down + right to ADS SCL
+        ('SCL', TOP, SIG, [tsl_xy('SCL'), (tx('SCL'), 19.8), (P1(14)[0], 19.8)], (TSL, T['SCL']), None),
         ('SCL', TOP, SIG, [(P1(14)[0], 19.8), P1(14)], None, D('P1', 14)),
-        ('SCL', TOP, SIG, [tsl_xy(3), (tx(3), ay(2)), ads_xy(2)], (TSL, T['SCL']), (ADS, A['SCL'])),
+        ('SCL', TOP, SIG, [(tx('SCL'), 19.8), (tx('SCL'), ay(2)), ads_xy(2)], None, (ADS, A['SCL'])),
         # SDA (bottom): TSL SDA down to y=31.5 (between P1 and P2), left and up into P1.12; ADS SDA joins at the corner
-        ('SDA', BOT, SIG, [tsl_xy(4), (tx(4), 31.5), (P1(15)[0], 31.5)], (TSL, T['SDA']), None),
+        ('SDA', BOT, SIG, [tsl_xy('SDA'), (tx('SDA'), 31.5), (P1(15)[0], 31.5)], (TSL, T['SDA']), None),
         ('SDA', BOT, SIG, [(P1(15)[0], 31.5), P1(15)], None, D('P1', 15)),
-        ('SDA', BOT, SIG, [(tx(4), 31.5), (tx(4), ay(3)), ads_xy(3)], None, (ADS, A['SDA'])),
+        ('SDA', BOT, SIG, [(tx('SDA'), 31.5), (tx('SDA'), ay(3)), ads_xy(3)], None, (ADS, A['SDA'])),
         # S1 AOUT -> P1.13 (bottom): up the left side of P2/P1, into the P1 even row from above
         ('P1.13', BOT, SIG, [s_xy(1, 'AOUT'), (sx(1), 21.6), (P1(16)[0], 21.6), P1(16)], SA(1), D('P1', 16)),
         # S6 AOUT -> P1.06 (top): up the right side, left between P1 and P2
@@ -1023,20 +1048,20 @@ def main():
         ('GND', TOP, PWR, [r_xy(6, 1), (88.0, yG), (88.0, Y_GL)], RG(6), None),
         ('GND', TOP, PWR, [(88.0, Y_GL), (88.0, P1(19)[1])], None, None),
         ('GND', TOP, PWR, [(88.0, P1(19)[1]), P1(19)], None, D('P1', 19)),
-        ('GND', TOP, PWR, [tsl_xy(2), (tx(2), P1(19)[1])], (TSL, T['GND']), None),
-        ('GND', TOP, PWR, [(tx(2), P1(19)[1]), (88.0, P1(19)[1])], None, None),
         # J7 GND -> down the left side -> along the P1 even row into P1 pin 2 (DK GND; the DK joins it to pin 19)
         ('GND', TOP, PWR, [(J7_X, J7_Y['GND']), (23.5, J7_Y['GND']), (23.5, P1(2)[1]), P1(2)], (J7, 'connector1'), D('P1', 2)),
         # ADS GND and ADDR (address 0x48) -> strap right of the pads -> down -> left to the x=88 riser
         ('GND', TOP, PWR, [ads_xy(1), (X_GR, ay(1)), (X_GR, ay(4))], (ADS, A['GND']), None),
+        # TSL GND (top): down to y=12, right to the strap column, down into the ADS GND strap
+        ('GND', TOP, PWR, [tsl_xy('GND'), (tx('GND'), 12.0), (X_GR, 12.0), (X_GR, ay(1))], (TSL, T['GND']), None),
         ('GND', TOP, PWR, [ads_xy(4), (X_GR, ay(4))], (ADS, A['ADDR']), None),
         ('GND', TOP, PWR, [(X_GR, ay(4)), (X_GR, Y_GL), (88.0, Y_GL)], None, None),
-        # VDD (bottom): J7 -> left side -> bottom edge -> S VCC row; J7 -> along y=9 -> TSL VIN; on to the ADS VDD
-        ('VDD', BOT, PWR, [(J7_X, J7_Y['VDD']), (J7_X, 9.0)], (J7, 'connector0'), None),
-        ('VDD', BOT, PWR, [(J7_X, 9.0), (J7_X, 62.5), (sx(1), 62.5), s_xy(1, 'VCC')], None, SV(1)),
-        ('VDD', BOT, PWR, [(J7_X, 9.0), (tx(0), 9.0)], None, None),
-        ('VDD', BOT, PWR, [(tx(0), 9.0), tsl_xy(0)], None, (TSL, T['VIN'])),
-        ('VDD', BOT, PWR, [(tx(0), 9.0), (X_VR, 9.0), (X_VR, ay(0)), ads_xy(0)], None, (ADS, A['VDD'])),
+        # VDD (bottom): J7 -> left side -> bottom edge -> S VCC row (S1..S6); S6 VCC -> along the bottom edge ->
+        # up the right edge -> y=9 -> TSL VIN, and down to the ADS VDD (no trace crosses under the TSL SDA/SCL/GND)
+        ('VDD', BOT, PWR, [(J7_X, J7_Y['VDD']), (J7_X, 62.5), (sx(1), 62.5), s_xy(1, 'VCC')], (J7, 'connector0'), SV(1)),
+        ('VDD', BOT, PWR, [s_xy(6, 'VCC'), (sx(6), 62.5), (X_VDD_R, 62.5), (X_VDD_R, 9.0), (X_VR, 9.0)], SV(6), None),
+        ('VDD', BOT, PWR, [(X_VR, 9.0), (tx('VIN'), 9.0), tsl_xy('VIN')], None, (TSL, T['VIN'])),
+        ('VDD', BOT, PWR, [(X_VR, 9.0), (X_VR, ay(0)), ads_xy(0)], None, (ADS, A['VDD'])),
     ] + [
         ('VDD', BOT, PWR, [s_xy(k, 'VCC'), s_xy(k + 1, 'VCC')], SV(k), SV(k + 1)) for k in range(1, 6)
     ]

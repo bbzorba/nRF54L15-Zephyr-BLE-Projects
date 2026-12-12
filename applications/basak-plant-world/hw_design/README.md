@@ -1,4 +1,4 @@
-# nRF54L15 DK sensor shield v2.2 (Fritzing)
+# nRF54L15 DK sensor shield v2.3 (Fritzing)
 
 **v2** (this file, `nRF54L15_DK_sensor_shield.fzz`): board outline = DK outline, **117.0 x 63.5 mm**, 6 mounting
 holes, 6x 1 MOhm pull-downs. v1 (62.5 x 35.5 mm, no pull-downs) is kept as `*_v1` files (`README_v1.md`,
@@ -6,6 +6,21 @@ holes, 6x 1 MOhm pull-downs. v1 (62.5 x 35.5 mm, no pull-downs) is kept as `*_v1
 still applies to pin choices, assumptions and sources unless this section says otherwise.
 
 ![PCB v2](images/nRF54L15_DK_sensor_shield_pcb.png)
+
+## v2.3: TSL2591 upright on the top edge (2026-12-12)
+
+- **TSL2591 stands upright** on the top board edge, top right (pads at y = 4.5 mm, x = 86.0..98.7 mm), sensor face
+  **towards the top edge** (outwards). Solder it with a right-angle header or bend the straight header 90 degrees.
+  Top view, **left to right: INT SDA SCL GND 3Vo VIN** (silkscreen labels under the pads). The silkscreen bar
+  between the pads and the edge is where the standing module goes (a short tick marks the sensor-chip side); the
+  module body (25.4 mm wide, x 79.7..105.1) stays clear of the screw at (113.1, 5).
+- **Routing, still no vias:** SCL (top) and SDA (bottom) drop straight down to the same P1 / ADS1115 lanes as
+  before; TSL GND (top) runs along y = 12 into the ADS GND strap (x = 111). VDD no longer runs along y = 9 from
+  J7: J7 feeds S1..S6 as before and the S6 VCC continues along the bottom edge and up the right edge
+  (x = 114.5, bottom) to y = 9, into TSL VIN and down to the ADS VDD.
+- Breadboard and schematic unchanged. Checks: 10/10 nets in all three views, 72 trace segments, 0 vias,
+  min clearance 0.851 mm, copper 3.7 mm from the nearest hole centre, all pass.
+- v2.2 files (fzz, parts, tools, images) backed up in `.claude-notes/backup-shield-v2.2-20261212/`.
 
 ## v2.2: ADS1115 below the light sensor, P0/P2 kept free (2026-12-10)
 
