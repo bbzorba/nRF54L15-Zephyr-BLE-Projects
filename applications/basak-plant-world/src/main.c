@@ -15,7 +15,9 @@
  * Console: in normal operation the app writes to the console (UART20 ->
  * debugger VCOM) only once per sample, when the readings are notified to the
  * hub; connection/advertising/pairing events are LOG_DBG, warnings and errors
- * are still logged. Each console write makes the debugger LED (LD1) flash.
+ * are still logged. Deployed builds have no console at all (prj.conf); debug.conf
+ * turns it on. Each console write flashes the debugger LED (LD1), so a sample is
+ * logged as one line.
  *
  * Firmware updates: mcumgr SMP over BLE (ota.c, prj.conf). Up to two
  * connections (hub + PC/phone). The SMP characteristic needs an authenticated
@@ -37,7 +39,6 @@
 BUILD_ASSERT(CONFIG_APP_BLE_PASSKEY >= 100000,
 	     "Set a 6-digit CONFIG_APP_BLE_PASSKEY in passkey.conf (see passkey.conf.example)");
 
-static bool light_err_logged;
 
 LOG_MODULE_REGISTER(basak_plant_world, LOG_LEVEL_INF);
 
@@ -218,40 +219,45 @@ static struct bt_conn_auth_info_cb auth_info_cb = {
 	.pairing_failed = pairing_failed,
 };
 
-/* Read all sensors and notify light_lux + moisture. */
+/* Read all sensors and notify light_lux + moisture. The console gets ONE line
+ * per sample (each console write flashes the debugger LED LD1, so it flashes
+ * once a minute, when the values are sent); warnings are folded into it too.
+ */
 static void sample_and_notify(void)
 {
 	uint32_t mlux;
 	int lerr = light_get_lux(&mlux);
 	uint8_t mp[MOIST_N];
+	char line[160];
+	int n = IS_ENABLED(CONFIG_LOG) ? 0 : (int)sizeof(line); /* no log: build no line */
 
 	if (lerr) {
 		mlux = LIGHT_INVALID; /* no sensor / read error: N/A */
-		if (!light_err_logged) {
-			LOG_WRN("light sensor unavailable (%d), sending N/A", lerr);
-			light_err_logged = true;
-		}
 	}
 	for (int i = 0; i < MOIST_N; i++) {
 		int32_t raw, mv;
-
 		int merr = moisture_read(i, &raw, &mv, &mp[i]);
 
-		if (merr == -ENODEV) {
-			mp[i] = MOIST_INVALID; /* ADC absent: logged once by moisture.c */
-		} else if (merr) {
-			mp[i] = MOIST_INVALID;
-			LOG_WRN("S%d: read failed (%d)", i + 1, merr);
-		} else if (mp[i] == MOIST_INVALID) {
-			LOG_DBG("S%d: %d mV, N/A", i + 1, mv);
-		} else {
-			LOG_INF("S%d: raw %d, %d mV, %u %%", i + 1, raw, mv, mp[i]);
+		if (merr) {
+			mp[i] = MOIST_INVALID; /* -ENODEV: ADC absent, logged once by moisture.c */
+			if (merr != -ENODEV && n < (int)sizeof(line)) {
+				n += snprintf(line + n, sizeof(line) - n, " S%d err %d", i + 1, merr);
+			}
+		} else if (mp[i] != MOIST_INVALID && n < (int)sizeof(line)) {
+			n += snprintf(line + n, sizeof(line) - n, " S%d %u%% %dmV", i + 1, mp[i], mv);
 		}
 	}
 	lr_svc_moisture_update(mp, MOIST_N);
 	lr_svc_lux_update(mlux);
-	if (mlux != LIGHT_INVALID) {
-		LOG_INF("light %u.%03u lx", mlux / 1000, mlux % 1000);
+	if (n < (int)sizeof(line)) {
+		if (mlux != LIGHT_INVALID) {
+			n += snprintf(line + n, sizeof(line) - n, " light %u.%03u lx", mlux / 1000, mlux % 1000);
+		} else {
+			n += snprintf(line + n, sizeof(line) - n, " light N/A (%d)", lerr);
+		}
+	}
+	if (IS_ENABLED(CONFIG_LOG)) {
+		LOG_INF("sent:%s", line);
 	}
 	/* TODO: dry-plant alert on an LED (mp[i] below a threshold), later. */
 }
