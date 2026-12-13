@@ -35,18 +35,18 @@ NETS = {
     'VDD': [('DK1', '#connector60'), ('J7', 'VDD'), ('TSL2591', 'VIN'), ('ADS1115', 'VDD')] + [('S%d' % k, 'VCC') for k in range(1, 7)],
     'GND': [('DK1', '#connector38'), ('J7', 'GND'), ('TSL2591', 'GND'), ('ADS1115', 'GND'), ('ADS1115', 'ADDR')] + [('S%d' % k, 'GND') for k in range(1, 7)]
            + [('R%d' % k, 'GND') for k in range(1, 7)],
-    'SCL (P1.11)': [('DK1', '#connector33'), ('TSL2591', 'SCL'), ('ADS1115', 'SCL')],
-    'SDA (P1.12)': [('DK1', '#connector34'), ('TSL2591', 'SDA'), ('ADS1115', 'SDA')],
+    'SCL (P1.09)': [('DK1', '#connector31'), ('TSL2591', 'SCL'), ('ADS1115', 'SCL')],
+    'SDA (P1.08)': [('DK1', '#connector30'), ('TSL2591', 'SDA'), ('ADS1115', 'SDA')],
     'P1.13 / S1': [('DK1', '#connector35'), ('S1', 'AOUT'), ('R1', 'AOUT')],
-    'P1.06 / S6': [('DK1', '#connector28'), ('S6', 'AOUT'), ('R6', 'AOUT')],
+    'P1.12 / S6': [('DK1', '#connector34'), ('S6', 'AOUT'), ('R6', 'AOUT')],
     'A0 / S2': [('ADS1115', 'AIN0'), ('S2', 'AOUT'), ('R2', 'AOUT')],
     'A1 / S3': [('ADS1115', 'AIN1'), ('S3', 'AOUT'), ('R3', 'AOUT')],
     'A2 / S4': [('ADS1115', 'AIN2'), ('S4', 'AOUT'), ('R4', 'AOUT')],
     'A3 / S5': [('ADS1115', 'AIN3'), ('S5', 'AOUT'), ('R5', 'AOUT')],
 }
 POWER_NETS = ('VDD', 'GND')
-DK_EXPECT = {'connector60': 'VDD', 'connector38': 'GND', 'connector33': 'P1.11', 'connector34': 'P1.12',
-             'connector35': 'P1.13', 'connector28': 'P1.06'}
+DK_EXPECT = {'connector60': 'VDD', 'connector38': 'GND', 'connector31': 'P1.09', 'connector30': 'P1.08',
+             'connector35': 'P1.13', 'connector34': 'P1.12'}
 
 z = zipfile.ZipFile(FZZ)
 files = {n: z.read(n) for n in z.namelist()}
