@@ -1,9 +1,5 @@
 cmake_minimum_required(VERSION 3.20.0)
 
-# nRF7002 EB II Wi-Fi shield on the DK's P1 header (built in, so a plain
-# `make build` works). With sysbuild this also reaches the app image.
-set(SHIELD nrf7002eb2)
-
 # Wi-Fi credentials live in wifi.conf (git-ignored), see wifi.conf.example
 if(EXISTS ${CMAKE_CURRENT_LIST_DIR}/wifi.conf)
   list(APPEND EXTRA_CONF_FILE ${CMAKE_CURRENT_LIST_DIR}/wifi.conf)

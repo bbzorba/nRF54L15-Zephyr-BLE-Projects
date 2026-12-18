@@ -5,7 +5,7 @@
  *   <prefix>/living_room/status  retained "online" after connecting (repeated with
  *                                every state); Last Will retained "offline"
  *   <prefix>/living_room/state   retained JSON, every CONFIG_APP_MQTT_STATE_INTERVAL_S:
- *     {"ts":<unix, only once SNTP is synced>,"fw":"1.4.0","lux":<float, -1 = no reading>,
+ *     {"ts":<unix, only once SNTP is synced>,"fw":"1.5.0","lux":<float, -1 = no reading>,
  *      "moisture":[<percent for S1..S6 by position, -1 = no reading or disabled>],
  *      "rssi":<dBm>,"uptime_s":<n>}
  *

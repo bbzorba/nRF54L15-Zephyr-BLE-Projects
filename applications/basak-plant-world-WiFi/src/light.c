@@ -83,7 +83,7 @@ int light_get_lux(uint32_t *milli_lux)
 	return 0;
 }
 
-/* Logs the SDA/SCL levels and the addresses that answer on I2C21, then
+/* Logs the SDA/SCL levels and the addresses that answer on I2C22, then
  * initialises the TSL2591 (deferred init). Returns 0 if the sensor is ready.
  */
 int light_probe(void)
@@ -92,11 +92,11 @@ int light_probe(void)
 	uint8_t dummy;
 	int found = 0;
 
-	LOG_INF("I2C21 idle levels: SDA(P1.08)=%d SCL(P1.09)=%d (1 = pulled up)",
-		nrf_gpio_pin_read(NRF_GPIO_PIN_MAP(1, 8)),
-		nrf_gpio_pin_read(NRF_GPIO_PIN_MAP(1, 9)));
+	LOG_INF("I2C22 idle levels: SDA(P1.12)=%d SCL(P1.11)=%d (1 = pulled up)",
+		nrf_gpio_pin_read(NRF_GPIO_PIN_MAP(1, 12)),
+		nrf_gpio_pin_read(NRF_GPIO_PIN_MAP(1, 11)));
 	if (!device_is_ready(bus)) {
-		LOG_ERR("I2C21 bus not ready");
+		LOG_ERR("I2C22 bus not ready");
 		return -ENODEV;
 	}
 	for (uint16_t a = 0x08; a <= 0x77; a++) {

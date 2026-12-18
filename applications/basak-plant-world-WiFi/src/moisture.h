@@ -1,7 +1,7 @@
 /*
  * HW390 capacitive soil-moisture sensors S1..S6 (always powered from VDD).
  *  - S1: P1.13 / AIN6 (SAADC)        - S6: P1.12 / AIN5 (SAADC)
- *  - S2..S5: ADS1115 AIN0..AIN3 on I2C21 (0x48), may be absent.
+ *  - S2..S5: ADS1115 AIN0..AIN3 on I2C22 (0x48), may be absent.
  * See the board overlay in boards/. A sensor whose AOUT is outside MOIST_MIN_MV..
  * MOIST_MAX_MV (unplugged: the shield's 1 MOhm pull-down gives ~0 V), or
  * whose ADC is missing, reads MOIST_INVALID (N/A).

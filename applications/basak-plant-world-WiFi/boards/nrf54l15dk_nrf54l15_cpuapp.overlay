@@ -1,70 +1,141 @@
 /*
  * Devicetree overlay for the nRF54L15 DK (nrf54l15dk/nrf54l15/cpuapp) with
- * the nRF7002 EB II Wi-Fi shield (SHIELD nrf7002eb2, set in CMakeLists.txt).
+ * the ESP-01S (ESP8266, Espressif AT firmware) Wi-Fi module on shield v4.
  *
- * The shield overlay (zephyr/boards/shields/nrf7002eb2) already
- *  - routes the nRF70 over SPI22: SCK P1.11, MISO P1.07, MOSI P1.06, CS P1.10,
- *    BUCKEN P1.04, IOVDD P1.05, HOST_IRQ P1.14,
- *  - deletes led1 (P1.10 is the SPI chip select),
- *  - moves the console from UART20 (P1.04/P1.05 now belong to the EB II) to UART30.
+ * Wi-Fi data path:
+ *   app (mqtt_pub.c, wallclock.c) -> Zephyr sockets -> native TLS (mbedTLS)
+ *     -> net_context offload -> esp_at driver (compatible "espressif,esp-at")
+ *     -> UARTE00 (115200 8N1, no flow control) -> ESP-01S -> AP
+ * TLS runs on the nRF54L15, the ESP8266 only carries TCP (see README).
  *
- * TWIM22 and SPIM22 are the same serial instance, so the sensor I2C bus moved
- * from I2C22 (BLE variant) to I2C21 on SDA P1.08 / SCL P1.09.
- *
- * Pin plan (shield v3):
- *   I2C21  SDA P1.08, SCL P1.09   TSL2591 (0x29), ADS1115 (0x48)
+ * Pin plan (shield v4):
+ *   UARTE00 (P2 domain)  TX P2.08 -> ESP RXD, RX P2.10 <- ESP TXD (via 1 k)
+ *   ESP RST              P2.06, open drain, active low
+ *   (ESP EN is pulled up on the shield; P2.06/08/10 are DK trace pins, unused)
+ *   I2C22  SDA P1.12, SCL P1.11   TSL2591 (0x29), ADS1115 (0x48)
  *   S1     P1.13 = AIN6 (SAADC)
- *   S6     P1.12 = AIN5 (SAADC)
+ *   S6     P1.06 = AIN2 (SAADC)
  *   S2..S5 ADS1115 AIN0..AIN3
+ * Console (debug.conf only): UART20 TX P1.04, RX P1.05 (J-Link VCOM1).
  */
 
 / {
-	aliases {
-		/delete-property/ sw0;
-		/delete-property/ sw1;
-		/delete-property/ sw2;
-		/delete-property/ sw3;
-		/delete-property/ mcuboot-button0;
-		/delete-property/ led3;
+	chosen {
+		/* Debug console UART20 -> J-Link VCOM1 (like the BLE app) */
+		zephyr,console = &uart20;
 	};
 };
 
-/* DK push buttons sit on P1.13 (S1), P1.09 / P1.08 (I2C): remove them so no
- * driver or library can claim the pins. */
-/delete-node/ &{/buttons};
-/* LED3 is on P1.14 = nRF70 HOST_IRQ */
-/delete-node/ &led3;
-
+/* SPIM00 and UARTE00 are the same serial instance: the DK's external flash
+ * (spi00) must be off before uart00 can be used (also set below). */
 &pinctrl {
-	i2c21_default: i2c21_default {
+	uart00_default: uart00_default {
 		group1 {
-			psels = <NRF_PSEL(TWIM_SDA, 1, 8)>,
-				<NRF_PSEL(TWIM_SCL, 1, 9)>;
-			/* Internal pull-ups (~13 kOhm) in addition to the breakouts' 10 kOhm */
+			psels = <NRF_PSEL(UART_TX, 2, 8)>;
+		};
+		group2 {
+			psels = <NRF_PSEL(UART_RX, 2, 10)>;
 			bias-pull-up;
 		};
 	};
 
-	i2c21_sleep: i2c21_sleep {
+	uart00_sleep: uart00_sleep {
 		group1 {
-			psels = <NRF_PSEL(TWIM_SDA, 1, 8)>,
-				<NRF_PSEL(TWIM_SCL, 1, 9)>;
+			psels = <NRF_PSEL(UART_TX, 2, 8)>,
+				<NRF_PSEL(UART_RX, 2, 10)>;
 			low-power-enable;
 		};
 	};
 };
 
-&uart30 {
-	/* Debug console only (debug.conf). Log output only, no RX. */
+&gpio2 {
+	status = "okay";
+};
+
+/* ESP-01S on UARTE00. The esp_at driver sends AT commands, resets the module
+ * through RST (logical 1 = pin low for 100 ms) and creates the Wi-Fi iface. */
+&uart00 {
+	status = "okay";
 	current-speed = <115200>;
+	pinctrl-0 = <&uart00_default>;
+	pinctrl-1 = <&uart00_sleep>;
+	pinctrl-names = "default", "sleep";
+
+	esp01s: esp01s {
+		compatible = "espressif,esp-at";
+		status = "okay";
+		reset-gpios = <&gpio2 6 (GPIO_ACTIVE_LOW | GPIO_OPEN_DRAIN)>;
+	};
+};
+
+/* The DK's second console UART is not used (console is UART20 as in the BLE app). */
+&uart30 {
+	status = "disabled";
+};
+
+/* TSL2591 light sensor on I2C22 (SDA P1.12, SCL P1.11, addr 0x29),
+ * same wiring as the BLE app (shield v4 = v2.3 sensor wiring). */
+&pinctrl {
+	/* Console UART20 without hardware flow control: TX P1.04, RX P1.05
+	 * only. The board default also routes RTS P1.06 / CTS P1.07; P1.06
+	 * (AIN2) is soil sensor S6. Disable the debugger's VCOM flow control in
+	 * the Board Configurator so the J-Link does not drive P1.06/P1.07. */
+	uart20_default: uart20_default {
+		group1 {
+			psels = <NRF_PSEL(UART_TX, 1, 4)>;
+		};
+		group2 {
+			psels = <NRF_PSEL(UART_RX, 1, 5)>;
+			bias-pull-up;
+		};
+	};
+
+	uart20_sleep: uart20_sleep {
+		group1 {
+			psels = <NRF_PSEL(UART_RX, 1, 5)>;
+			low-power-enable;
+		};
+		group2 {
+			psels = <NRF_PSEL(UART_TX, 1, 4)>;
+			low-power-enable;
+			bias-pull-up;
+		};
+	};
+
+	i2c22_default: i2c22_default {
+		group1 {
+			psels = <NRF_PSEL(TWIM_SDA, 1, 12)>,
+				<NRF_PSEL(TWIM_SCL, 1, 11)>;
+			/* Internal pull-ups (~13 kOhm) in addition to the breakout's 10 kOhm */
+			bias-pull-up;
+		};
+	};
+
+	i2c22_sleep: i2c22_sleep {
+		group1 {
+			psels = <NRF_PSEL(TWIM_SDA, 1, 12)>,
+				<NRF_PSEL(TWIM_SCL, 1, 11)>;
+			low-power-enable;
+		};
+	};
+};
+
+&uart20 {
+	status = "okay";
+	current-speed = <115200>;
+	/* Log output only (no shell). Without RX the UARTE driver uses its
+	 * low-power mode: the peripheral (and its clock) is on only while a log
+	 * line is sent, instead of a receiver running all the time (~0.1-0.5 mA).
+	 * Needs CONFIG_PM_DEVICE=n (see light.c).
+	 */
 	disable-rx;
 };
 
-&i2c21 {
+&i2c22 {
 	status = "okay";
 	clock-frequency = <I2C_BITRATE_FAST>;
-	pinctrl-0 = <&i2c21_default>;
-	pinctrl-1 = <&i2c21_sleep>;
+	pinctrl-0 = <&i2c22_default>;
+	pinctrl-1 = <&i2c22_sleep>;
 	pinctrl-names = "default", "sleep";
 
 	tsl2591: tsl2591@29 {
@@ -100,14 +171,16 @@
 
 /*
  * Soil-moisture sensors S1..S6 (src/moisture.c), HW390-style capacitive,
- * powered from VDD (always on).
+ * powered from VDD (always on; no power switch any more).
  *  - nRF54L15 analog inputs exist only on port P1:
  *    AIN0..7 = P1.04 P1.05 P1.06 P1.07 P1.11 P1.12 P1.13 P1.14.
- *  - S1: P1.13 (AIN6), direct SAADC.
- *  - S6: P1.12 (AIN5), direct SAADC.
- *  - S2..S5: ADS1115 AIN0..3 on I2C21 (see &i2c21).
+ *  - S1: P1.13 (AIN6), direct SAADC. On the DK P1.13 is also button 0 (to
+ *    GND, not initialised by this app). P1.14 is LED3 (left undriven by
+ *    main.c, but wired to the LED), so it cannot be used.
+ *  - S6: P1.06 (AIN2), direct SAADC (uart20 RTS removed above).
+ *  - S2..S5: ADS1115 AIN0..3 on I2C22 (see &i2c22).
  * The shield has 1 MOhm pull-downs on every AOUT: an unplugged sensor reads
- * 0 V -> reported as N/A.
+ * 0 V -> sent as 255 (N/A).
  */
 &spi00 {
 	/* DK external flash, unused */
@@ -118,12 +191,12 @@
 	#address-cells = <1>;
 	#size-cells = <0>;
 
-	channel@5 {
-		reg = <5>;
+	channel@2 {
+		reg = <2>;
 		zephyr,gain = "ADC_GAIN_1_4";          /* full scale 3.6 V */
 		zephyr,reference = "ADC_REF_INTERNAL";
 		zephyr,acquisition-time = <ADC_ACQ_TIME_DEFAULT>;
-		zephyr,input-positive = <NRF_SAADC_AIN5>; /* P1.12, S6 */
+		zephyr,input-positive = <NRF_SAADC_AIN2>; /* P1.06, S6 */
 		zephyr,resolution = <12>;
 		zephyr,oversampling = <4>;
 	};
@@ -142,11 +215,11 @@
 / {
 	zephyr,user {
 		/* S1, S6 (SAADC), ADS1115 channel template for S2..S5 */
-		io-channels = <&adc 6>, <&adc 5>, <&ads1115 0>;
+		io-channels = <&adc 6>, <&adc 2>, <&ads1115 0>;
 	};
 };
 
-/* Watchdog (alias watchdog0): resets a hung node; also lets MCUboot roll back a bad trial image. */
+/* Watchdog (alias watchdog0): resets a hung trial image so MCUboot rolls back (src/ota.c). */
 &wdt31 {
 	status = "okay";
 };

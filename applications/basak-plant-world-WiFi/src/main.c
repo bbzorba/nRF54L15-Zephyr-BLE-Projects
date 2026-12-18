@@ -1,7 +1,7 @@
 /*
- * nRF54L15 DK + nRF7002 EB II - "living-room-node" Wi-Fi variant.
+ * nRF54L15 DK + ESP-01S (ESP8266 AT) - "living-room-node" Wi-Fi variant.
  *
- * Every CONFIG_APP_MQTT_STATE_INTERVAL_S (60 s) the TSL2591 (light.c, I2C21,
+ * Every CONFIG_APP_MQTT_STATE_INTERVAL_S (60 s) the TSL2591 (light.c, I2C22,
  * powered down in between) and the soil-moisture sensors (moisture.c) are
  * read and the sample is handed to the MQTT thread (mqtt_pub.c), which
  * publishes it to the broker over TLS. Wi-Fi (wifi.c) and the clock
@@ -9,7 +9,7 @@
  * while offline, only the newest sample is kept.
  *
  * Console: deployed builds have none (prj.conf, no logging); debug.conf turns
- * it on (UART30, VCOM of the debugger). No LEDs are driven.
+ * it on (UART20, VCOM1 of the debugger). No LEDs are driven.
  */
 
 #include <stdio.h>

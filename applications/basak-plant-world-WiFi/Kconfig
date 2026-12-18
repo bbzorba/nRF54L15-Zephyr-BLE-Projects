@@ -15,18 +15,6 @@ config APP_WIFI_PSK
 	help
 	  Set in wifi.conf (git-ignored), never here.
 
-choice APP_WIFI_SECURITY
-	prompt "Wi-Fi security"
-	default APP_WIFI_SECURITY_PSK
-
-config APP_WIFI_SECURITY_PSK
-	bool "WPA2-Personal (also joins WPA2/WPA3 mixed networks)"
-
-config APP_WIFI_SECURITY_SAE
-	bool "WPA3-Personal (SAE), WPA3-only networks"
-
-endchoice
-
 config APP_MQTT_BROKER
 	string "MQTT broker host name"
 	default "broker.hivemq.com"

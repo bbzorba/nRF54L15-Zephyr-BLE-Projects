@@ -2,7 +2,5 @@
 # wifi.conf is git-ignored so the password never ends up in the repo.
 CONFIG_APP_WIFI_SSID="MyHomeWiFi"
 CONFIG_APP_WIFI_PSK="my-wifi-password"
-# WPA3-only network (default: WPA2-PSK, which also joins WPA2/WPA3 mixed networks):
-#CONFIG_APP_WIFI_SECURITY_SAE=y
 # Optional broker override (default broker.hivemq.com:8883, CA certs/amazon_root_ca1.der):
 #CONFIG_APP_MQTT_BROKER="broker.hivemq.com"

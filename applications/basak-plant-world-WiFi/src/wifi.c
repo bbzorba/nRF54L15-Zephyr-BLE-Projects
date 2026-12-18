@@ -1,11 +1,13 @@
 /*
- * Wi-Fi station (nRF7002 EB II, nRF70 driver + wpa_supplicant).
+ * Wi-Fi station on the ESP-01S (ESP8266, Espressif AT firmware) through the
+ * Zephyr esp_at driver, which registers an offloaded Wi-Fi interface.
  *
  * SSID/PSK come from CONFIG_APP_WIFI_SSID / _PSK (wifi.conf, git-ignored).
  * Association is requested from a delayable work item: while not online it
  * re-requests with an exponential backoff (5 s .. 5 min). DHCPv4 is started
- * by the network stack; the node counts as online once it holds an IPv4
- * address. A connect attempt that neither succeeds nor fails within
+ * by the module (AT+CWDHCP); the driver adds the address it got to the
+ * offloaded interface and removes it on disconnect, so the node counts as
+ * online once the interface holds an IPv4 address. A connect attempt that neither succeeds nor fails within
  * ATTEMPT_TIMEOUT_S is cancelled with a disconnect request.
  */
 
@@ -27,6 +29,7 @@ LOG_MODULE_REGISTER(wifi, LOG_LEVEL_INF);
 
 BUILD_ASSERT(sizeof(CONFIG_APP_WIFI_SSID) - 1 <= WIFI_SSID_MAX_LEN, "Wi-Fi SSID too long");
 BUILD_ASSERT(sizeof(CONFIG_APP_WIFI_PSK) - 1 <= WIFI_PSK_MAX_LEN, "Wi-Fi password too long");
+/* The ESP8266 AT 1.7 station mode (AT+CWJAP) handles open and WPA/WPA2-PSK only */
 
 static struct net_if *sta_iface;
 static struct net_mgmt_event_callback wifi_cb;
@@ -73,10 +76,7 @@ static void connect_work_handler(struct k_work *work)
 	if (sizeof(CONFIG_APP_WIFI_PSK) > 1) {
 		p.psk = (const uint8_t *)CONFIG_APP_WIFI_PSK;
 		p.psk_length = sizeof(CONFIG_APP_WIFI_PSK) - 1;
-		p.security = IS_ENABLED(CONFIG_APP_WIFI_SECURITY_SAE) ? WIFI_SECURITY_TYPE_SAE
-								      : WIFI_SECURITY_TYPE_PSK;
-		p.sae_password = p.psk;
-		p.sae_password_length = p.psk_length;
+		p.security = WIFI_SECURITY_TYPE_PSK;
 	} else {
 		p.security = WIFI_SECURITY_TYPE_NONE;
 	}
@@ -153,7 +153,7 @@ int wifi_start(void)
 	net_mgmt_add_event_callback(&ip_cb);
 
 	k_work_init_delayable(&connect_work, connect_work_handler);
-	k_work_schedule(&connect_work, K_SECONDS(2)); /* let the nRF70 firmware load */
+	k_work_schedule(&connect_work, K_SECONDS(5)); /* the driver resets and sets up the module first */
 	return 0;
 }
 
