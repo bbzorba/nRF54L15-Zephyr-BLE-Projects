@@ -1,40 +1,111 @@
-# nRF54L15 DK sensor shield v3 (Fritzing)
+# nRF54L15 DK sensor shield v4 (Fritzing): sensors + ESP-01S Wi-Fi
 
-**v2** (this file, `nRF54L15_DK_sensor_shield.fzz`): board outline = DK outline, **117.0 x 63.5 mm**, 6 mounting
-holes, 6x 1 MOhm pull-downs. v1 (62.5 x 35.5 mm, no pull-downs) is kept as `*_v1` files (`README_v1.md`,
-`nRF54L15_DK_sensor_shield_v1.fzz`, `tools/*_v1.py`, `parts/v1/`, `images/*_v1.*`); the v1 text below
-still applies to pin choices, assumptions and sources unless this section says otherwise.
+Current design = **v4** (`nRF54L15_DK_sensor_shield.fzz`). Sensor wiring is back to **v2.3**; v4 adds an **ESP-01S**
+(ESP8266, AT firmware, UART) with its own 3.3 V regulator. The nRF7002 EB II of v3 was never bought and is gone.
+v2 text (outline 117.0 x 63.5 mm, 6 mounting holes, 6x 1 MOhm pull-downs) and the v1 text below still apply to pin
+choices, assumptions and sources unless a newer section overrides them. v1 files are kept as `*_v1`.
 
-![PCB v2](images/nRF54L15_DK_sensor_shield_pcb.png)
+![PCB v4](images/nRF54L15_DK_sensor_shield_pcb.png)
 
-## v3: room for the nRF7002 EB II Wi-Fi board on P1 (2026-12-13)
+## v4: ESP-01S Wi-Fi module (2026-12-18)
 
-The [nRF7002 EB II](https://www.nordicsemi.com/Products/Development-hardware/nRF7002-EBII) (Wi-Fi 6, ~EUR 10-13)
-mounts on the DK's P1 header. On the shield it plugs onto P1 from the top:
+**What changed vs v3/v2.3**
 
-- **P1 becomes a stacking header**: 2x10 female socket on the bottom (onto the DK) with long pins through the
-  shield, the EB II plugs onto those long pins exactly as it would on the DK.
-- **Pins the EB II uses** (NCS `nrf7002eb2` shield, SPI22): SCK P1.11, MISO P1.07, MOSI P1.06, CS P1.10, BUCKEN P1.04,
-  IOVDD_CTRL P1.05, HOST_IRQ P1.14, plus VDD:IO and GND. None of them is used by the shield any more.
-- **Shield signals moved** (only the P1 pin changes, the routing is the same):
+- **EB II removed** (P1 stacking header, cut marks, text). P1 is a plain socket again.
+- **Sensor pins back to v2.3**: I2C22 SCL **P1.11**, SDA **P1.12**, S1 **P1.13** (AIN6), S6 **P1.06** (AIN2), S2..S5 via
+  ADS1115, TSL2591 as before. Routing of the sensor part is the v2.3 routing (only the J7 VDD feed now runs down x = 17 mm
+  instead of x = 21 mm, to keep the antenna zone clear).
+- **New: U3 ESP-01S socket, U2 LD1117V33 regulator, J8 5 V input, C1..C4, R7, R8.** 0 vias.
 
-  | Signal | v2.3 | v3 |
-  |---|---|---|
-  | I2C22 SCL (TSL2591, ADS1115) | P1.11 (pin 14) | **P1.09** (pin 12, DK button 1) |
-  | I2C22 SDA | P1.12 (pin 15) | **P1.08** (pin 11, DK button 2) |
-  | S6 AOUT | P1.06 (pin 9, AIN2) | **P1.12** (pin 15, AIN5) |
-  | S1 AOUT | P1.13 (pin 16, AIN6) | P1.13 (unchanged) |
+**Pinout of the ESP-01S (top view, PCB antenna on the left, header on the right)**. Source: AZ-Delivery "ESP8266-01S
+Modul Datenblatt" (pin configuration drawing, 4 pins along the short edge, 2 rows 2.54 mm apart), consistent with the
+Ai-Thinker ESP-01S pin list GND GPIO2 GPIO0 RXD TXD CH_PD RST VCC found on esp32.co.uk / mischianti.org. Pairs across the
+2.54 mm gap: RXD-VCC, GPIO0-RST, GPIO2-CH_PD, GND-TXD.
 
-- **Cut the long pins 11, 12, 15, 16 above the shield** (marked X on the silkscreen) so the EB II never touches
-  I2C, S6 or S1: its optional BLE/Wi-Fi coexistence lines are P1.08/P1.09/P1.12 (GRANT is driven by the nRF7002).
-  Without coex, use Wi-Fi on **5 GHz** (EB II is dual band) to stay off the 2.4 GHz BLE link.
-- **Firmware needed when v3 is built** (not done yet; the breadboard still uses P1.11/P1.12): overlay I2C22 SDA P1.08 /
-  SCL P1.09, S6 on AIN5 (P1.12), `--shield nrf7002eb2`, console on UART30 (VCOM0) for debug builds, and VCOM1 disabled
-  in the Board Configurator (the EB II sits on the UART20 pins). Pressing DK buttons 1/2 disturbs one I2C transfer.
-- **Not verified:** the EB II connector drawing and how far the board sticks out from P1 (not in the docs found);
-  check it does not hit the TSL2591/ADS1115 before soldering. Wi-Fi on the nRF54L15 is experimental in NCS
-  (low throughput); 256 KB RAM is tight for Wi-Fi + BLE.
-- Checks: 10/10 nets in all three views, 0 vias, all pass. Plan details: `.claude-notes/wifi-eb2-plan.md`.
+| | row 1 (top) | row 2 | row 3 | row 4 (bottom) |
+|---|---|---|---|---|
+| inner column (towards antenna) | RXD | GPIO0 | GPIO2 | GND |
+| outer column (module edge) | 3V3 | RST | EN (CH_PD) | TXD |
+
+Socket position (DK mm): inner column x = 42.00, outer column x = 44.54, rows y = 42.00, 44.54, 47.08, 49.62.
+Module outline 24.75 x 14.5 mm = x 21.6..46.3, y 38.6..53.1 (it hovers above the shield on the 8.5 mm socket).
+The module is drawn from the datasheet picture (about 1.8 mm from the outer pin column to the module edge): measure
+your module and the socket before ordering a board.
+
+**Antenna keep-out.** The antenna end (left 8.8 mm) plus 1.5 mm margin, x 20.1..31.9 mm, y 37.1..54.6 mm, is copper free
+on both layers (marked with a dashed box and a cross on the silkscreen). `check_fritzing.py` enforces it (nearest copper
+2.16 mm). It sits at the left of the board, far from the TSL2591 (top right). The antenna overhangs nothing: the zone is
+over empty FR4 (the DK's USB-C is below, 11 mm lower).
+
+**Signals** (DK P2 header, pin n = P2.(n-3); these are the DK's unused trace pins; 3.3 V logic on both sides):
+
+| Signal | nRF54L15 | ESP-01S | Notes |
+|---|---|---|---|
+| UART nRF TX -> ESP RX | **P2.08** (pin 11) | RXD | |
+| UART ESP TX -> nRF RX | **P2.10** (pin 13) | TXD via **R7 1 k** | series R protects the nRF pin if the ESP is powered while the DK is off |
+| Reset | **P2.06** (pin 9) | RST | firmware drives it open-drain, active low |
+| Enable | - | EN (CH_PD) via **R8 10 k** to ESP3V3 | always enabled; use RST to reset |
+| GPIO0, GPIO2 | - | not connected | the ESP-01S has on-board pull-ups: normal boot from flash |
+| GND | common with the DK GND | GND | |
+| 3V3 | - | ESP3V3 (own regulator, **not** the DK VDD) | |
+
+**Power rationale.** The ESP8266 draws 300-400 mA peaks while transmitting, which is more than the DK VDD rail should
+deliver (that rail also feeds the six moisture sensors, TSL2591 and ADS1115). So the ESP-01S gets its own 3.3 V:
+J8 "5V IN" (1x2 header: pin 1 5 V, pin 2 GND; you wire it to a 5 V source) -> U2 LD1117V33 (TO-220, 3.3 V) ->
+net **ESP3V3**, which feeds only the ESP-01S 3V3 pin (and R8, C2, C3, C4). The LD1117 TO-220 pinout (front view, tab at the back: 1 GND/ADJ, 2 OUT = tab, 3 IN) is from my knowledge of the ST part;
+the web search in this session could not show the pin drawing, so **check the "Pin connections" figure of the ST datasheet
+(st.com/resource/en/datasheet/ld1117.pdf) and of the exact regulator you buy**. The footprint lists IN, OUT, GND left to right
+with the tab towards the top edge. Both sides are 3.3 V
+logic; the **DK VDD must still be 3.3 V** (board configurator) for the sensors and for the logic levels of P2.x.
+ESP3V3 and VDD are separate nets (checked: no copper connection); the grounds are common.
+
+**Wiring J8.** Pin 1 "5V" to a 5 V source, pin 2 "GND" to the DK GND, short wires. 5 V sources: USB VBUS, or the 5 V pin of
+the DK's 5V0 headers P30..P32 (the three 2x2 headers; **I have not verified which pin of them is 5 V and that the headers
+are populated/powered on your board** - measure with a multimeter first; with USB powering the DK they should carry about
+5 V). The shield board does not touch those headers (it keeps 2.77 mm away from their pins).
+
+**BOM additions (v4)**
+
+| Ref | Part | Value |
+|---|---|---|
+| U3 | 2x4 female header, 2.54 mm (ESP-01S socket), 8.5 mm | - |
+| U2 | LD1117V33 (or compatible 3.3 V LDO), TO-220 THT | 3.3 V, 800 mA to 1.3 A (maker dependent) |
+| J8 | 1x2 male header 2.54 mm "5V IN" | - |
+| C1 | radial electrolytic, input of U2 | 10 uF / 16 V |
+| C2 | radial electrolytic, output of U2 | 10 uF / 16 V |
+| C3 | radial electrolytic, close to the ESP 3V3 pin | 470 uF / 6.3 V (diameter about 6.3 mm, lead pitch 2.5 mm) |
+| C4 | ceramic, close to the ESP 3V3 pin | 100 nF |
+| R7 | resistor 1/4 W axial, standing | 1 kOhm |
+| R8 | resistor 1/4 W axial, lying (7.62 mm pitch) | 10 kOhm |
+| - | ESP-01S, AT firmware 1.7 (flashed) | - |
+
+C3/C4 are about 8 mm (C3) and 4 mm (C4, via the 3V3 trace) from the ESP 3V3 pin; U2 is in the same band. C3 is tall: it
+stands in the band above the module (outside the module outline) so it does not hit the ESP-01S. R7/R8 are low enough
+to sit under the module (R7 stands on the right of the module outline). **Power traces are 0.6 mm** (5 V, ESP3V3, GND), signals 0.3 mm.
+
+**Breadboard note.** The breadboard that exists today only needs the ESP-01S (on an 8-pin breadboard adapter, or jumpered), the
+regulator with C1..C4, R7 and R8 added, because the sensor pins are back at the v2.3 pins. The Fritzing breadboard view puts
+them in the empty upper half and in the free columns right of S6, with the 8 ESP pins drawn in one row (order GND GPIO2
+GPIO0 RXD TXD EN RST 3V3 in columns 55..62); the PCB uses the real 2x4 socket. The top rails of the breadboard are 5 V (outer)
+and GND (inner, wired to DK GND P1 pin 2).
+
+**Layout choices worth knowing.** P2.08 (RXD) comes from the inner column of the socket, so its trace runs through the 0.94 mm
+gaps between the pads of both columns (0.32 mm clearance each side, limit 0.254); EN leaves the same way to the left. All
+three P2 signals cross the S1 AOUT trace (bottom layer, x = 49.5 mm) on the top layer, which is why 0 vias are enough.
+The ESP GND goes down and right into the S1 GND pad (0.6 mm trace, clear of the mounting hole at (44, 58.5)).
+
+**Checks (v4):** 17/17 nets complete in breadboard, schematic and PCB view, 0 dangling wire ends, 110 trace segments,
+0 vias, min trace clearance 0.270 mm, closest DK male pin to a shield THT pad 2.77 mm (limit 2.5), antenna keep-out copper free,
+ESP3V3 / VDD / 5 V separate nets, `check_fritzing.py` ends with ALL CHECKS PASSED. Fritzing's interactive DRC was not run.
+
+**Firmware needed (done in `../src`):** UARTE00 on P2.08 (TX) / P2.10 (RX), P2.06 as open-drain reset, ESP AT 1.7.
+Nothing in the shield needs a firmware change for the sensors (back to the v2.3 pins).
+
+## v3 (superseded by v4): room for the nRF7002 EB II Wi-Fi board on P1 (2026-12-13)
+
+**Not built, not bought, replaced by v4.** v3 moved I2C to P1.08/P1.09 and S6 to P1.12 and added a P1 stacking header with
+cut pins for an nRF7002 EB II. In v4 all of that is reverted (pins as v2.3 below). Kept only as history
+(`git show a96234f`).
 
 ## v2.3: TSL2591 upright on the top edge (2026-12-12)
 
@@ -121,7 +192,7 @@ Every AOUT also has its 1 MOhm pull-down (R1..R6) to GND, so an empty header rea
 | Qty | Part |
 |---|---|
 | 1 | nRF54L15 DK (PCA10156) host |
-| 1 | 2x10 2.54 mm female **stacking** socket (P1, long pins; v3: cut pins 11 12 15 16 on top) |
+| 1 | 2x10 2.54 mm female socket (P1; stacking type with long pins also fine) |
 | 1 | TSL2591 breakout (Adafruit) on a 1x6 header |
 | 1 | ADS1115 breakout (Adafruit) on 1x10 header |
 | 6 | 1x3 2.54 mm headers S1..S6 |

@@ -100,12 +100,12 @@ DK_NOTES = {
     'P1.02': 'NFC1, not on the header by default', 'P1.03': 'NFC2, not on the header by default',
     'P1.04': 'UART20 TXD (VCOM1, app console), AIN0', 'P1.05': 'UART20 RXD (VCOM1, app console), AIN1',
     'P1.06': 'UART20 RTS -> debugger CTS input (HWFC detection), AIN2', 'P1.07': 'UART20 CTS, driven by the debugger, 100k pull-down, AIN3',
-    'P1.08': 'Button 2 (I2C22 SDA on shield v3)', 'P1.09': 'Button 1 (I2C22 SCL on shield v3)', 'P1.10': 'LED 1 (nRF7002 EB II SPI CS)',
-    'P1.11': 'AIN4 (nRF7002 EB II SPI SCK)',
-    'P1.12': 'AIN5 (soil sensor S6 on shield v3)', 'P1.13': 'Button 0, AIN6', 'P1.14': 'LED 3, AIN7',
+    'P1.08': 'Button 2', 'P1.09': 'Button 1', 'P1.10': 'LED 1', 'P1.11': 'AIN4, free (I2C22 SCL in this app)',
+    'P1.12': 'AIN5, free (I2C22 SDA in this app)', 'P1.13': 'Button 0, AIN6', 'P1.14': 'LED 3, AIN7',
     'P2.00': 'external flash IO3', 'P2.01': 'external flash SCK', 'P2.02': 'external flash IO0', 'P2.03': 'external flash IO2',
-    'P2.04': 'external flash IO1', 'P2.05': 'external flash CS', 'P2.06': 'trace CLK', 'P2.07': 'trace D0, LED 2',
-    'P2.08': 'trace D1', 'P2.09': 'trace D2, LED 0', 'P2.10': 'trace D3',
+    'P2.04': 'external flash IO1', 'P2.05': 'external flash CS', 'P2.06': 'trace CLK (shield v4: nRF -> ESP-01S RST, open-drain, active low)', 'P2.07': 'trace D0, LED 2',
+    'P2.08': 'trace D1 (shield v4: nRF TX -> ESP-01S RXD)', 'P2.09': 'trace D2, LED 0',
+    'P2.10': 'trace D3 (shield v4: nRF RX <- ESP-01S TXD via 1 k)',
 }
 
 
@@ -287,23 +287,15 @@ def dk_pcb_svg():
                  % (f(P5V0_X[0] - 1.27 - ox), f(cy - 2.54 - oy)))
     o.append('<rect x="%s" y="%s" width="5.08" height="5.08" fill="none" stroke="#000000" stroke-width="0.12" stroke-dasharray="0.6,0.6"/>'
              % (f(P5V0_X[0] - 1.27 - ox), f(P5V0_HDR['P30'] - 2.54 - oy)))
-    t(63.05, 42.2, 'P2 PASS-THROUGH, NOT CONNECTED', 0.9)
+    t(63.05, 34.4, 'P2 PASS-THROUGH (P2.06 P2.08 P2.10 TO ESP-01S)', 0.9)
     t(63.05, 16.4, 'P0 PASS-THROUGH, NOT CONNECTED', 0.9)
-    t(44.0, 41.4, 'DK 5V', 0.8)
-    t(4.0, 30.0, 'nRF54L15 DK SENSOR SHIELD v3', 1.4, 'start')
-    t(4.0, 32.4, 'P1 STACKING SOCKET ON BOTTOM', 1.0, 'start')
-    t(4.0, 34.4, 'R1-R6 1M STANDING', 1.0, 'start')
-    t(4.0, 36.4, 'ADS1115 MOUNTED FACE DOWN', 1.0, 'start')
+    t(2.0, 37.0, 'nRF54L15 DK', 1.1, 'start')
+    t(2.0, 38.6, 'SENSOR SHIELD v4', 1.1, 'start')
+    for i, txt in enumerate(('P1 SOCKET ON BOTTOM', 'R1-R6 1M STANDING', 'ADS1115 FACE DOWN',
+                             'TSL2591 UPRIGHT, EDGE', 'ESP-01S: ANTENNA LEFT', 'NO COPPER UNDER ANTENNA',
+                             'J8: WIRE 5V + GND IN')):
+        t(2.0, 40.6 + 1.6 * i, txt, 0.85, 'start')
     t(98.0, 56.6, 'ADS1115 FACE DOWN', 0.9)
-    t(4.0, 38.4, 'TSL2591 UPRIGHT, SENSOR FACES TOP EDGE', 1.0, 'start')
-    t(4.0, 40.4, 'P1 STACKING HEADER: nRF7002 EB II (WI-FI) ON TOP', 1.0, 'start')
-    t(4.0, 42.4, 'CUT TOP PINS 11 12 15 16 (I2C, S6, S1)', 1.0, 'start')
-    for n in EB2_CUT:   # 'X' over each pin to cut, just outside the header outline
-        cx, cy = hdr_pin_xy('P1', n)
-        my = cy - 2.2 if n % 2 == 0 else cy + 2.2
-        o.append('<path d="M%s,%s L%s,%s M%s,%s L%s,%s" stroke="#000000" stroke-width="0.2"/>' % (
-            f(cx - 0.5 - ox), f(my - 0.5 - oy), f(cx + 0.5 - ox), f(my + 0.5 - oy),
-            f(cx - 0.5 - ox), f(my + 0.5 - oy), f(cx + 0.5 - ox), f(my - 0.5 - oy)))
     for i, nm in enumerate(TSL_PADS):
         t(TSL_X0 + 2.54 * i, TSL_PIN_Y + 2.6, '3Vo' if nm == '3.3V' else nm, 0.7)
     t(TSL_X0 - 4.6, TSL_PIN_Y + 0.3, 'TSL2591', 0.8, 'end')
@@ -654,6 +646,15 @@ def build_vdd_in():
                        silk, 'Shield supply input. Pin 1 VDD (wire it to the DK VDD pin, 3.3 V), pin 2 GND.', 'J7 VDD in')
 
 
+def build_5v_in():
+    silk = [(-1.0, -1.7, 'J8 5V IN', 1.0, 'start'), (1.6, 0.45, 'GND', 1.0, 'start'), (1.6, 2.54 + 0.45, '5V', 1.0, 'start')]
+    return header_part('V5_IN_header_1x2_c1d84e07a39b4f52a6e0%04d_1' % 8, 'V5_IN_header_1x2.fzpz',
+                       '5V input header (1x2 2.54 mm: 5V GND)', 'J8',
+                       [('5V', '5 V input for the Wi-Fi regulator U2 (wire from the DK 5 V / USB)'), ('GND', 'ground (common with the DK GND)')],
+                       silk, 'Wi-Fi supply input. Pin 1 5 V (wire it to a 5 V source: USB VBUS / DK 5V0 header), pin 2 GND. '
+                       'Feeds only U2 (LD1117V33 -> ESP-01S).', 'J8 5V in')
+
+
 def build_pulldown(k):
     """R_k: 1 MOhm pull-down S_k AOUT -> GND. Axial resistor mounted standing, 2.54 mm pad pitch (THT).
     PCB: pad 1 (AOUT) on top, pad 2 (GND) 2.54 mm below; body outline over pad 2."""
@@ -726,6 +727,306 @@ def build_pulldown(k):
 
 
 # =============================================================================================
+# 3b. v4 parts: ESP-01S socket U3, LD1117V33 U2, capacitors C1..C4, resistors R7/R8
+# =============================================================================================
+# ESP-01S socket (2x4, 2.54 mm), DK coordinates of the INNER column (nearer the antenna), row 1 (RXD / 3V3)
+ESP_XI, ESP_Y1 = 42.0, 42.0
+ESP_XO = ESP_XI + 2.54
+ESP_ROWS = [ESP_Y1 + 2.54 * i for i in range(4)]
+# Pin order of the part (row A then row B of the datasheet drawing seen from the top, antenna on the left):
+#   inner column (towards the antenna), top to bottom: RXD GPIO0 GPIO2 GND
+#   outer column (module edge),         top to bottom: 3V3 RST   EN(CH_PD) TXD
+ESP_PINS = [('GND', 'inner', 3), ('GPIO2', 'inner', 2), ('GPIO0', 'inner', 1), ('RXD', 'inner', 0),
+            ('TXD', 'outer', 3), ('EN', 'outer', 2), ('RST', 'outer', 1), ('3V3', 'outer', 0)]
+ESP_MOD_W, ESP_MOD_H = 24.75, 14.5     # ESP-01S module outline
+ESP_EDGE = 1.8                         # outer pin column to the module edge on the header side
+ESP_ANT_L = 8.8                        # PCB antenna length from the far end
+ESP_MARGIN = 1.5
+# module rectangle (DK mm): the long axis is x, the antenna points to -x, the header side is at +x
+ESP_MOD = (ESP_XO + ESP_EDGE - ESP_MOD_W, ESP_ROWS[0] + 1.5 * 2.54 - ESP_MOD_H / 2,
+           ESP_XO + ESP_EDGE, ESP_ROWS[0] + 1.5 * 2.54 + ESP_MOD_H / 2)
+# copper-free keep-out around the antenna (both layers)
+ANT_KEEPOUT = (ESP_MOD[0] - ESP_MARGIN, ESP_MOD[1] - ESP_MARGIN, ESP_MOD[0] + ESP_ANT_L + ESP_MARGIN, ESP_MOD[3] + ESP_MARGIN)
+
+
+def esp_xy(name):
+    for nm, col, row in ESP_PINS:
+        if nm == name:
+            return (ESP_XI if col == 'inner' else ESP_XO), ESP_ROWS[row]
+    raise KeyError(name)
+
+
+def fzp_text(mod, title, label, props, tags, desc, pins):
+    o = ['<?xml version="1.0" encoding="UTF-8"?>',
+         '<module fritzingVersion="0.9.3b" moduleId="%s">' % mod,
+         ' <version>1</version>', ' <author>%s</author>' % AUTHOR, ' <title>%s</title>' % escape(title),
+         ' <label>%s</label>' % label, ' <date>%s</date>' % DATE,
+         ' <tags>%s</tags>' % ''.join('<tag>%s</tag>' % t for t in tags),
+         ' <properties>%s</properties>' % ''.join('<property name="%s">%s</property>' % kv for kv in props),
+         ' <description>%s</description>' % escape(desc), ' <views>',
+         '  <iconView><layers image="icon/%s_icon.svg"><layer layerId="icon"/></layers></iconView>' % mod,
+         '  <breadboardView><layers image="breadboard/%s_breadboard.svg"><layer layerId="breadboard"/></layers></breadboardView>' % mod,
+         '  <schematicView><layers image="schematic/%s_schematic.svg"><layer layerId="schematic"/></layers></schematicView>' % mod,
+         '  <pcbView><layers image="pcb/%s_pcb.svg"><layer layerId="copper0"/><layer layerId="silkscreen"/><layer layerId="copper1"/></layers></pcbView>' % mod,
+         ' </views>', ' <connectors>']
+    for i, (name, d) in enumerate(pins):
+        cid = 'connector%d' % i
+        o += ['  <connector id="%s" name="%s" type="male">' % (cid, escape(name)),
+              '   <description>pin %d: %s</description>' % (i + 1, escape(d)), '   <views>',
+              '    <breadboardView><p layer="breadboard" svgId="%spin"/></breadboardView>' % cid,
+              '    <schematicView><p layer="schematic" svgId="%spin" terminalId="%sterminal"/></schematicView>' % (cid, cid),
+              '    <pcbView><p layer="copper0" svgId="%spin"/><p layer="copper1" svgId="%spin"/></pcbView>' % (cid, cid),
+              '   </views>', '  </connector>']
+    o += [' </connectors>', '</module>']
+    return '\n'.join(o)
+
+
+def svg_mm(w, h, body, gid):
+    return (SVG_HEAD + '<svg xmlns="http://www.w3.org/2000/svg" version="1.2" width="%smm" height="%smm" viewBox="0 0 %s %s">'
+            % (f(w), f(h), f(w), f(h)) + '<g id="%s">' % gid + body + '</g></svg>')
+
+
+def pcb_svg(w, h, silk, pads):
+    """pads: list of (connector index, x, y) in mm (frame of the svg)."""
+    o = [SVG_HEAD + '<svg xmlns="http://www.w3.org/2000/svg" version="1.2" width="%smm" height="%smm" viewBox="0 0 %s %s">'
+         % (f(w), f(h), f(w), f(h)), '<g id="silkscreen">', silk, '</g>', '<g id="copper1"><g id="copper0">']
+    for i, x, y in pads:
+        o.append('<circle id="connector%dpin" cx="%s" cy="%s" r="%s" fill="none" stroke="#F7BD13" stroke-width="%s"/>'
+                 % (i, f(x), f(y), f(HDR_PAD_R), f(HDR_PAD_SW)))
+    o += ['</g></g>', '</svg>']
+    return '\n'.join(o)
+
+
+def sch_box(title, left, right=(), w=800, label_size=45, extra=''):
+    """Schematic symbol on the 0.1 in grid. left/right: list of (connector index, pin label), listed top to bottom.
+    Left pins are at x=0, right pins at x=w; first pin at y=100."""
+    n = max(len(left), len(right))
+    sh = 100 * (n + 1) + 50
+    sc = [SVG_HEAD + '<svg xmlns="http://www.w3.org/2000/svg" version="1.2" width="%sin" height="%sin" viewBox="0 0 %d %d">'
+          % (f(w / 1000), f(sh / 1000), w, sh), '<g id="schematic">',
+          '<rect x="300" y="20" width="%d" height="%d" fill="#ffffff" stroke="#000000" stroke-width="10"/>' % (w - (600 if right else 320), sh - 40),
+          '<text x="%d" y="%d" font-family="Droid Sans" font-size="55" fill="#000000" text-anchor="end">%s</text>'
+          % (w - (330 if right else 35), sh - 35, escape(title))]
+    for k, (i, nm) in enumerate(left):
+        y = 100 * (k + 1)
+        sc.append('<line id="connector%dpin" x1="0" y1="%d" x2="300" y2="%d" stroke="#555555" stroke-width="10"/>' % (i, y, y))
+        sc.append('<rect id="connector%dterminal" x="0" y="%d" width="0" height="10" fill="none" stroke="none"/>' % (i, y - 5))
+        sc.append('<text x="320" y="%d" font-family="Droid Sans" font-size="%d" fill="#000000">%s</text>' % (y + 15, label_size, escape(nm)))
+    for k, (i, nm) in enumerate(right):
+        y = 100 * (k + 1)
+        sc.append('<line id="connector%dpin" x1="%d" y1="%d" x2="%d" y2="%d" stroke="#555555" stroke-width="10"/>' % (i, w - 300, y, w, y))
+        sc.append('<rect id="connector%dterminal" x="%d" y="%d" width="0" height="10" fill="none" stroke="none"/>' % (i, w, y - 5))
+        sc.append('<text x="%d" y="%d" font-family="Droid Sans" font-size="%d" fill="#000000" text-anchor="end">%s</text>'
+                  % (w - 320, y + 15, label_size, escape(nm)))
+    sc += [extra, '</g>', '</svg>']
+    return '\n'.join(sc)
+
+
+def write_custom(fname, mod, fzp, bb, sc, pc):
+    return write_fzpz(fname, {'part.%s.fzp' % mod: fzp, 'svg.breadboard.%s_breadboard.svg' % mod: bb,
+                              'svg.schematic.%s_schematic.svg' % mod: sc, 'svg.pcb.%s_pcb.svg' % mod: pc,
+                              'svg.icon.%s_icon.svg' % mod: bb.replace('<g id="breadboard">', '<g id="icon">')})
+
+
+def bb_pin(i, x, y, top=None):
+    """breadboard leg + connector square; (x, y) = connector centre"""
+    return ('<rect x="%s" y="%s" width="0.64" height="%s" fill="#c8c8c8"/>' % (f(x - 0.32), f(top if top is not None else y - 3.0), f(y + 0.5 - (top if top is not None else y - 3.0)))
+            + '<rect id="connector%dpin" x="%s" y="%s" width="0.64" height="0.64" fill="#8c6c20"/>' % (i, f(x - 0.32), f(y - 0.32)))
+
+
+def build_cap(k, value, volt, d_mm, big=False):
+    """Radial electrolytic C_k (THT, 2.5/2.54 mm lead pitch). connector0 '+', connector1 '-'; PCB: '-' on top, '+' below."""
+    mod = 'Cap_%s_C%d_4c7e1b92a5d64e38b0f3%04d_1' % (value.replace(' ', '').replace('.', 'p'), k, k)
+    pins = [('+', 'capacitor plus (long lead)'), ('-', 'capacitor minus (stripe)')]
+    ttl = '%s %s radial electrolytic (C%d)' % (value, volt, k)
+    # breadboard
+    w = max(5.08, d_mm + 1.6)
+    cx = w / 2
+    x0, x1 = cx - 1.27, cx + 1.27
+    ypin = 13.0
+    bb = ('<rect x="%s" y="1.0" width="%s" height="9.5" rx="0.9" fill="#1c3f7a" stroke="#0d2a50" stroke-width="0.15"/>' % (f(cx - d_mm / 2), f(d_mm))
+          + '<rect x="%s" y="1.0" width="%s" height="9.5" rx="0.9" fill="#c8c8c8" opacity="0.8"/>' % (f(x1 - 0.6), f(1.2))
+          + '<text x="%s" y="5.2" font-family="Droid Sans" font-size="1.5" fill="#ffffff" text-anchor="middle">%s</text>' % (f(cx - 0.6), escape(value))
+          + '<text x="%s" y="7.2" font-family="Droid Sans" font-size="1.2" fill="#ffffff" text-anchor="middle">%s</text>' % (f(cx - 0.6), escape(volt))
+          + '<text x="%s" y="0.9" font-family="Droid Sans" font-size="1.4" fill="#000000" text-anchor="middle">C%d</text>' % (f(cx), k)
+          + bb_pin(0, x0, ypin, 10.0) + bb_pin(1, x1, ypin, 10.0))
+    bbs = svg_mm(w, ypin + 1.2, bb, 'breadboard')
+    sc = sch_box('C%d %s' % (k, value), [(0, '+'), (1, '-')])
+    # pcb: pad '-' on top (0, 0), '+' below (0, 2.54)
+    pw = d_mm + 2.2
+    oy = max(1.2, d_mm / 2 - 1.27 + 0.6)
+    ph = 2 * oy + 2.54
+    ox = pw / 2
+    silk = ('<circle cx="%s" cy="%s" r="%s" fill="none" stroke="#000000" stroke-width="0.2"/>' % (f(ox), f(oy + 1.27), f(d_mm / 2))
+            + '<text x="%s" y="%s" font-family="OCRA" font-size="1.0" fill="#000000" text-anchor="middle">+</text>' % (f(ox + 1.7), f(oy + 2.54 + 0.35))
+            + '<text x="%s" y="%s" font-family="OCRA" font-size="0.9" fill="#000000" text-anchor="middle">C%d</text>' % (f(ox - d_mm / 2 - 0.0 + 0.9), f(oy - 0.1), k))
+    pc = pcb_svg(pw, ph, silk, [(0, ox, oy + 2.54), (1, ox, oy)])
+    fz = fzp_text(mod, ttl, 'C', [('family', 'capacitor'), ('capacitance', value), ('voltage', volt), ('package', 'THT radial, 2.54 mm pitch')],
+                  ['capacitor', 'electrolytic'], '%s, %s radial electrolytic (THT, lead pitch 2.5/2.54 mm, diameter about %.1f mm).' % (value, volt, d_mm), pins)
+    return write_custom('Cap_C%d.fzpz' % k, mod, fz, bbs, sc, pc)
+
+
+def build_cap_ceramic(k, value):
+    mod = 'Cap_%s_C%d_4c7e1b92a5d64e38b0f3%04d_1' % (value.replace(' ', '').replace('.', 'p'), k, k)
+    pins = [('+', 'pin 1 (no polarity)'), ('-', 'pin 2 (no polarity)')]
+    w, ypin = 5.08, 11.0
+    cx = w / 2
+    x0, x1 = cx - 1.27, cx + 1.27
+    bb = ('<rect x="%s" y="2.5" width="4.0" height="5.5" rx="1.2" fill="#d98a1e" stroke="#8a5a10" stroke-width="0.15"/>' % f(cx - 2.0)
+          + '<text x="%s" y="5.6" font-family="Droid Sans" font-size="1.3" fill="#000000" text-anchor="middle">%s</text>' % (f(cx), escape(value))
+          + '<text x="%s" y="2.2" font-family="Droid Sans" font-size="1.4" fill="#000000" text-anchor="middle">C%d</text>' % (f(cx), k)
+          + bb_pin(0, x0, ypin, 7.5) + bb_pin(1, x1, ypin, 7.5))
+    bbs = svg_mm(w, ypin + 1.2, bb, 'breadboard')
+    sc = sch_box('C%d %s' % (k, value), [(0, '1'), (1, '2')])
+    pw, oy = 6.0, 2.0
+    ox = pw / 2
+    silk = ('<rect x="%s" y="%s" width="4.4" height="4.0" fill="none" stroke="#000000" stroke-width="0.2"/>' % (f(ox - 2.2), f(oy + 1.27 - 2.0))
+            + '<text x="%s" y="%s" font-family="OCRA" font-size="0.9" fill="#000000" text-anchor="end">C%d</text>' % (f(ox - 2.6), f(oy + 1.5), k))
+    pc = pcb_svg(pw + 2.4, oy * 2 + 2.54, silk, [(0, ox, oy + 2.54), (1, ox, oy)])
+    fz = fzp_text(mod, '%s ceramic capacitor, THT 2.54 mm (C%d)' % (value, k), 'C',
+                  [('family', 'capacitor'), ('capacitance', value), ('package', 'THT ceramic, 2.54 mm pitch')], ['capacitor', 'ceramic'],
+                  '%s ceramic decoupling capacitor, THT, 2.54 mm lead pitch (no polarity). Close to the ESP-01S 3V3 pin.' % value, pins)
+    return write_custom('Cap_C%d.fzpz' % k, mod, fz, bbs, sc, pc)
+
+
+def build_resistor(k, value, pitch, pins, desc, standing):
+    """R_k THT axial. PCB pads (0,0) = connector0 on top and (0, pitch) = connector1 below. standing: body vertical over
+    connector1 (2.54 mm pitch); else lying along the pad line (pitch 5.08/7.62)."""
+    mod = 'Resistor_%s_R%d_5a1d3e77c0b94f26a8d1%04d_1' % (value, k, k)
+    if standing:
+        w, ypin = 5.08, 10.0
+        bb = ('<rect x="0.25" y="0.4" width="2.05" height="5.6" rx="0.9" fill="#d9c58c" stroke="#8a7a50" stroke-width="0.15"/>'
+              '<rect x="0.25" y="1.4" width="2.05" height="0.5" fill="#8b4513"/><rect x="0.25" y="2.2" width="2.05" height="0.5" fill="#000000"/>'
+              '<rect x="0.25" y="3.0" width="2.05" height="0.5" fill="#2e8b57"/><rect x="0.25" y="4.6" width="2.05" height="0.4" fill="#d4af37"/>'
+              '<rect x="0.95" y="6.0" width="0.64" height="3.5" fill="#a0a0a0"/>'
+              '<path d="M1.27,0.6 C1.27,-0.3 3.81,-0.3 3.81,0.6 L3.81,9.5" fill="none" stroke="#a0a0a0" stroke-width="0.5"/>'
+              '<rect id="connector1pin" x="0.95" y="8.9" width="0.64" height="0.64" fill="#707070"/>'
+              '<rect id="connector0pin" x="3.49" y="8.9" width="0.64" height="0.64" fill="#707070"/>'
+              '<text x="3.1" y="4.4" font-family="Droid Sans" font-size="1.2" fill="#000000">R%d</text>' % k)
+        bbs = svg_mm(5.08, 10.16, bb, 'breadboard')
+    else:
+        w = pitch + 2.54
+        x0, x1 = 1.27, 1.27 + pitch
+        ypin = 8.0
+        bb = ('<rect x="%s" y="2.5" width="%s" height="3.2" rx="1.2" fill="#d9c58c" stroke="#8a7a50" stroke-width="0.15"/>' % (f(x0 + 1.6), f(pitch - 3.2))
+              + '<rect x="%s" y="2.5" width="0.5" height="3.2" fill="#8b4513"/><rect x="%s" y="2.5" width="0.5" height="3.2" fill="#000000"/>' % (f(x0 + 2.4), f(x0 + 3.2))
+              + '<rect x="%s" y="2.5" width="0.5" height="3.2" fill="#d4af37"/>' % f(x1 - 2.4)
+              + '<path d="M%s,%s L%s,4.1 L%s,4.1 L%s,%s" fill="none" stroke="#a0a0a0" stroke-width="0.5"/>' % (f(x0), f(ypin), f(x0), f(x0 + 1.6), f(x0), f(ypin))
+              + '<path d="M%s,%s L%s,4.1 L%s,4.1" fill="none" stroke="#a0a0a0" stroke-width="0.5"/>' % (f(x1), f(ypin), f(x1), f(x1 - 1.6))
+              + '<text x="%s" y="1.9" font-family="Droid Sans" font-size="1.3" fill="#000000" text-anchor="middle">R%d %s</text>' % (f(w / 2), k, escape(value))
+              + '<rect id="connector1pin" x="%s" y="%s" width="0.64" height="0.64" fill="#707070"/>' % (f(x0 - 0.32), f(ypin - 0.32))
+              + '<rect id="connector0pin" x="%s" y="%s" width="0.64" height="0.64" fill="#707070"/>' % (f(x1 - 0.32), f(ypin - 0.32)))
+        bbs = svg_mm(w, ypin + 1.2, bb, 'breadboard')
+        # note: in the breadboard connector1 is the LEFT leg, connector0 the right leg (like the pull-downs)
+    sc = sch_box('R%d %s' % (k, value), [(0, pins[0][0]), (1, pins[1][0])])
+    ox, oy = 2.4, 2.4
+    if standing:
+        silk = ('<circle cx="%s" cy="%s" r="1.3" fill="none" stroke="#000000" stroke-width="0.15"/>' % (f(ox), f(pitch + oy))
+                + '<text x="%s" y="%s" font-family="OCRA" font-size="0.9" fill="#000000" text-anchor="middle">R%d</text>' % (f(ox), f(oy - 1.2), k))
+    else:
+        silk = ('<rect x="%s" y="%s" width="2.6" height="%s" fill="none" stroke="#000000" stroke-width="0.2"/>' % (f(ox - 1.3), f(oy + 1.4), f(pitch - 2.8))
+                + '<text x="%s" y="%s" font-family="OCRA" font-size="0.9" fill="#000000" text-anchor="start">R%d</text>' % (f(ox + 1.7), f(oy + pitch / 2 + 0.3), k))
+    pc = pcb_svg(5.0 if standing else 6.6, pitch + 2 * oy, silk, [(0, ox, oy), (1, ox, oy + pitch)])
+    fz = fzp_text(mod, 'Resistor %s, THT (R%d)' % (value, k), 'R',
+                  [('family', 'resistor'), ('resistance', value), ('package', 'THT axial, %s mm pitch' % f(pitch))], ['resistor'], desc, pins)
+    return write_custom('Resistor_R%d.fzpz' % k, mod, fz, bbs, sc, pc)
+
+
+def build_ldo():
+    """U2 LD1117V33 in TO-220 (THT). Part pin order IN, OUT, GND; pads in a row along x (2.54 mm)."""
+    mod = 'LD1117V33_TO220_U2_2e9b7c14d85a4f60a3c1%04d_1' % 2
+    pins = [('IN', 'input, 5 V (from J8)'), ('OUT', 'output, 3.3 V (ESP3V3)'), ('GND', 'ground / ADJ pin of the LD1117')]
+    w, ypin = 10.16, 15.0
+    bb = ('<rect x="1.0" y="3.0" width="8.16" height="8.5" fill="#202020"/><rect x="2.0" y="0.2" width="6.16" height="2.8" fill="#a8a8a8"/>'
+          '<circle cx="5.08" cy="1.5" r="0.7" fill="#ffffff"/>'
+          '<text x="5.08" y="6.6" font-family="Droid Sans" font-size="1.3" fill="#ffffff" text-anchor="middle">LD1117</text>'
+          '<text x="5.08" y="8.4" font-family="Droid Sans" font-size="1.3" fill="#ffffff" text-anchor="middle">V33</text>'
+          '<text x="5.08" y="10.4" font-family="Droid Sans" font-size="1.1" fill="#ffffff" text-anchor="middle">U2</text>'
+          + ''.join(bb_pin(i, 2.54 + 2.54 * i, ypin, 11.0) for i in range(3))
+          + ''.join('<text x="%s" y="%s" font-family="Droid Sans" font-size="1.0" fill="#000000" text-anchor="middle">%s</text>' % (f(2.54 + 2.54 * i), f(ypin + 1.5), n)
+                    for i, n in enumerate(('IN', 'OUT', 'GND'))))
+    bbs = svg_mm(w, ypin + 2.0, bb, 'breadboard')
+    sc = sch_box('U2 LD1117V33', [(0, 'IN'), (1, 'OUT'), (2, 'GND')], w=1000)
+    ox, oy = 5.08 - 2.54 + 0.0, 3.6
+    pw, ph = 12.0, 8.2
+    ox = pw / 2 - 2.54
+    silk = ('<rect x="%s" y="%s" width="10.16" height="4.6" fill="none" stroke="#000000" stroke-width="0.2"/>' % (f(ox + 2.54 - 5.08), f(oy - 2.3 - 1.2))
+            + '<line x1="%s" y1="%s" x2="%s" y2="%s" stroke="#000000" stroke-width="0.5"/>' % (f(ox + 2.54 - 5.08), f(oy - 2.3 - 1.2), f(ox + 2.54 + 5.08), f(oy - 2.3 - 1.2))
+            + '<text x="%s" y="%s" font-family="OCRA" font-size="0.9" fill="#000000" text-anchor="middle">U2 LD1117V33 (TAB TOP)</text>' % (f(ox + 2.54), f(oy + 2.8))
+            + ''.join('<text x="%s" y="%s" font-family="OCRA" font-size="0.7" fill="#000000" text-anchor="middle">%s</text>' % (f(ox + 2.54 * i), f(oy + 1.7), n)
+                      for i, n in enumerate(('IN', 'OUT', 'GND'))))
+    pc = pcb_svg(pw, ph, silk, [(i, ox + 2.54 * i, oy) for i in range(3)])
+    fz = fzp_text(mod, 'LD1117V33 3.3 V LDO, TO-220 (U2)', 'U',
+                  [('family', 'voltage regulator'), ('package', 'TO-220 THT'), ('output voltage', '3.3 V')], ['LDO', 'LD1117'],
+                  'LD1117V33 fixed 3.3 V low-dropout regulator in TO-220 (THT), 800 mA. Real pin order front view (tab at the back): '
+                  '1 GND/ADJ, 2 OUT (also the tab), 3 IN. On this footprint the pads run IN, OUT, GND left to right (seen from the top, '
+                  'tab/body above the pad row); mount it standing, or bent over lying, tab towards the top board edge.', pins)
+    return write_custom('LD1117V33_U2.fzpz', mod, fz, bbs, sc, pc)
+
+
+def build_esp():
+    """U3: 2x4 female socket for the ESP-01S (breadboard: the 8 pins in one row, like a breadboard adapter)."""
+    mod = 'ESP01S_socket_2x4_U3_7d3f2a68b1c94e05a8b6%04d_1' % 3
+    pins = [('GND', 'ground'), ('GPIO2', 'GPIO2, not connected (on-board pull-up, must be high at boot)'),
+            ('GPIO0', 'GPIO0, not connected (on-board pull-up, high = normal boot)'),
+            ('RXD', 'UART RX of the ESP8266, driven by the nRF TX (P2.08)'),
+            ('TXD', 'UART TX of the ESP8266, to the nRF RX (P2.10) through R7 1 k'),
+            ('EN', 'CH_PD/EN, pulled to 3V3 through R8 10 k'),
+            ('RST', 'reset, active low, driven by the nRF (P2.06, open-drain)'),
+            ('3V3', 'ESP3V3 supply from U2 (never 5 V)')]
+    # ---- breadboard: ESP-01S on an 8-pin breadboard adapter, pins in one row
+    w, ypin = 2.54 * 8, 17.0
+    ant = ''.join('<rect x="%s" y="%s" width="1.0" height="%s" fill="#d4af37"/>' % (f(1.0 + 1.6 * i), f(3.0 if i % 2 == 0 else 6.0), f(8.0 if i % 2 == 0 else 8.0))
+                  for i in range(5))
+    bb = ('<rect x="0" y="1.0" width="%s" height="13.5" fill="#101010" stroke="#303030" stroke-width="0.2"/>' % f(w)
+          + ant + '<rect x="10.5" y="3.0" width="5.0" height="5.0" fill="#303030"/><rect x="16.0" y="3.0" width="4.0" height="5.0" fill="#505050"/>'
+          '<text x="%s" y="13.4" font-family="Droid Sans" font-size="1.4" fill="#ffffff" text-anchor="middle">U3 ESP-01S</text>' % f(w / 2)
+          + ''.join(bb_pin(i, 1.27 + 2.54 * i, ypin, 14.5) for i in range(8))
+          + ''.join('<text x="%s" y="%s" font-family="Droid Sans" font-size="0.9" fill="#000000" text-anchor="middle">%s</text>'
+                    % (f(1.27 + 2.54 * i), f(ypin + 1.6), n[:4]) for i, (n, _) in enumerate(pins)))
+    bbs = svg_mm(w, ypin + 2.0, bb, 'breadboard')
+    # ---- schematic
+    left = [(7, '3V3'), (5, 'EN'), (0, 'GND')]
+    right = [(3, 'RXD'), (4, 'TXD'), (6, 'RST'), (2, 'GPIO0'), (1, 'GPIO2')]
+    sc = sch_box('U3 ESP-01S', left, right, w=1400)
+    # ---- pcb (frame: svg x = rel x + OX, y = rel y + OY; rel (0,0) = inner column, row 1)
+    OX, OY = 22.6, 5.4
+    pw, ph = OX + ESP_EDGE + 2.54 + 1.0, OY + 3 * 2.54 + 8.0 + 0.5 + 6.0
+    mx0 = ESP_MOD[0] - ESP_XI + OX
+    my0 = ESP_MOD[1] - ESP_Y1 + OY
+    ax0, ay0, ax1, ay1 = (ANT_KEEPOUT[0] - ESP_XI + OX, ANT_KEEPOUT[1] - ESP_Y1 + OY, ANT_KEEPOUT[2] - ESP_XI + OX, ANT_KEEPOUT[3] - ESP_Y1 + OY)
+    silk = ('<rect x="%s" y="%s" width="%s" height="%s" fill="none" stroke="#000000" stroke-width="0.2"/>' % (f(mx0), f(my0), f(ESP_MOD_W), f(ESP_MOD_H))
+            + '<rect x="%s" y="%s" width="%s" height="%s" fill="none" stroke="#000000" stroke-width="0.15" stroke-dasharray="0.8,0.6"/>'
+            % (f(ax0), f(ay0), f(ax1 - ax0), f(ay1 - ay0))
+            + '<path d="M%s,%s L%s,%s M%s,%s L%s,%s" stroke="#000000" stroke-width="0.15"/>' % (f(ax0), f(ay0), f(ax1), f(ay1), f(ax0), f(ay1), f(ax1), f(ay0))
+            + '<text x="%s" y="%s" font-family="OCRA" font-size="1.0" fill="#000000" text-anchor="middle">NO COPPER</text>' % (f((ax0 + ax1) / 2), f((ay0 + ay1) / 2 - 3.0))
+            + '<text x="%s" y="%s" font-family="OCRA" font-size="1.0" fill="#000000" text-anchor="middle">ANTENNA</text>' % (f((ax0 + ax1) / 2), f((ay0 + ay1) / 2 - 1.5))
+            + '<text x="%s" y="%s" font-family="OCRA" font-size="1.2" fill="#000000" text-anchor="middle">U3 ESP-01S</text>' % (f(mx0 + ESP_MOD_W * 0.62), f(my0 + ESP_MOD_H - 1.9))
+            + '<text x="%s" y="%s" font-family="OCRA" font-size="0.7" fill="#000000" text-anchor="middle">TOP VIEW, ANTENNA LEFT</text>' % (f(mx0 + ESP_MOD_W * 0.62), f(my0 + ESP_MOD_H - 0.7))
+            + '<rect x="%s" y="%s" width="1.6" height="1.6" fill="none" stroke="#000000" stroke-width="0.2"/>' % (f(OX - 0.8), f(OY - 0.8)))
+    labels = ''
+    for nm, col, row in ESP_PINS:
+        x = OX if col == 'inner' else OX + 2.54
+        y = OY + 2.54 * row
+        if col == 'outer':
+            labels += '<text x="%s" y="%s" font-family="OCRA" font-size="0.7" fill="#000000" text-anchor="start">%s</text>' % (f(x + 1.2), f(y + 0.25), nm)
+        else:
+            labels += '<text x="%s" y="%s" font-family="OCRA" font-size="0.7" fill="#000000" text-anchor="end">%s</text>' % (f(x - 1.2), f(y + 0.25), nm)
+    pads = []
+    for i, (nm, col, row) in enumerate(ESP_PINS):
+        pads.append((i, OX if col == 'inner' else OX + 2.54, OY + 2.54 * row))
+    pc = pcb_svg(pw, ph, silk + labels, pads)
+    fz = fzp_text(mod, 'ESP-01S socket 2x4 (U3)', 'U',
+                  [('family', 'wifi module socket'), ('pins', '8'), ('pitch', '2.54 mm')], ['ESP-01S', 'ESP8266', 'socket'],
+                  '2x4 female 2.54 mm socket for an ESP-01S (ESP8266, AT firmware). Top view with the PCB antenna on the left: '
+                  'inner column (towards the antenna) RXD GPIO0 GPIO2 GND, outer column (module edge) 3V3 RST EN TXD, top to bottom. '
+                  'Rows across the 2.54 mm gap pair up RXD-3V3, GPIO0-RST, GPIO2-EN, GND-TXD. Breadboard view: the 8 pins in one row '
+                  '(breadboard adapter), order GND GPIO2 GPIO0 RXD TXD EN RST 3V3.', pins)
+    return write_custom('ESP01S_socket_U3.fzpz', mod, fz, bbs, sc, pc)
+
+
+
+# =============================================================================================
 # 4. Part instances
 # =============================================================================================
 class Part:
@@ -783,11 +1084,8 @@ class Part:
 # ADS1115 above S2..S5, S1..S6 along the bottom edge
 TSL_X0, TSL_PIN_Y = 86.0, 4.5      # leftmost pad (INT); INT SDA SCL GND 3Vo VIN at 2.54 mm steps
 TSL_PADS = ['INT', 'SDA', 'SCL', 'GND', '3.3V', 'VIN']
-# v3: the nRF7002 EB II (Wi-Fi) plugs onto P1 (stacking header, long pins up) and uses
-# P1.04-P1.07, P1.10, P1.11, P1.14 (+ VDD:IO/GND). The shield's own signals move off those pins:
-# I2C22 SDA P1.08 / SCL P1.09 (DK buttons 2/1, unused), S6 P1.12 (AIN5), S1 stays P1.13 (AIN6).
-P1_SCL, P1_SDA, P1_S1, P1_S6 = 12, 11, 16, 15   # P1 header pin numbers (pin n = P1.(n-3))
-EB2_CUT = (P1_SDA, P1_SCL, P1_S6, P1_S1)       # cut these long pins on the top side: the EB II never touches them
+# v4 (back to the v2.3 sensor pins; the nRF7002 EB II of v3 is gone): I2C22 SCL P1.11, SDA P1.12, S1 P1.13, S6 P1.06
+P1_SCL, P1_SDA, P1_S1, P1_S6 = 14, 15, 16, 9   # P1 header pin numbers (pin n = P1.(n-3))
 X_VDD_R = 114.5                    # VDD feed (bottom) up the right edge: S6 VCC -> TSL VIN + ADS VDD
 # ADS1115 (face down): a vertical pad column right of the TSL2591, below it; top to bottom
 # VDD GND SCL SDA ADDR ALERT A0 A1 A2 A3; the module body lies left of the column (x 93.3..110.4,
@@ -978,26 +1276,47 @@ def main():
     S = [Part(build_sensor_header(k), 'S%d' % k) for k in range(1, 7)]
     J7 = Part(build_vdd_in(), 'J7')
     R = [Part(build_pulldown(k), 'R%d' % k) for k in range(1, 7)]
-    parts = [DK, TSL, ADS] + S + [J7] + R
+    J8 = Part(build_5v_in(), 'J8')
+    U2 = Part(build_ldo(), 'U2')
+    U3 = Part(build_esp(), 'U3')
+    C = [Part(build_cap(1, '10 uF', '16 V', 5.0), 'C1'), Part(build_cap(2, '10 uF', '16 V', 5.0), 'C2'),
+         Part(build_cap(3, '470 uF', '6.3 V', 6.3), 'C3'), Part(build_cap_ceramic(4, '100 nF'), 'C4')]
+    R7 = Part(build_resistor(7, '1k', 2.54, [('ESP_TXD', 'to the ESP-01S TXD'), ('nRF_RX', 'to the nRF RX pin P2.10')],
+                             '1 kOhm series resistor between the ESP-01S TXD and the nRF54L15 RX pin P2.10: protects the nRF pin '
+                             'while the DK is unpowered and the ESP is on. 1/4 W axial, standing.', True), 'R7')
+    R8 = Part(build_resistor(8, '10k', 7.62, [('3V3', 'to ESP3V3'), ('EN', 'to the ESP-01S EN/CH_PD')],
+                             '10 kOhm pull-up of the ESP-01S EN (CH_PD) to ESP3V3. 1/4 W axial, lying (7.62 mm pitch).', False), 'R8')
+    parts = [DK, TSL, ADS] + S + [J7] + R + [J8, U2, U3] + C + [R7, R8]
     VIAS.update({n: Via('Via%d' % i, VIA_XY[n]) for i, n in enumerate(sorted(VIA_XY), 1)})
 
     T = {n: TSL.cid(n) for n in ('VIN', '3.3V', 'GND', 'SCL', 'SDA', 'INT')}
     A = {n: ADS.cid(n) for n in ('VDD', 'GND', 'SCL', 'SDA', 'ADDR', 'ALERT', 'AIN0', 'AIN1', 'AIN2', 'AIN3')}
     D = lambda hdr, n: (DK, dk_cid(hdr, n))
+    E = {n: U3.cid(n) for n, _, _ in ESP_PINS}
 
     # ---------------- netlist (ground truth) ----------------
     NETS = {
         'VDD': [D('P6', 2), (J7, 'connector0'), (TSL, T['VIN']), (ADS, A['VDD'])] + [(s, 'connector0') for s in S],
         'GND': [D('P1', 19), (J7, 'connector1'), (TSL, T['GND']), (ADS, A['GND']), (ADS, A['ADDR'])] + [(s, 'connector1') for s in S]
-               + [(r, 'connector1') for r in R],
+               + [(r, 'connector1') for r in R]
+               + [(J8, 'connector1'), (U2, 'connector2'), (U3, E['GND'])] + [(c, 'connector1') for c in C],
         'SCL': [D('P1', P1_SCL), (TSL, T['SCL']), (ADS, A['SCL'])],
         'SDA': [D('P1', P1_SDA), (TSL, T['SDA']), (ADS, A['SDA'])],
         'P1.13_S1': [D('P1', P1_S1), (S[0], 'connector2'), (R[0], 'connector0')],
-        'P1.12_S6': [D('P1', P1_S6), (S[5], 'connector2'), (R[5], 'connector0')],
+        'P1.06_S6': [D('P1', P1_S6), (S[5], 'connector2'), (R[5], 'connector0')],
         'A0_S2': [(ADS, A['AIN0']), (S[1], 'connector2'), (R[1], 'connector0')],
         'A1_S3': [(ADS, A['AIN1']), (S[2], 'connector2'), (R[2], 'connector0')],
         'A2_S4': [(ADS, A['AIN2']), (S[3], 'connector2'), (R[3], 'connector0')],
         'A3_S5': [(ADS, A['AIN3']), (S[4], 'connector2'), (R[4], 'connector0')],
+        # v4: ESP-01S Wi-Fi (UART on the DK trace pins P2.06 / P2.08 / P2.10) and its own 3.3 V supply
+        '5V': [(J8, 'connector0'), (C[0], 'connector0'), (U2, 'connector0')],
+        'ESP3V3': [(U2, 'connector1'), (C[1], 'connector0'), (C[2], 'connector0'), (C[3], 'connector0'),
+                   (R8, 'connector0'), (U3, E['3V3'])],
+        'ESP_RST (P2.06)': [D('P2', 9), (U3, E['RST'])],
+        'ESP_RXD (P2.08)': [D('P2', 11), (U3, E['RXD'])],
+        'ESP_TXD': [(U3, E['TXD']), (R7, 'connector0')],
+        'nRF_RX (P2.10)': [D('P2', 13), (R7, 'connector1')],
+        'ESP_EN': [(U3, E['EN']), (R8, 'connector1')],
     }
 
     # ---------------- PCB placement ----------------
@@ -1009,6 +1328,21 @@ def main():
     J7.place_by('pcbView', 'connector0', mm(J7_X, J7_Y['VDD']))
     for k, r in enumerate(R, 1):
         r.place_by('pcbView', 'connector0', mm(*r_xy(k, 0)))
+    # v4 Wi-Fi block (DK mm): power parts in the band above the module, 5 V input at the left edge
+    X_J8, X_C1, X_U2, X_C2, X_C3, X_C4 = 5.0, 12.5, 24.5, 35.5, 41.5, 48.0
+    Y_G, Y_P, Y_L = 30.0, 32.54, 34.6      # GND rail, power-row pads, 3V3 lane
+    R8_X, R7_X = X_C2, 53.0                # R8 hangs under the C2 / 3V3-lane junction
+    y_en = (ESP_ROWS[2] + ESP_ROWS[3]) / 2                 # EN / R8 lane through the inner column (between GPIO2 and GND)
+    y_rxd = (ESP_ROWS[1] + ESP_ROWS[2]) / 2                # RXD lane through both columns (between RST and EN rows)
+    J8.place_by('pcbView', 'connector0', mm(X_J8, Y_P))
+    C[0].place_by('pcbView', 'connector0', mm(X_C1, Y_P))
+    U2.place_by('pcbView', 'connector0', mm(X_U2, Y_P))
+    C[1].place_by('pcbView', 'connector0', mm(X_C2, Y_P))
+    C[2].place_by('pcbView', 'connector0', mm(X_C3, Y_P))
+    C[3].place_by('pcbView', 'connector0', mm(X_C4, 38.0))
+    U3.place_by('pcbView', E['RXD'], mm(*esp_xy('RXD')))
+    R8.place_by('pcbView', 'connector1', mm(R8_X, y_en))
+    R7.place_by('pcbView', 'connector0', mm(R7_X, ESP_ROWS[3]))
 
     # ---------------- PCB traces (DK mm) ----------------
     TOP, BOT = 'copper1trace', 'copper0trace'
@@ -1063,7 +1397,8 @@ def main():
         ('GND', TOP, PWR, [(88.0, Y_GL), (88.0, P1(19)[1])], None, None),
         ('GND', TOP, PWR, [(88.0, P1(19)[1]), P1(19)], None, D('P1', 19)),
         # J7 GND -> down the left side -> along the P1 even row into P1 pin 2 (DK GND; the DK joins it to pin 19)
-        ('GND', TOP, PWR, [(J7_X, J7_Y['GND']), (23.5, J7_Y['GND']), (23.5, P1(2)[1]), P1(2)], (J7, 'connector1'), D('P1', 2)),
+        ('GND', TOP, PWR, [(J7_X, J7_Y['GND']), (23.5, J7_Y['GND']), (23.5, P1(2)[1]), (26.0, P1(2)[1])], (J7, 'connector1'), None),
+        ('GND', TOP, PWR, [(26.0, P1(2)[1]), P1(2)], None, D('P1', 2)),
         # ADS GND and ADDR (address 0x48) -> strap right of the pads -> down -> left to the x=88 riser
         ('GND', TOP, PWR, [ads_xy(1), (X_GR, ay(1)), (X_GR, ay(4))], (ADS, A['GND']), None),
         # TSL GND (top): down to y=12, right to the strap column, down into the ADS GND strap
@@ -1072,12 +1407,55 @@ def main():
         ('GND', TOP, PWR, [(X_GR, ay(4)), (X_GR, Y_GL), (88.0, Y_GL)], None, None),
         # VDD (bottom): J7 -> left side -> bottom edge -> S VCC row (S1..S6); S6 VCC -> along the bottom edge ->
         # up the right edge -> y=9 -> TSL VIN, and down to the ADS VDD (no trace crosses under the TSL SDA/SCL/GND)
-        ('VDD', BOT, PWR, [(J7_X, J7_Y['VDD']), (J7_X, 62.5), (sx(1), 62.5), s_xy(1, 'VCC')], (J7, 'connector0'), SV(1)),
+        # (v4: the feed runs down x = 17, clear of the ESP-01S antenna keep-out)
+        ('VDD', BOT, PWR, [(J7_X, J7_Y['VDD']), (17.0, J7_Y['VDD']), (17.0, 62.5), (sx(1), 62.5), s_xy(1, 'VCC')], (J7, 'connector0'), SV(1)),
         ('VDD', BOT, PWR, [s_xy(6, 'VCC'), (sx(6), 62.5), (X_VDD_R, 62.5), (X_VDD_R, 9.0), (X_VR, 9.0)], SV(6), None),
         ('VDD', BOT, PWR, [(X_VR, 9.0), (tx('VIN'), 9.0), tsl_xy('VIN')], None, (TSL, T['VIN'])),
         ('VDD', BOT, PWR, [(X_VR, 9.0), (X_VR, ay(0)), ads_xy(0)], None, (ADS, A['VDD'])),
     ] + [
         ('VDD', BOT, PWR, [s_xy(k, 'VCC'), s_xy(k + 1, 'VCC')], SV(k), SV(k + 1)) for k in range(1, 6)
+    ]
+    # ---- v4 Wi-Fi block ----
+    U2_G = X_U2 + 5.08
+    cap_m = lambda i: (C[i], 'connector1')
+    cap_p = lambda i: (C[i], 'connector0')
+    xi, xo = ESP_XI, ESP_XO
+    R_ = ESP_ROWS
+    C4_M = 38.0 - 2.54
+    routes += [
+        # 5 V: J8 -> C1 -> U2 IN (row y = 32.54)
+        ('5V', TOP, PWR, [(X_J8, Y_P), (X_C1, Y_P)], (J8, 'connector0'), cap_p(0)),
+        ('5V', TOP, PWR, [(X_C1, Y_P), (X_U2, Y_P)], cap_p(0), (U2, 'connector0')),
+        # GND rail y = 30: J8, C1, U2, C2, C3, C4; joins the J7 GND line (y = 24.13) at x = 26
+        ('GND', TOP, PWR, [(X_J8, Y_G), (X_C1, Y_G)], (J8, 'connector1'), cap_m(0)),
+        ('GND', TOP, PWR, [(X_C1, Y_G), (26.0, Y_G)], cap_m(0), None),
+        ('GND', TOP, PWR, [(26.0, Y_G), (26.0, P1(2)[1])], None, None),
+        ('GND', TOP, PWR, [(26.0, Y_G), (U2_G, Y_G)], None, None),
+        ('GND', TOP, PWR, [(U2_G, Y_P), (U2_G, Y_G)], (U2, 'connector2'), None),
+        ('GND', TOP, PWR, [(U2_G, Y_G), (X_C2, Y_G)], None, cap_m(1)),
+        ('GND', TOP, PWR, [(X_C2, Y_G), (X_C3, Y_G)], cap_m(1), cap_m(2)),
+        ('GND', TOP, PWR, [(X_C3, Y_G), (X_C4, Y_G)], cap_m(2), None),
+        ('GND', TOP, PWR, [(X_C4, Y_G), (X_C4, C4_M)], None, cap_m(3)),
+        # ESP GND (inner column, bottom) -> down, right, down into S1 GND (clear of the mounting hole at (44, 58.5))
+        ('GND', TOP, PWR, [(xi, R_[3]), (xi, 53.8), (48.0, 53.8), (48.0, S_Y['GND']), s_xy(1, 'GND')], (U3, E['GND']), SG(1)),
+        # ESP3V3: U2 OUT -> lane y = 34.6 -> C2, R8, C3 and down to the ESP 3V3 pin (and on to C4)
+        ('ESP3V3', TOP, PWR, [(X_U2 + 2.54, Y_P), (X_U2 + 2.54, Y_L), (X_C2, Y_L)], (U2, 'connector1'), None),
+        ('ESP3V3', TOP, PWR, [(X_C2, Y_L), (X_C2, Y_P)], None, cap_p(1)),
+        ('ESP3V3', TOP, PWR, [(R8_X, Y_L), (R8_X, y_en - 7.62)], None, (R8, 'connector0')),
+        ('ESP3V3', TOP, PWR, [(R8_X, Y_L), (X_C3, Y_L)], None, None),
+        ('ESP3V3', TOP, PWR, [(X_C3, Y_L), (X_C3, Y_P)], None, cap_p(2)),
+        ('ESP3V3', TOP, PWR, [(X_C3, Y_L), (xo, Y_L), (xo, R_[0])], None, (U3, E['3V3'])),
+        ('ESP3V3', TOP, PWR, [(xo, R_[0]), (X_C4, R_[0]), (X_C4, 38.0)], (U3, E['3V3']), cap_p(3)),
+        # ESP EN: outer column -> down 1.27 -> left through the inner column (between GPIO2 and GND) -> R8
+        ('ESP_EN', TOP, SIG, [(xo, R_[2]), (xo, y_en), (R8_X, y_en)], (U3, E['EN']), (R8, 'connector1')),
+        # ESP RST <- P2.06: straight right from the pad, up into P2 pin 9
+        ('ESP_RST', TOP, SIG, [(xo, R_[1]), (hdr_pin_xy('P2', 9)[0], R_[1]), hdr_pin_xy('P2', 9)], (U3, E['RST']), D('P2', 9)),
+        # ESP RXD <- P2.08: left, down, then right through the gaps of both columns (between RST and EN), up into P2 pin 11
+        ('ESP_RXD', TOP, SIG, [(xi, R_[0]), (xi - 1.8, R_[0]), (xi - 1.8, y_rxd), (hdr_pin_xy('P2', 11)[0], y_rxd),
+                                hdr_pin_xy('P2', 11)], (U3, E['RXD']), D('P2', 11)),
+        # ESP TXD -> R7 (1 k) -> P2.10
+        ('ESP_TXD', TOP, SIG, [(xo, R_[3]), (R7_X, R_[3])], (U3, E['TXD']), (R7, 'connector0')),
+        ('nRF_RX', TOP, SIG, [(R7_X, R_[3] + 2.54), (hdr_pin_xy('P2', 13)[0], R_[3] + 2.54), hdr_pin_xy('P2', 13)], (R7, 'connector1'), D('P2', 13)),
     ]
     pcb_wires = [{'pts': [mm(*p) for p in pts], 'start': s, 'end': e, 'layer': layer, 'mils': w, 'net': net}
                  for net, layer, w, pts, s, e in routes]
@@ -1099,8 +1477,19 @@ def main():
         plug_row(s, ['connector0', 'connector1', 'connector2'], S_COL[k])
     for k, r in enumerate(R):   # pull-down across the S GND (left leg) and AOUT (right leg) strips
         plug_row(r, ['connector1', 'connector0'], S_COL[k] + 1, 'B')
+    # v4: Wi-Fi block in the upper half of the breadboard (rows F..J, which the sensors do not use)
+    plug_row(J8, ['connector0', 'connector1'], 31, 'F')
+    plug_row(C[0], ['connector0', 'connector1'], 34, 'F')
+    plug_row(U2, ['connector0', 'connector1', 'connector2'], 37, 'F')
+    plug_row(C[1], ['connector0', 'connector1'], 41, 'F')
+    plug_row(C[2], ['connector0', 'connector1'], 44, 'F')
+    plug_row(C[3], ['connector0', 'connector1'], 47, 'F')
+    R8.place_by('breadboardView', 'connector1', bbx(50, 'F'))                  # 7.62 mm = 3 columns between the legs
+    plugs += [(R8, 'connector1', 'pin50F'), (R8, 'connector0', 'pin53F')]
+    plug_row(U3, [E[n] for n, _, _ in ESP_PINS], 55, 'F')                      # GND GPIO2 GPIO0 RXD TXD EN RST 3V3 in columns 55..62
+    plug_row(R7, ['connector1', 'connector0'], 58, 'E')                        # lower half, free columns right of S6
     col_of = {(p.title, c): int(h[3:-1]) for p, c, h in plugs}
-    C = lambda part, cid: col_of[(part.title, cid)]
+    COLN = lambda part, cid: col_of[(part.title, cid)]
     RED, BLK, YEL, BLU, GRN, ORG, PUR = '#cc1414', '#404040', '#ffe24d', '#418dd9', '#47cc79', '#ef6100', '#b673e6'
     bb_wires = []
 
@@ -1108,7 +1497,7 @@ def main():
         bb_wires.append({'pts': pts, 'start': start, 'end': end, 'color': color, 'label': label})
 
     def to_rail(part, cid, rail, color, row='A'):
-        c = C(part, cid)
+        c = COLN(part, cid)
         h = rail_col(rail, c)
         bbw([bbx(c, row), bb_hole(h)], ('BB', 'pin%d%s' % (c, row)), ('BB', h), color, '%s %s' % (part.title, part.conn[cid]['name']))
     # rails: X (inner, y=136.8) = GND, W (outer, y=144) = VDD
@@ -1116,32 +1505,62 @@ def main():
         to_rail(part, cid, 'W', RED)
     for part, cid in [(J7, 'connector1'), (TSL, T['GND']), (ADS, A['GND']), (ADS, A['ADDR'])] + [(s, 'connector1') for s in S]:
         to_rail(part, cid, 'X', BLK)
+    # v4 rails in the upper half: Z (outer) = 5 V, Y (inner) = GND (DK GND P1 pin 2); ESP3V3 and the ESP signals by jumper wires
+    PINK, CYAN, BRN = '#ff69b4', '#00bcd4', '#8b5a2b'
+    for part, cid in [(J8, 'connector0'), (C[0], 'connector0'), (U2, 'connector0')]:
+        to_rail(part, cid, 'Z', PINK, 'J')
+    for part, cid in [(J8, 'connector1'), (C[0], 'connector1'), (U2, 'connector2'), (C[1], 'connector1'), (C[2], 'connector1'),
+                      (C[3], 'connector1'), (U3, E['GND'])]:
+        to_rail(part, cid, 'Y', BLK, 'J')
+    gh2 = rail_col('Y', 26)
+    bbw([DK.scene('breadboardView', dk_cid('P1', 2)), bb_hole(gh2)], D('P1', 2), ('BB', gh2), BLK, 'DK GND P1-2 -> top GND rail')
+    yJ = bbx(1, 'J')[1]
+    chain = [(U2, 'connector1'), (C[1], 'connector0'), (C[2], 'connector0'), (C[3], 'connector0'), (R8, 'connector0'), (U3, E['3V3'])]
+    for i, ((pa, ca), (pb, cb)) in enumerate(zip(chain, chain[1:])):
+        c0, c1 = COLN(pa, ca), COLN(pb, cb)
+        yl = yJ - (7 if i % 2 == 0 else 12)
+        p0, p1 = bbx(c0, 'J'), bbx(c1, 'J')
+        bbw([p0, (p0[0], yl), (p1[0], yl), p1], ('BB', 'pin%dJ' % c0), ('BB', 'pin%dJ' % c1), CYAN, 'ESP3V3 %s -> %s' % (pa.title, pb.title))
+    for (pa, ca), (pb, cb), yl, color, lab in (((R8, 'connector1'), (U3, E['EN']), yJ - 17, BRN, 'ESP EN <- R8'),
+                                               ((U3, E['TXD']), (R7, 'connector0'), yJ - 22, GRN, 'ESP TXD -> R7')):
+        c0, c1 = COLN(pa, ca), COLN(pb, cb)
+        r1 = 'D' if pb is R7 else 'J'
+        p0, p1 = bbx(c0, 'J'), bbx(c1, r1)
+        pts = [p0, p1] if pb is R7 else [p0, (p0[0], yl), (p1[0], yl), p1]
+        bbw(pts, ('BB', 'pin%dJ' % c0), ('BB', 'pin%d%s' % (c1, r1)), color, lab)
+    for hdr_n, part, cid, color, lab in ((9, U3, E['RST'], ORG, 'DK P2.06 -> ESP RST'), (11, U3, E['RXD'], YEL, 'DK P2.08 -> ESP RXD'),
+                                         (13, R7, 'connector1', PUR, 'ESP TXD (R7 1k) -> DK P2.10')):
+        c = COLN(part, cid)
+        row = 'D' if part is R7 else 'J'
+        bbw([DK.scene('breadboardView', dk_cid('P2', hdr_n)), bbx(c, row)], D('P2', hdr_n), ('BB', 'pin%d%s' % (c, row)), color, lab)
     # DK GND (P1 pin 19) -> GND rail, DK VDD -> J7 pin 1 (the flying lead)
     gh = rail_col('X', 58)
     bbw([DK.scene('breadboardView', dk_cid('P1', 19)), bb_hole(gh)], D('P1', 19), ('BB', gh), BLK, 'DK GND P1-19')
-    bbw([DK.scene('breadboardView', dk_cid('P6', 2)), bbx(C(J7, 'connector0'), 'D')], D('P6', 2),
-        ('BB', 'pin%dD' % C(J7, 'connector0')), RED, 'DK VDD -> J7 VDD IN (flying lead)')
+    bbw([DK.scene('breadboardView', dk_cid('P6', 2)), bbx(COLN(J7, 'connector0'), 'D')], D('P6', 2),
+        ('BB', 'pin%dD' % COLN(J7, 'connector0')), RED, 'DK VDD -> J7 VDD IN (flying lead)')
     # I2C: DK -> TSL strips, TSL strips -> ADS strips
     for nm, hdr_n, color, r_dk, r_link in (('SCL', P1_SCL, YEL, 'D', 'C'), ('SDA', P1_SDA, BLU, 'D', 'B')):
-        ct, ca = C(TSL, T[nm]), C(ADS, A[nm])
+        ct, ca = COLN(TSL, T[nm]), COLN(ADS, A[nm])
         bbw([DK.scene('breadboardView', dk_cid('P1', hdr_n)), bbx(ct, r_dk)], D('P1', hdr_n), ('BB', 'pin%d%s' % (ct, r_dk)), color, 'DK P1.%d -> TSL %s' % (hdr_n - 3, nm))
         ylane = bbx(1, 'A')[1] + (0.25 if nm == 'SCL' else 0.35) * 90
         p0, p1 = bbx(ct, r_link), bbx(ca, r_link)
         bbw([p0, (p0[0], ylane), (p1[0], ylane), p1], ('BB', 'pin%d%s' % (ct, r_link)), ('BB', 'pin%d%s' % (ca, r_link)), color, 'TSL %s -> ADS %s' % (nm, nm))
     # analog: S2..S5 AOUT -> A0..A3 (lanes below the breadboard), S1 -> P1.13, S6 -> P1.06
     for k in range(4):
-        cs, ca = C(S[k + 1], 'connector2'), C(ADS, A['AIN%d' % k])
+        cs, ca = COLN(S[k + 1], 'connector2'), COLN(ADS, A['AIN%d' % k])
         ylane = bbx(1, 'A')[1] + (0.55 + 0.1 * k) * 90
         p0, p1 = bbx(cs, 'D'), bbx(ca, 'D')
         bbw([p0, (p0[0], ylane), (p1[0], ylane), p1], ('BB', 'pin%dD' % cs), ('BB', 'pin%dD' % ca), GRN, 'S%d AOUT -> ADS A%d' % (k + 2, k))
     for s, hdr_n, color in ((S[0], P1_S1, ORG), (S[5], P1_S6, PUR)):
-        cs = C(s, 'connector2')
+        cs = COLN(s, 'connector2')
         bbw([DK.scene('breadboardView', dk_cid('P1', hdr_n)), bbx(cs, 'D')], D('P1', hdr_n), ('BB', 'pin%dD' % cs), color,
             'DK P1.%02d -> %s AOUT' % (hdr_n - 3, s.title))
 
     # ---------------- Schematic ----------------
     DK.pos['schematicView'] = inch(0, 0)
-    place_sch = {TSL: (4.0, 0.3), ADS: (4.0, 1.9), J7: (4.0, 4.3)}
+    place_sch = {TSL: (4.0, 0.3), ADS: (4.0, 1.9), J7: (4.0, 4.3),
+                 J8: (-8.6, 0.5), C[0]: (-7.4, 0.5), U2: (-6.2, 0.5), C[1]: (-4.6, 0.5), C[2]: (-3.6, 0.5), C[3]: (-2.6, 0.5),
+                 R8: (-6.0, 2.6), U3: (-4.6, 3.0), R7: (-2.2, 4.8)}
     for k, s in enumerate(S):
         place_sch[s] = (7.0, 0.2 + 0.9 * k)
         place_sch[R[k]] = (5.8, 0.6 + 0.9 * k)
@@ -1160,15 +1579,21 @@ def main():
         for cid in p.conn:
             gx, gy = G(p.scene('schematicView', cid))
             escape_of[(p.title, cid)] = 'W' if gx <= x0 else 'E' if gx >= x1 else 'N' if gy <= y0 else 'S'
-    router = SchRouter((-6, -6, 100, 60), blocked)
+    new_gnd = [(J8, 'connector1'), (U2, 'connector2'), (U3, E['GND'])] + [(c, 'connector1') for c in C]
+    NETS_SCH = dict(NETS)                       # the Wi-Fi block sits left of the DK: its GND goes to P2 pin 2 (same GND bus as P1 pin 19)
+    NETS_SCH['GND'] = [m for m in NETS['GND'] if m not in new_gnd]
+    NETS_SCH['GND_L'] = [D('P2', 2)] + new_gnd
+    router = SchRouter((-100, -6, 100, 70), blocked)
     term_nodes = {}
-    for net, members in NETS.items():
+    for net, members in NETS_SCH.items():
         for p, cid in members:
             term_nodes[(p.title, cid)] = G(p.scene('schematicView', cid))
-    order = ['SCL', 'SDA', 'P1.13_S1', 'P1.12_S6', 'A0_S2', 'A1_S3', 'A2_S4', 'A3_S5', 'GND', 'VDD']
+    order = ['SCL', 'SDA', 'P1.13_S1', 'P1.06_S6', 'A0_S2', 'A1_S3', 'A2_S4', 'A3_S5',
+             'ESP_RST (P2.06)', 'ESP_RXD (P2.08)', 'nRF_RX (P2.10)', 'ESP_TXD', 'ESP_EN', 'ESP3V3', '5V', 'GND_L', 'GND', 'VDD']
+    assert set(order) == set(NETS_SCH), set(NETS_SCH) ^ set(order)
     sch_segments = {}
     for net in order:
-        members = NETS[net]
+        members = NETS_SCH[net]
         tree = {term_nodes[(members[0][0].title, members[0][1])]}
         for p, cid in members[1:]:
             t0 = term_nodes[(p.title, cid)]
@@ -1187,8 +1612,8 @@ def main():
     for net, segs in sch_segments.items():
         for a, b in segs:
             sch_wires.append({'pts': [inch(a[0] / 10, a[1] / 10), inch(b[0] / 10, b[1] / 10)], 'net': net,
-                              'start': [(by_title[t], c) for t, c in term_at.get(a, []) if (by_title[t], c) in NETS[net]],
-                              'end': [(by_title[t], c) for t, c in term_at.get(b, []) if (by_title[t], c) in NETS[net]]})
+                              'start': [(by_title[t], c) for t, c in term_at.get(a, []) if (by_title[t], c) in NETS_SCH[net]],
+                              'end': [(by_title[t], c) for t, c in term_at.get(b, []) if (by_title[t], c) in NETS_SCH[net]]})
 
     # ---------------- sanity: wire ends on the connectors they claim ----------------
     def check_end(view, pt, ref):
