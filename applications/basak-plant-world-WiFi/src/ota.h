@@ -1,13 +1,11 @@
 #ifndef OTA_H_
 #define OTA_H_
 
-/* Starts the watchdog; call early in main(). */
+/* Watchdog + MCUboot trial-image supervision (no over-the-air update path). */
 void ota_init(void);
-
-/* Call once Bluetooth is up and advertising: confirms a trial image. */
-void ota_ble_up(void);
-
-/* Call from the main loop (every few seconds at least). */
+/* Feed the hardware watchdog (call at least every 20 s). */
 void ota_feed(void);
+/* The network path works (first MQTT publish): confirm a trial image. */
+void ota_online(void);
 
 #endif

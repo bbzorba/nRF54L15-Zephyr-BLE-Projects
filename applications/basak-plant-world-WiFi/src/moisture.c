@@ -24,7 +24,7 @@ LOG_MODULE_REGISTER(moisture, LOG_LEVEL_INF);
 #define ZU DT_PATH(zephyr_user)
 #define ADS_NODE DT_NODELABEL(ads1115)
 
-/* zephyr,user io-channels: 0 = S1 (AIN6), 1 = S6 (AIN2), 2 = ADS1115 ch 0 */
+/* zephyr,user io-channels: 0 = S1 (AIN6), 1 = S6 (AIN5), 2 = ADS1115 ch 0 */
 static const struct adc_dt_spec saadc_s1 = ADC_DT_SPEC_GET_BY_IDX(ZU, 0);
 static const struct adc_dt_spec saadc_s6 = ADC_DT_SPEC_GET_BY_IDX(ZU, 1);
 static const struct adc_dt_spec ads_tmpl = ADC_DT_SPEC_GET_BY_IDX(ZU, 2);

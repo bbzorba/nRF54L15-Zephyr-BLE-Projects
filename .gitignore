@@ -33,3 +33,6 @@ _old_stm32_workspace/
 local.mk
 # BLE pairing passkey (see applications/ble_plant_tracker/passkey.conf.example)
 **/passkey.conf
+
+# Wi-Fi credentials (see applications/basak-plant-world-WiFi/wifi.conf.example)
+**/wifi.conf

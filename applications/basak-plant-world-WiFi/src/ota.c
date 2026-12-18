@@ -1,16 +1,15 @@
 /*
- * Firmware update over BLE (mcumgr SMP, image + os groups, see prj.conf).
+ * Watchdog and MCUboot image confirmation.
  *
- * A PC or phone uploads a signed image to slot 1, marks it for test and
- * resets the node. MCUboot swaps it in and boots it on trial. It is kept
- * only if it confirms itself: we confirm once Bluetooth is up and
- * advertising, i.e. the update path works again so a later fix can be sent.
+ * There is no over-the-air update (Wi-Fi OTA is out of scope; update over
+ * USB with `make flash`). MCUboot is kept for signed images. An image that
+ * MCUboot starts on trial (e.g. flashed as an update to slot 1) is kept only
+ * if it confirms itself: we confirm after the first successful MQTT publish.
  *
  * Rollback when it does not get there: any reset of an unconfirmed image
  * makes MCUboot restore the previous one. Resets come from
  *  - the hardware watchdog (WDT31, 30 s), fed by the main loop: hangs,
- *  - a trial timer: not confirmed within OTA_TRIAL_S -> reboot
- *    (e.g. Bluetooth failed to start).
+ *  - a trial timer: not confirmed within OTA_TRIAL_S -> reboot.
  */
 
 #include <zephyr/kernel.h>
@@ -26,7 +25,7 @@
 LOG_MODULE_REGISTER(ota, LOG_LEVEL_INF);
 
 #define WDT_TIMEOUT_MS 30000
-#define OTA_TRIAL_S    120
+#define OTA_TRIAL_S    600
 
 static const struct device *const wdt = DEVICE_DT_GET(DT_ALIAS(watchdog0));
 static int wdt_channel = -1;
@@ -50,7 +49,7 @@ void ota_init(void)
 	};
 
 	if (!boot_is_img_confirmed()) {
-		LOG_WRN("Firmware %s runs on trial: confirm after BLE is up", APP_VERSION_STRING);
+		LOG_WRN("Firmware %s runs on trial: confirm after the first MQTT publish", APP_VERSION_STRING);
 		k_work_init_delayable(&trial_timeout, trial_timeout_handler);
 		k_work_schedule(&trial_timeout, K_SECONDS(OTA_TRIAL_S));
 	}
@@ -73,7 +72,7 @@ void ota_feed(void)
 	}
 }
 
-void ota_ble_up(void)
+void ota_online(void)
 {
 	int err;
 
@@ -86,5 +85,5 @@ void ota_ble_up(void)
 		return;
 	}
 	k_work_cancel_delayable(&trial_timeout);
-	LOG_INF("Firmware %s confirmed (BLE up), it stays installed", APP_VERSION_STRING);
+	LOG_INF("Firmware %s confirmed (MQTT up), it stays installed", APP_VERSION_STRING);
 }
