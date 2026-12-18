@@ -1,0 +1,211 @@
+/*
+ * Devicetree overlay for the nRF54L15 DK (nrf54l15dk/nrf54l15/cpuapp).
+ *
+ * Zephyr picks this file up automatically because its name matches the board
+ * target (boards/<board>_<soc>_<cpu>.overlay). It is applied on top of:
+ *   zephyr/dts/vendor/nordic/nrf54l_05_10_15.dtsi            SoC: radio, UARTs, GPIO...
+ *   zephyr/dts/arm/nordic/nrf54l_05_10_15_cpuapp.dtsi        app core defaults
+ *   zephyr/boards/nordic/nrf54l15dk/nrf54l15dk_common.dtsi   DK LEDs / buttons
+ *   zephyr/boards/nordic/nrf54l15dk/nrf54l_05_10_15_cpuapp_common.dtsi  DK console
+ * The merged result of a build is in build/<app>/zephyr/zephyr.dts.
+ *
+ * Most of what is below matches the board defaults; it is spelled out here so
+ * the hardware this BLE application depends on is visible in one place.
+ *
+ * BLE data path:
+ *   app (main.c) -> Zephyr BT host + living-room GATT service
+ *     -> HCI (in-memory, no UART)  -> SoftDevice Controller (bt_hci_sdc)
+ *     -> MPSL radio scheduler      -> RADIO peripheral (2.4 GHz)  ~~~>  ESP32-C6
+ */
+
+/ {
+	chosen {
+		/* BLE link layer: Nordic SoftDevice Controller (CONFIG_BT_LL_SOFTDEVICE). */
+		zephyr,bt-hci = &bt_hci_sdc;
+		/* Logging / printk console: UART20 -> J-Link VCOM1 (/dev/ttyACM1, COM24). */
+		zephyr,console = &uart20;
+	};
+};
+
+/* 2.4 GHz radio used by the BLE controller. */
+&radio {
+	status = "okay";
+};
+
+/* Nordic SoftDevice Controller (closed-source, Bluetooth-qualified). */
+&bt_hci_sdc {
+	status = "okay";
+};
+
+/* Zephyr's open-source link layer: not used (only one controller may be enabled). */
+&bt_hci_controller {
+	status = "disabled";
+};
+
+/* IEEE 802.15.4 (Thread/Zigbee) shares the radio; not used by this app. */
+&ieee802154 {
+	status = "disabled";
+};
+
+/* Console UART: 115200 8N1, no flow control (TX P1.04, RX P1.05). */
+&uart20 {
+	status = "okay";
+	current-speed = <115200>;
+};
+
+/*
+ * LEDs (led0..led3) and buttons (button0..button3) come from the board's
+ * gpio-leds / gpio-keys nodes and are used through the DK library
+ * (CONFIG_DK_LIBRARY), so nothing needs to be added for them here.
+ */
+
+/* TSL2591 light sensor on I2C22 (SDA P1.12, SCL P1.11, addr 0x29),
+ * same wiring as applications/light_sensor_tsl2591. */
+&pinctrl {
+	/* Console UART20 without hardware flow control: TX P1.04, RX P1.05
+	 * only. The board default also routes RTS P1.06 / CTS P1.07; P1.06
+	 * (AIN2) is soil sensor S6. Disable the debugger's VCOM flow control in
+	 * the Board Configurator so the J-Link does not drive P1.06/P1.07. */
+	uart20_default: uart20_default {
+		group1 {
+			psels = <NRF_PSEL(UART_TX, 1, 4)>;
+		};
+		group2 {
+			psels = <NRF_PSEL(UART_RX, 1, 5)>;
+			bias-pull-up;
+		};
+	};
+
+	uart20_sleep: uart20_sleep {
+		group1 {
+			psels = <NRF_PSEL(UART_RX, 1, 5)>;
+			low-power-enable;
+		};
+		group2 {
+			psels = <NRF_PSEL(UART_TX, 1, 4)>;
+			low-power-enable;
+			bias-pull-up;
+		};
+	};
+
+	i2c22_default: i2c22_default {
+		group1 {
+			psels = <NRF_PSEL(TWIM_SDA, 1, 12)>,
+				<NRF_PSEL(TWIM_SCL, 1, 11)>;
+			/* Internal pull-ups (~13 kOhm) in addition to the breakout's 10 kOhm */
+			bias-pull-up;
+		};
+	};
+
+	i2c22_sleep: i2c22_sleep {
+		group1 {
+			psels = <NRF_PSEL(TWIM_SDA, 1, 12)>,
+				<NRF_PSEL(TWIM_SCL, 1, 11)>;
+			low-power-enable;
+		};
+	};
+};
+
+&uart20 {
+	status = "okay";
+	current-speed = <115200>;
+	/* Log output only (no shell). Without RX the UARTE driver uses its
+	 * low-power mode: the peripheral (and its clock) is on only while a log
+	 * line is sent, instead of a receiver running all the time (~0.1-0.5 mA).
+	 * Needs CONFIG_PM_DEVICE=n (see light.c).
+	 */
+	disable-rx;
+};
+
+&i2c22 {
+	status = "okay";
+	clock-frequency = <I2C_BITRATE_FAST>;
+	pinctrl-0 = <&i2c22_default>;
+	pinctrl-1 = <&i2c22_sleep>;
+	pinctrl-names = "default", "sleep";
+
+	tsl2591: tsl2591@29 {
+		compatible = "ams,tsl2591";
+		reg = <0x29>;
+		/* Initialised from light_probe() after boot (bus check first) */
+		zephyr,deferred-init;
+	};
+
+	/* ADS1115 16-bit ADC (ADDR to GND -> 0x48): soil sensors S2..S5 on
+	 * AIN0..AIN3, single-ended. The driver supports one channel id (0);
+	 * moisture.c re-runs the channel setup with input-positive 0..3 per
+	 * sensor. Gain 1/2 = +-4.096 V full scale (covers 0..3.3 V), 15 bit
+	 * single-ended. Single-shot: the chip powers down after each
+	 * conversion. If it is absent (I2C NACK at boot) S2..S5 are N/A. */
+	ads1115: ads1115@48 {
+		compatible = "ti,ads1115";
+		reg = <0x48>;
+		#io-channel-cells = <1>;
+		#address-cells = <1>;
+		#size-cells = <0>;
+
+		channel@0 {
+			reg = <0>;
+			zephyr,gain = "ADC_GAIN_1_2";
+			zephyr,reference = "ADC_REF_INTERNAL";
+			zephyr,acquisition-time = <ADC_ACQ_TIME_DEFAULT>;
+			zephyr,input-positive = <0>;
+			zephyr,resolution = <15>;
+		};
+	};
+};
+
+/*
+ * Soil-moisture sensors S1..S6 (src/moisture.c), HW390-style capacitive,
+ * powered from VDD (always on; no power switch any more).
+ *  - nRF54L15 analog inputs exist only on port P1:
+ *    AIN0..7 = P1.04 P1.05 P1.06 P1.07 P1.11 P1.12 P1.13 P1.14.
+ *  - S1: P1.13 (AIN6), direct SAADC. On the DK P1.13 is also button 0 (to
+ *    GND, not initialised by this app). P1.14 is LED3 (left undriven by
+ *    main.c, but wired to the LED), so it cannot be used.
+ *  - S6: P1.06 (AIN2), direct SAADC (uart20 RTS removed above).
+ *  - S2..S5: ADS1115 AIN0..3 on I2C22 (see &i2c22).
+ * The shield has 1 MOhm pull-downs on every AOUT: an unplugged sensor reads
+ * 0 V -> sent as 255 (N/A).
+ */
+&spi00 {
+	/* DK external flash, unused */
+	status = "disabled";
+};
+
+&adc {
+	#address-cells = <1>;
+	#size-cells = <0>;
+
+	channel@2 {
+		reg = <2>;
+		zephyr,gain = "ADC_GAIN_1_4";          /* full scale 3.6 V */
+		zephyr,reference = "ADC_REF_INTERNAL";
+		zephyr,acquisition-time = <ADC_ACQ_TIME_DEFAULT>;
+		zephyr,input-positive = <NRF_SAADC_AIN2>; /* P1.06, S6 */
+		zephyr,resolution = <12>;
+		zephyr,oversampling = <4>;
+	};
+
+	channel@6 {
+		reg = <6>;
+		zephyr,gain = "ADC_GAIN_1_4";          /* full scale 3.6 V */
+		zephyr,reference = "ADC_REF_INTERNAL";
+		zephyr,acquisition-time = <ADC_ACQ_TIME_DEFAULT>;
+		zephyr,input-positive = <NRF_SAADC_AIN6>; /* P1.13, S1 */
+		zephyr,resolution = <12>;
+		zephyr,oversampling = <4>;
+	};
+};
+
+/ {
+	zephyr,user {
+		/* S1, S6 (SAADC), ADS1115 channel template for S2..S5 */
+		io-channels = <&adc 6>, <&adc 2>, <&ads1115 0>;
+	};
+};
+
+/* Watchdog (alias watchdog0): resets a hung trial image so MCUboot rolls back (src/ota.c). */
+&wdt31 {
+	status = "okay";
+};
