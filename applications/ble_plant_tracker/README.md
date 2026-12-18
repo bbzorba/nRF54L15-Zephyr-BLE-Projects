@@ -1,1 +1,1 @@
-Shield hardware design moved to `applications/basak-plant-world/hw_design/`.
+Shield hardware design moved to `applications/basak-plant-world-BLE/hw_design/`.
