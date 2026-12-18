@@ -60,9 +60,9 @@ devicetree so nothing claims those pins. Pin overlay: `boards/nrf54l15dk_nrf54l1
 {"ts":1766000000,"fw":"1.4.0","lux":123.456,"moisture":[40,55,-1],"rssi":-61,"uptime_s":3600}
 ```
 
-`ts` Unix seconds, omitted until SNTP has synced. `lux` -1 = no reading. `moisture` = percent for each *enabled*
-sensor in S1..S6 order (`CONFIG_APP_MOIST_ENABLED_MASK`, `prj.conf` currently 0x0E = S2..S4), -1 = no reading (same
-convention as the hub's `living_room`). `rssi` dBm of the AP.
+`ts` Unix seconds, omitted until SNTP has synced. `lux` -1 = no reading. `moisture` = always 6 entries, percent for
+S1..S6 by position; -1 = no reading or disabled (`CONFIG_APP_MOIST_ENABLED_MASK`, `prj.conf` currently 0x0E = S2..S4).
+Same layout as the hub's `living_room.moisture`, so the website maps entries to plants the same way. `rssi` dBm of the AP.
 
 **Security note:** the default broker is public: anyone who knows the topic can read it (and publish to it). Only sensor
 values are sent (no network names, addresses or credentials). Use your own broker + CA (`certs/`) and credentials for

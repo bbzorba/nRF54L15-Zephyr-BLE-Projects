@@ -6,7 +6,7 @@
  *                                every state); Last Will retained "offline"
  *   <prefix>/living_room/state   retained JSON, every CONFIG_APP_MQTT_STATE_INTERVAL_S:
  *     {"ts":<unix, only once SNTP is synced>,"fw":"1.4.0","lux":<float, -1 = no reading>,
- *      "moisture":[<percent per enabled sensor S1..S6, -1 = no reading>],
+ *      "moisture":[<percent for S1..S6 by position, -1 = no reading or disabled>],
  *      "rssi":<dBm>,"uptime_s":<n>}
  *
  * The server certificate is verified against the pinned CA (certs/) and the
@@ -244,7 +244,6 @@ static int publish_state(const struct node_sample *s)
 {
 	uint32_t ts = wallclock_unix(s->uptime_s);
 	int n = 0;
-	bool first = true;
 
 	n = put(n, "{");
 	if (ts != 0) {
@@ -258,12 +257,11 @@ static int publish_state(const struct node_sample *s)
 			(unsigned int)(s->milli_lux % 1000));
 	}
 	n = put(n, "\"moisture\":[");
+	/* always S1..S6 by position, like the hub's living_room.moisture; disabled sensors
+	 * (CONFIG_APP_MOIST_ENABLED_MASK) read MOIST_INVALID and are sent as -1
+	 */
 	for (int i = 0; i < MOIST_N; i++) {
-		if (!(CONFIG_APP_MOIST_ENABLED_MASK & BIT(i))) {
-			continue;
-		}
-		n = put(n, "%s%d", first ? "" : ",", s->moist[i] <= 100 ? s->moist[i] : -1);
-		first = false;
+		n = put(n, "%s%d", i ? "," : "", s->moist[i] <= 100 ? s->moist[i] : -1);
 	}
 	n = put(n, "],\"rssi\":%d,\"uptime_s\":%u}", wifi_rssi(), (unsigned int)k_uptime_seconds());
 	if (n < 0) {
