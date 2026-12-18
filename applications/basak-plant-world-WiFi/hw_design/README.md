@@ -37,6 +37,11 @@ on both layers (marked with a dashed box and a cross on the silkscreen). `check_
 2.16 mm). It sits at the left of the board, far from the TSL2591 (top right). The antenna overhangs nothing: the zone is
 over empty FR4 (the DK's USB-C is below, 11 mm lower).
 
+**Antenna caveat (not verified).** The shield sits on top of the DK, so the antenna is still above the DK's own
+PCB and ground plane (shield copper is kept out, the DK's is not). That can detune it and cost range. If the
+Wi-Fi RSSI is poor, raise the module (taller socket) or mount it on a short cable/right-angle header so the
+antenna sticks out past the board edge.
+
 **Signals** (DK P2 header, pin n = P2.(n-3); these are the DK's unused trace pins; 3.3 V logic on both sides):
 
 | Signal | nRF54L15 | ESP-01S | Notes |
