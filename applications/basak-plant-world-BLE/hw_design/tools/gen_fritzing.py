@@ -100,9 +100,8 @@ DK_NOTES = {
     'P1.02': 'NFC1, not on the header by default', 'P1.03': 'NFC2, not on the header by default',
     'P1.04': 'UART20 TXD (VCOM1, app console), AIN0', 'P1.05': 'UART20 RXD (VCOM1, app console), AIN1',
     'P1.06': 'UART20 RTS -> debugger CTS input (HWFC detection), AIN2', 'P1.07': 'UART20 CTS, driven by the debugger, 100k pull-down, AIN3',
-    'P1.08': 'Button 2 (I2C22 SDA on shield v3)', 'P1.09': 'Button 1 (I2C22 SCL on shield v3)', 'P1.10': 'LED 1 (nRF7002 EB II SPI CS)',
-    'P1.11': 'AIN4 (nRF7002 EB II SPI SCK)',
-    'P1.12': 'AIN5 (soil sensor S6 on shield v3)', 'P1.13': 'Button 0, AIN6', 'P1.14': 'LED 3, AIN7',
+    'P1.08': 'Button 2', 'P1.09': 'Button 1', 'P1.10': 'LED 1', 'P1.11': 'AIN4, free (I2C22 SCL in this app)',
+    'P1.12': 'AIN5, free (I2C22 SDA in this app)', 'P1.13': 'Button 0, AIN6', 'P1.14': 'LED 3, AIN7',
     'P2.00': 'external flash IO3', 'P2.01': 'external flash SCK', 'P2.02': 'external flash IO0', 'P2.03': 'external flash IO2',
     'P2.04': 'external flash IO1', 'P2.05': 'external flash CS', 'P2.06': 'trace CLK', 'P2.07': 'trace D0, LED 2',
     'P2.08': 'trace D1', 'P2.09': 'trace D2, LED 0', 'P2.10': 'trace D3',
@@ -290,20 +289,12 @@ def dk_pcb_svg():
     t(63.05, 42.2, 'P2 PASS-THROUGH, NOT CONNECTED', 0.9)
     t(63.05, 16.4, 'P0 PASS-THROUGH, NOT CONNECTED', 0.9)
     t(44.0, 41.4, 'DK 5V', 0.8)
-    t(4.0, 30.0, 'nRF54L15 DK SENSOR SHIELD v3', 1.4, 'start')
-    t(4.0, 32.4, 'P1 STACKING SOCKET ON BOTTOM', 1.0, 'start')
+    t(4.0, 30.0, 'nRF54L15 DK SENSOR SHIELD v2.3', 1.4, 'start')
+    t(4.0, 32.4, 'P1 SOCKET ON BOTTOM', 1.0, 'start')
     t(4.0, 34.4, 'R1-R6 1M STANDING', 1.0, 'start')
     t(4.0, 36.4, 'ADS1115 MOUNTED FACE DOWN', 1.0, 'start')
     t(98.0, 56.6, 'ADS1115 FACE DOWN', 0.9)
     t(4.0, 38.4, 'TSL2591 UPRIGHT, SENSOR FACES TOP EDGE', 1.0, 'start')
-    t(4.0, 40.4, 'P1 STACKING HEADER: nRF7002 EB II (WI-FI) ON TOP', 1.0, 'start')
-    t(4.0, 42.4, 'CUT TOP PINS 11 12 15 16 (I2C, S6, S1)', 1.0, 'start')
-    for n in EB2_CUT:   # 'X' over each pin to cut, just outside the header outline
-        cx, cy = hdr_pin_xy('P1', n)
-        my = cy - 2.2 if n % 2 == 0 else cy + 2.2
-        o.append('<path d="M%s,%s L%s,%s M%s,%s L%s,%s" stroke="#000000" stroke-width="0.2"/>' % (
-            f(cx - 0.5 - ox), f(my - 0.5 - oy), f(cx + 0.5 - ox), f(my + 0.5 - oy),
-            f(cx - 0.5 - ox), f(my + 0.5 - oy), f(cx + 0.5 - ox), f(my - 0.5 - oy)))
     for i, nm in enumerate(TSL_PADS):
         t(TSL_X0 + 2.54 * i, TSL_PIN_Y + 2.6, '3Vo' if nm == '3.3V' else nm, 0.7)
     t(TSL_X0 - 4.6, TSL_PIN_Y + 0.3, 'TSL2591', 0.8, 'end')
@@ -783,11 +774,6 @@ class Part:
 # ADS1115 above S2..S5, S1..S6 along the bottom edge
 TSL_X0, TSL_PIN_Y = 86.0, 4.5      # leftmost pad (INT); INT SDA SCL GND 3Vo VIN at 2.54 mm steps
 TSL_PADS = ['INT', 'SDA', 'SCL', 'GND', '3.3V', 'VIN']
-# v3: the nRF7002 EB II (Wi-Fi) plugs onto P1 (stacking header, long pins up) and uses
-# P1.04-P1.07, P1.10, P1.11, P1.14 (+ VDD:IO/GND). The shield's own signals move off those pins:
-# I2C22 SDA P1.08 / SCL P1.09 (DK buttons 2/1, unused), S6 P1.12 (AIN5), S1 stays P1.13 (AIN6).
-P1_SCL, P1_SDA, P1_S1, P1_S6 = 12, 11, 16, 15   # P1 header pin numbers (pin n = P1.(n-3))
-EB2_CUT = (P1_SDA, P1_SCL, P1_S6, P1_S1)       # cut these long pins on the top side: the EB II never touches them
 X_VDD_R = 114.5                    # VDD feed (bottom) up the right edge: S6 VCC -> TSL VIN + ADS VDD
 # ADS1115 (face down): a vertical pad column right of the TSL2591, below it; top to bottom
 # VDD GND SCL SDA ADDR ALERT A0 A1 A2 A3; the module body lies left of the column (x 93.3..110.4,
@@ -990,10 +976,10 @@ def main():
         'VDD': [D('P6', 2), (J7, 'connector0'), (TSL, T['VIN']), (ADS, A['VDD'])] + [(s, 'connector0') for s in S],
         'GND': [D('P1', 19), (J7, 'connector1'), (TSL, T['GND']), (ADS, A['GND']), (ADS, A['ADDR'])] + [(s, 'connector1') for s in S]
                + [(r, 'connector1') for r in R],
-        'SCL': [D('P1', P1_SCL), (TSL, T['SCL']), (ADS, A['SCL'])],
-        'SDA': [D('P1', P1_SDA), (TSL, T['SDA']), (ADS, A['SDA'])],
-        'P1.13_S1': [D('P1', P1_S1), (S[0], 'connector2'), (R[0], 'connector0')],
-        'P1.12_S6': [D('P1', P1_S6), (S[5], 'connector2'), (R[5], 'connector0')],
+        'SCL': [D('P1', 14), (TSL, T['SCL']), (ADS, A['SCL'])],
+        'SDA': [D('P1', 15), (TSL, T['SDA']), (ADS, A['SDA'])],
+        'P1.13_S1': [D('P1', 16), (S[0], 'connector2'), (R[0], 'connector0')],
+        'P1.06_S6': [D('P1', 9), (S[5], 'connector2'), (R[5], 'connector0')],
         'A0_S2': [(ADS, A['AIN0']), (S[1], 'connector2'), (R[1], 'connector0')],
         'A1_S3': [(ADS, A['AIN1']), (S[2], 'connector2'), (R[2], 'connector0')],
         'A2_S4': [(ADS, A['AIN2']), (S[3], 'connector2'), (R[3], 'connector0')],
@@ -1031,18 +1017,18 @@ def main():
     Y_GL = 53.5                   # GND link (top) from the ADS strap to the x=88 GND riser
     routes = [
         # net, layer, width, points, start ref, end ref
-        # SCL (top): TSL SCL down to y=19.8 and left above the P1 even row into P1.09; on down + right to ADS SCL
-        ('SCL', TOP, SIG, [tsl_xy('SCL'), (tx('SCL'), 19.8), (P1(P1_SCL)[0], 19.8)], (TSL, T['SCL']), None),
-        ('SCL', TOP, SIG, [(P1(P1_SCL)[0], 19.8), P1(P1_SCL)], None, D('P1', P1_SCL)),
+        # SCL (top): TSL SCL down to y=19.8 and left above the P1 even row into P1.11; on down + right to ADS SCL
+        ('SCL', TOP, SIG, [tsl_xy('SCL'), (tx('SCL'), 19.8), (P1(14)[0], 19.8)], (TSL, T['SCL']), None),
+        ('SCL', TOP, SIG, [(P1(14)[0], 19.8), P1(14)], None, D('P1', 14)),
         ('SCL', TOP, SIG, [(tx('SCL'), 19.8), (tx('SCL'), ay(2)), ads_xy(2)], None, (ADS, A['SCL'])),
-        # SDA (bottom): TSL SDA down to y=31.5 (between P1 and P2), left and up into P1.08; ADS SDA joins at the corner
-        ('SDA', BOT, SIG, [tsl_xy('SDA'), (tx('SDA'), 31.5), (P1(P1_SDA)[0], 31.5)], (TSL, T['SDA']), None),
-        ('SDA', BOT, SIG, [(P1(P1_SDA)[0], 31.5), P1(P1_SDA)], None, D('P1', P1_SDA)),
+        # SDA (bottom): TSL SDA down to y=31.5 (between P1 and P2), left and up into P1.12; ADS SDA joins at the corner
+        ('SDA', BOT, SIG, [tsl_xy('SDA'), (tx('SDA'), 31.5), (P1(15)[0], 31.5)], (TSL, T['SDA']), None),
+        ('SDA', BOT, SIG, [(P1(15)[0], 31.5), P1(15)], None, D('P1', 15)),
         ('SDA', BOT, SIG, [(tx('SDA'), 31.5), (tx('SDA'), ay(3)), ads_xy(3)], None, (ADS, A['SDA'])),
         # S1 AOUT -> P1.13 (bottom): up the left side of P2/P1, into the P1 even row from above
-        ('P1.13', BOT, SIG, [s_xy(1, 'AOUT'), (sx(1), 21.6), (P1(P1_S1)[0], 21.6), P1(P1_S1)], SA(1), D('P1', P1_S1)),
+        ('P1.13', BOT, SIG, [s_xy(1, 'AOUT'), (sx(1), 21.6), (P1(16)[0], 21.6), P1(16)], SA(1), D('P1', 16)),
         # S6 AOUT -> P1.06 (top): up the right side, left between P1 and P2
-        ('P1.12', TOP, SIG, [s_xy(6, 'AOUT'), (sx(6), 30.5), (P1(P1_S6)[0], 30.5), P1(P1_S6)], SA(6), D('P1', P1_S6)),
+        ('P1.06', TOP, SIG, [s_xy(6, 'AOUT'), (sx(6), 30.5), (P1(9)[0], 30.5), P1(9)], SA(6), D('P1', 9)),
     ] + [
         # ADS A0..A3 -> S2..S5 AOUT (bottom): straight left from each pad, then down to the sensor header.
         # Top pad (A0) -> leftmost header (S2) ... bottom pad (A3) -> S5: the lanes nest, nothing crosses.
@@ -1122,7 +1108,7 @@ def main():
     bbw([DK.scene('breadboardView', dk_cid('P6', 2)), bbx(C(J7, 'connector0'), 'D')], D('P6', 2),
         ('BB', 'pin%dD' % C(J7, 'connector0')), RED, 'DK VDD -> J7 VDD IN (flying lead)')
     # I2C: DK -> TSL strips, TSL strips -> ADS strips
-    for nm, hdr_n, color, r_dk, r_link in (('SCL', P1_SCL, YEL, 'D', 'C'), ('SDA', P1_SDA, BLU, 'D', 'B')):
+    for nm, hdr_n, color, r_dk, r_link in (('SCL', 14, YEL, 'D', 'C'), ('SDA', 15, BLU, 'D', 'B')):
         ct, ca = C(TSL, T[nm]), C(ADS, A[nm])
         bbw([DK.scene('breadboardView', dk_cid('P1', hdr_n)), bbx(ct, r_dk)], D('P1', hdr_n), ('BB', 'pin%d%s' % (ct, r_dk)), color, 'DK P1.%d -> TSL %s' % (hdr_n - 3, nm))
         ylane = bbx(1, 'A')[1] + (0.25 if nm == 'SCL' else 0.35) * 90
@@ -1134,7 +1120,7 @@ def main():
         ylane = bbx(1, 'A')[1] + (0.55 + 0.1 * k) * 90
         p0, p1 = bbx(cs, 'D'), bbx(ca, 'D')
         bbw([p0, (p0[0], ylane), (p1[0], ylane), p1], ('BB', 'pin%dD' % cs), ('BB', 'pin%dD' % ca), GRN, 'S%d AOUT -> ADS A%d' % (k + 2, k))
-    for s, hdr_n, color in ((S[0], P1_S1, ORG), (S[5], P1_S6, PUR)):
+    for s, hdr_n, color in ((S[0], 16, ORG), (S[5], 9, PUR)):
         cs = C(s, 'connector2')
         bbw([DK.scene('breadboardView', dk_cid('P1', hdr_n)), bbx(cs, 'D')], D('P1', hdr_n), ('BB', 'pin%dD' % cs), color,
             'DK P1.%02d -> %s AOUT' % (hdr_n - 3, s.title))
@@ -1165,7 +1151,7 @@ def main():
     for net, members in NETS.items():
         for p, cid in members:
             term_nodes[(p.title, cid)] = G(p.scene('schematicView', cid))
-    order = ['SCL', 'SDA', 'P1.13_S1', 'P1.12_S6', 'A0_S2', 'A1_S3', 'A2_S4', 'A3_S5', 'GND', 'VDD']
+    order = ['SCL', 'SDA', 'P1.13_S1', 'P1.06_S6', 'A0_S2', 'A1_S3', 'A2_S4', 'A3_S5', 'GND', 'VDD']
     sch_segments = {}
     for net in order:
         members = NETS[net]

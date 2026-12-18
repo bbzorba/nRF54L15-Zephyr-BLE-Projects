@@ -1,4 +1,8 @@
-# nRF54L15 DK sensor shield v3 (Fritzing)
+# nRF54L15 DK sensor shield v2.3 (Fritzing)
+
+> **BLE-only project.** This is the shield that is wired on the board today (sensor pins of v2.3, no Wi-Fi
+> module). The Wi-Fi variant (ESP-01S) lives in `applications/basak-plant-world-WiFi/hw_design/` (shield v4);
+> the nRF7002 EB II design (v3) was dropped.
 
 **v2** (this file, `nRF54L15_DK_sensor_shield.fzz`): board outline = DK outline, **117.0 x 63.5 mm**, 6 mounting
 holes, 6x 1 MOhm pull-downs. v1 (62.5 x 35.5 mm, no pull-downs) is kept as `*_v1` files (`README_v1.md`,
@@ -6,35 +10,6 @@ holes, 6x 1 MOhm pull-downs. v1 (62.5 x 35.5 mm, no pull-downs) is kept as `*_v1
 still applies to pin choices, assumptions and sources unless this section says otherwise.
 
 ![PCB v2](images/nRF54L15_DK_sensor_shield_pcb.png)
-
-## v3: room for the nRF7002 EB II Wi-Fi board on P1 (2026-12-13)
-
-The [nRF7002 EB II](https://www.nordicsemi.com/Products/Development-hardware/nRF7002-EBII) (Wi-Fi 6, ~EUR 10-13)
-mounts on the DK's P1 header. On the shield it plugs onto P1 from the top:
-
-- **P1 becomes a stacking header**: 2x10 female socket on the bottom (onto the DK) with long pins through the
-  shield, the EB II plugs onto those long pins exactly as it would on the DK.
-- **Pins the EB II uses** (NCS `nrf7002eb2` shield, SPI22): SCK P1.11, MISO P1.07, MOSI P1.06, CS P1.10, BUCKEN P1.04,
-  IOVDD_CTRL P1.05, HOST_IRQ P1.14, plus VDD:IO and GND. None of them is used by the shield any more.
-- **Shield signals moved** (only the P1 pin changes, the routing is the same):
-
-  | Signal | v2.3 | v3 |
-  |---|---|---|
-  | I2C22 SCL (TSL2591, ADS1115) | P1.11 (pin 14) | **P1.09** (pin 12, DK button 1) |
-  | I2C22 SDA | P1.12 (pin 15) | **P1.08** (pin 11, DK button 2) |
-  | S6 AOUT | P1.06 (pin 9, AIN2) | **P1.12** (pin 15, AIN5) |
-  | S1 AOUT | P1.13 (pin 16, AIN6) | P1.13 (unchanged) |
-
-- **Cut the long pins 11, 12, 15, 16 above the shield** (marked X on the silkscreen) so the EB II never touches
-  I2C, S6 or S1: its optional BLE/Wi-Fi coexistence lines are P1.08/P1.09/P1.12 (GRANT is driven by the nRF7002).
-  Without coex, use Wi-Fi on **5 GHz** (EB II is dual band) to stay off the 2.4 GHz BLE link.
-- **Firmware needed when v3 is built** (not done yet; the breadboard still uses P1.11/P1.12): overlay I2C22 SDA P1.08 /
-  SCL P1.09, S6 on AIN5 (P1.12), `--shield nrf7002eb2`, console on UART30 (VCOM0) for debug builds, and VCOM1 disabled
-  in the Board Configurator (the EB II sits on the UART20 pins). Pressing DK buttons 1/2 disturbs one I2C transfer.
-- **Not verified:** the EB II connector drawing and how far the board sticks out from P1 (not in the docs found);
-  check it does not hit the TSL2591/ADS1115 before soldering. Wi-Fi on the nRF54L15 is experimental in NCS
-  (low throughput); 256 KB RAM is tight for Wi-Fi + BLE.
-- Checks: 10/10 nets in all three views, 0 vias, all pass. Plan details: `.claude-notes/wifi-eb2-plan.md`.
 
 ## v2.3: TSL2591 upright on the top edge (2026-12-12)
 
@@ -121,7 +96,7 @@ Every AOUT also has its 1 MOhm pull-down (R1..R6) to GND, so an empty header rea
 | Qty | Part |
 |---|---|
 | 1 | nRF54L15 DK (PCA10156) host |
-| 1 | 2x10 2.54 mm female **stacking** socket (P1, long pins; v3: cut pins 11 12 15 16 on top) |
+| 1 | 2x10 2.54 mm female socket (P1), bottom |
 | 1 | TSL2591 breakout (Adafruit) on a 1x6 header |
 | 1 | ADS1115 breakout (Adafruit) on 1x10 header |
 | 6 | 1x3 2.54 mm headers S1..S6 |
