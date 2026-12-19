@@ -6,9 +6,26 @@ sensors (S1 P1.13, S6 P1.06, S2..S5 = ADS1115 AIN0..3 @0x48 on I2C22). Per-heade
 `../moisture_calibration/calibration/moisture_cal.h`.
 
 - Build/flash: `make build APP=basak-plant-world-BLE`, `make flash-win APP=basak-plant-world-BLE`, OTA `make ota-win APP=basak-plant-world-BLE`.
+- OTA through the hub (no Bluetooth on the PC): `make build APP=basak-plant-world-BLE`, then
+  `make ota-node APP=basak-plant-world-BLE [HUB_IP=...]` (see below).
 - Git-ignored (copied from `ble_plant_tracker`): `passkey.conf`, `keys/node-signing-key.pem`.
 - Shield hardware design (Fritzing, tools): `hw_design/` (see its README).
 - Full protocol/OTA details: root README and `ble_plant_tracker` sources.
+
+## Firmware update through the hub (`make ota-node`)
+
+Needs hub fw >= 1.3.19 (ESP32 repo `applications/web_app`) with this node's passkey as `CONFIG_APP_NODE_PASSKEY` in
+the hub's git-ignored `wifi.conf` (same value as `passkey.conf` here). Path:
+
+    PC --HTTP, X-Hub-Token, OTA window--> hub --mcumgr SMP over the existing BLE link--> node
+
+`tools/hub_ota.py` (stdlib only, token read from the hub's `wifi.conf`, never printed) opens the hub's OTA window,
+streams the signed image in 496-byte chunks (the hub forwards each chunk and answers after the node acknowledged it;
+nothing is stored on the hub), then the hub marks the image for a trial boot and resets the node. The node confirms
+the trial image itself once its BLE is up (`ota.c`); MCUboot reverts at the next reset otherwise. The script waits
+until the hub reads back "slot 0 = new image, confirmed". The hub pairs with the node by passkey entry (LESC, level
+4) so it may use the SMP characteristic; sensor notifications keep running on the same connection.
+`make ota-win` (PC Bluetooth, needs a close node) still works.
 
 ## Enabled sensors (`CONFIG_APP_MOIST_ENABLED_MASK`)
 

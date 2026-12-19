@@ -243,6 +243,14 @@ ota-win:
 	 "$$py" "$$(wslpath -w tools/ble_ota.py)" --passkey-file "$$(wslpath -w $(COMPILE_DIR)/passkey.conf)" \
 	   "$$(wslpath -w $(OTA_IMAGE))" $(OTA_ARGS)
 
+# Firmware update of the node THROUGH THE HUB over Wi-Fi + BLE (no Bluetooth on
+# the PC needed), see tools/hub_ota.py. The hub is the ESP32 repo's web_app
+# (fw >= 1.3.19, node passkey in its wifi.conf); HUB_IP defaults to the home hub.
+#   make ota-node APP=basak-plant-world-BLE [HUB_IP=192.168.178.172] [OTA_IMAGE=...]
+ota-node:
+	@test -f "$(OTA_IMAGE)" || { echo "ERROR: no $(OTA_IMAGE) - run 'make build' first"; exit 1; }
+	$(HOST_PYTHON) tools/hub_ota.py $(if $(HUB_IP),--hub-ip $(HUB_IP),) $(OTA_IMAGE)
+
 clean:
 	$(HOST_PYTHON) tools/clean_build_dir.py --build-dir "$(BUILD_DIR)"
 
