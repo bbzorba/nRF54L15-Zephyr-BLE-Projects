@@ -27,6 +27,20 @@ until the hub reads back "slot 0 = new image, confirmed". The hub pairs with the
 4) so it may use the SMP characteristic; sensor notifications keep running on the same connection.
 `make ota-win` (PC Bluetooth, needs a close node) still works.
 
+## Link tuning (2026-12-19, measured from the hub's MQTT/status)
+
+Node in the living room, hub about -90 dBm away. 30-minute windows, node 100 % online and no offline episode in all of them:
+
+| Step | Node / hub | Hub-side RSSI (mean, min) |
+|---|---|---|
+| Baseline | node 1.3.2 (0 dBm), hub 1.3.18 | -90.1, -96 dBm |
+| Control (hub relay code) | node 1.3.3, hub 1.3.20 | -89.5, -93 dBm |
+| **Node TX +8 dBm** (`CONFIG_BT_CTLR_TX_PWR_PLUS_8`, 1.3.4) | node 1.3.4, hub 1.3.22 | **-82.5, -89 dBm** (kept) |
+| + hub TX +9 dBm (`CONFIG_APP_BLE_TX_PWR_DBM=9`) | node 1.3.4, hub 1.3.23 | -85.0, -95 dBm (not better: the hub's RSSI is set by the node's TX; reverted to the +3 dBm default, hub 1.3.24) |
+
+The hub (central) applies the connection parameters itself (500 ms interval, latency 3, 8 s supervision timeout);
+the node's own request only covers Just Works links and never fires for the hub's authenticated link.
+
 ## Enabled sensors (`CONFIG_APP_MOIST_ENABLED_MASK`)
 
 Hex mask, bit0 = S1 .. bit5 = S6 (default 0x3F). A cleared bit means the sensor is not sampled and reports N/A (-1 at the hub). `prj.conf` sets 0x02 (only S2 on ADS A0) because unconnected inputs float without the shield's pull-downs; set it back to 0x3F when the shield PCB is used.

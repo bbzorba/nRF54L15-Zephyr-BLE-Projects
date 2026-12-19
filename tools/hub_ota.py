@@ -121,7 +121,7 @@ def main():
                 if retries > 200:
                     sys.exit("ota-node: too many offset mismatches")
             off = new
-        elif st in (0, 502, 504) and retries < 30:
+        elif st in (0, 502, 503, 504) and retries < 60:
             retries += 1
             nst, njs = hub.call("GET", "/api/node-ota/status")
             if nst == 200 and njs.get("state") == "uploading":
