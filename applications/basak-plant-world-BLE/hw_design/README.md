@@ -8,8 +8,12 @@
 
 ## Order these files (Gerber check 2026-12-20)
 
-- **Upload `nRF54L15_DK_sensor_shield_gerbers.zip`** (folder `gerbers/`, exported by Fritzing 0.9.3b `-gerber` from the
-  committed sketch). Settings: 2 layers, 1.6 mm FR-4, plated holes, HASL, any colour; 117.0 x 63.5 mm.
+- **AISLER: upload `nRF54L15_DK_sensor_shield.fzz` directly** (AISLER runs Fritzing's own export on it). The .fzz is
+  self-contained: all 20 custom parts (fzp + SVGs) are bundled; the only other modules are Fritzing core (rectangular
+  2-layer PCB, holes, wires, breadboard). Its export was checked: `gerbers/` is exactly Fritzing 0.9.3b `-gerber` output
+  of this file, and `tools/check_gerbers.py` passes on it (below). Compare AISLER's preview with
+  `images/nRF54L15_DK_sensor_shield_pcb.png`: 2 copper layers, 0 vias, 117.0 x 63.5 mm, 6 non-plated 3.2 mm holes.
+  `nRF54L15_DK_sensor_shield_gerbers.zip` is the same board as Gerbers (reference / other fabs).
 - `tools/check_gerbers.py` checks these manufactured files independently: it rebuilds the copper netlist from the
   Gerber flashes/traces plus the drill file and compares it with the expected nets. Result: 124 plated holes, all with
   pads on both layers; 12/12 nets complete, no shorts; minimum copper clearance 0.496 mm; annular ring 0.35 mm; drills
