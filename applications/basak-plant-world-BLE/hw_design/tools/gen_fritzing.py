@@ -605,7 +605,7 @@ def mirror_ads_pcb(txt):
 HDR_PAD_R, HDR_PAD_SW = 0.675, 0.35
 
 
-def header_part(mod_id, fname, title, label, pins, silk_lines, desc, sch_title, pin1_top=False):
+def header_part(mod_id, fname, title, label, pins, silk_lines, desc, sch_title, pin1_top=False, bb_module=None):
     """pins: list of (name, description). PCB: vertical column, pin 1 at the BOTTOM (board edge side).
     silk_lines: extra silkscreen elements (strings, mm coords relative to the pad column, x=0 at pad,
     y=0 at the top pad)."""
@@ -613,15 +613,23 @@ def header_part(mod_id, fname, title, label, pins, silk_lines, desc, sch_title, 
     pitch = 2.54
     # ---- breadboard: horizontal 1xn male header, pin 1 left
     bw = 2.54 * n
-    bb = [SVG_HEAD + '<svg xmlns="http://www.w3.org/2000/svg" version="1.2" width="%smm" height="7.62mm" viewBox="0 0 %s 7.62">'
-          % (f(bw), f(bw)), '<g id="breadboard">',
-          '<rect x="0" y="3.4" width="%s" height="2.54" fill="#202020"/>' % f(bw),
-          '<text x="%s" y="2.2" font-family="Droid Sans" font-size="1.8" fill="#000000" text-anchor="middle">%s</text>' % (f(bw / 2), escape(label))]
+    # optional module drawing (bb_module = (left, right, up, fn(ox, oy) -> svg strings)): standing on the header, drawn first
+    ml, mr, up, mfn = bb_module if bb_module else (0.0, 0.0, 0.0, None)
+    ox, oy = ml, up
+    tw, th = bw + ml + mr, 7.62 + up
+    bb = [SVG_HEAD + '<svg xmlns="http://www.w3.org/2000/svg" version="1.2" width="%smm" height="%smm" viewBox="0 0 %s %s">'
+          % (f(tw), f(th), f(tw), f(th)), '<g id="breadboard">']
+    if mfn:
+        bb += mfn(ox, oy)
+    bb += ['<rect x="%s" y="%s" width="%s" height="2.54" fill="#202020"/>' % (f(ox), f(oy + 3.4), f(bw))]
+    if not mfn:
+        bb.append('<text x="%s" y="%s" font-family="Droid Sans" font-size="1.8" fill="#000000" text-anchor="middle">%s</text>'
+                  % (f(ox + bw / 2), f(oy + 2.2), escape(label)))
     for i, (name, _) in enumerate(pins):
-        x = 1.27 + 2.54 * i
-        bb.append('<rect x="%s" y="2.9" width="0.64" height="3.6" fill="#c8a040"/>' % f(x - 0.32))
-        bb.append('<rect id="connector%dpin" x="%s" y="4.35" width="0.64" height="0.64" fill="#8c6c20"/>' % (i, f(x - 0.32)))
-        bb.append('<text x="%s" y="7.4" font-family="Droid Sans" font-size="0.9" fill="#000000" text-anchor="middle">%s</text>' % (f(x), escape(name[:4])))
+        x = ox + 1.27 + 2.54 * i
+        bb.append('<rect x="%s" y="%s" width="0.64" height="3.6" fill="#c8a040"/>' % (f(x - 0.32), f(oy + 2.9)))
+        bb.append('<rect id="connector%dpin" x="%s" y="%s" width="0.64" height="0.64" fill="#8c6c20"/>' % (i, f(x - 0.32), f(oy + 4.35)))
+        bb.append('<text x="%s" y="%s" font-family="Droid Sans" font-size="0.9" fill="#000000" text-anchor="middle">%s</text>' % (f(x), f(oy + 7.4), escape(name[:4])))
     bb += ['</g>', '</svg>']
     # ---- schematic: pins on the left, 0.1 in grid
     sh = 100 * (n + 1) + 50   # extra 0.05 in so the title sits below the last pin name
@@ -837,12 +845,40 @@ MQ_PINS = [('VCC5', 'module supply 5 V (heater ~150 mA), DK P5V0 through the P31
            ('DO', 'digital output: not connected'), ('AO', 'analog output 0..5 V: only through R7 10k, NEVER directly to P1.06')]
 
 
+def mq2_module_bb(ox, oy):
+    """Breadboard art of the MQ-2 module (22 x 32 mm, standing on its 4-pin header): blue PCB, metal sensor can, trimmer, LEDs."""
+    cx = ox + 5.08            # header centre
+    x0, x1, y0, y1 = cx - 11.0, cx + 11.0, oy + 3.0 - 32.0, oy + 3.0
+    o = ['<rect x="%s" y="%s" width="22" height="32" rx="1" fill="#1b4fa0" stroke="#0d2f66" stroke-width="0.3"/>' % (f(x0), f(y0))]
+    for hx, hy in ((x0 + 2, y0 + 2), (x1 - 2, y0 + 2)):
+        o.append('<circle cx="%s" cy="%s" r="1.2" fill="#d8d8d8" stroke="#0d2f66" stroke-width="0.3"/>' % (f(hx), f(hy)))
+    # metal can with mesh
+    ccx, ccy = cx, y0 + 12.5
+    o.append('<circle cx="%s" cy="%s" r="9" fill="#b8b8b8" stroke="#707070" stroke-width="0.5"/>' % (f(ccx), f(ccy)))
+    o.append('<circle cx="%s" cy="%s" r="7" fill="#d9d9d9" stroke="#909090" stroke-width="0.3"/>' % (f(ccx), f(ccy)))
+    for d in (-4.5, -1.5, 1.5, 4.5):
+        o.append('<line x1="%s" y1="%s" x2="%s" y2="%s" stroke="#808080" stroke-width="0.3"/>' % (f(ccx - 6.5), f(ccy + d), f(ccx + 6.5), f(ccy + d)))
+        o.append('<line x1="%s" y1="%s" x2="%s" y2="%s" stroke="#808080" stroke-width="0.3"/>' % (f(ccx + d), f(ccy - 6.5), f(ccx + d), f(ccy + 6.5)))
+    o.append('<text x="%s" y="%s" font-family="Droid Sans" font-size="2.4" font-weight="bold" fill="#ffffff" text-anchor="middle">MQ-2</text>'
+             % (f(cx), f(y0 + 22.8)))
+    o.append('<text x="%s" y="%s" font-family="Droid Sans" font-size="1.4" fill="#ffffff" text-anchor="middle">GAS MODULE</text>'
+             % (f(cx), f(y0 + 24.4)))
+    # trimmer + LEDs + comparator IC
+    o.append('<rect x="%s" y="%s" width="4.5" height="4.5" fill="#2a64c8" stroke="#0d2f66" stroke-width="0.2"/>' % (f(x1 - 6.5), f(y0 + 26.0)))
+    o.append('<circle cx="%s" cy="%s" r="1.4" fill="#e8e8e8"/>' % (f(x1 - 4.25), f(y0 + 28.25)))
+    o.append('<rect x="%s" y="%s" width="1.6" height="1" fill="#30d050"/>' % (f(x0 + 1.5), f(y0 + 26.5)))
+    o.append('<rect x="%s" y="%s" width="1.6" height="1" fill="#d03030"/>' % (f(x0 + 1.5), f(y0 + 28.5)))
+    o.append('<rect x="%s" y="%s" width="4" height="2.4" fill="#202020"/>' % (f(x0 + 4.2), f(y0 + 26.8)))
+    return o
+
+
 def build_mq2_header():
     silk = [(0, -1.9, 'MQ-2', 1.2, 'middle')] + [(1.7, 2.54 * i + 0.4, nm, 1.0, 'start') for i, nm in enumerate(('VCC5', 'GND', 'DO', 'AO'))]
     return header_part('MQ2_header_1x4_3f6b8d1e5a2c4097b7d3e0a9c5f14b82_1', 'MQ2_header_1x4.fzpz',
                        'MQ-2 gas module header (1x4 2.54 mm: VCC5 GND DO AO)', 'MQ2', MQ_PINS, silk,
                        'MQ-2 gas sensor module connection, 1x4 2.54 mm male header, top to bottom VCC5 (5 V, DK P5V0 via P31), GND, DO '
-                       '(not connected), AO (to R7 10k only). Wired with jumper wires or plugged in.', 'MQ-2 module', pin1_top=True)
+                       '(not connected), AO (to R7 10k only). Wired with jumper wires or plugged in.', 'MQ-2 module', pin1_top=True,
+                       bb_module=(6.0, 6.0, 29.0, mq2_module_bb))
 
 
 def build_v5_in():

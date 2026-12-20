@@ -166,7 +166,8 @@ pad to a DK male pin 4.83 mm (J7 to P6 pin 3). Both checkers: 12/12 nets in brea
   39 bottom), **0 vias**, min copper clearance between nets 0.750 mm, copper >= 0.70 mm from the board edge, closest DK male
   pin under a foreign shield pad 4.83 mm, closest copper to a mounting-hole centre 3.43 mm (keep-out 3.3), all module-spacing
   and keep-out checks pass, 0 dangling wire ends. Fritzing's interactive DRC is not run.
-- **Breadboard view:** MQ2 header on strips 53..56, R8 / R6 / C1 flat from GND strip 54 to the node strip 59, R7 flat from the
+- **Breadboard view:** the MQ-2 is drawn as the real module (22 x 32 mm blue board, metal sensor can, standing on its 4-pin
+  header, pins VCC5 GND DO AO; `mq2_module_bb()` in `tools/gen_fritzing.py`), top right above S5/J8. MQ2 header on strips 53..56, R8 / R6 / C1 flat from GND strip 54 to the node strip 59, R7 flat from the
   AO strip 56 to the node strip 59, J8 on strips 61/62; leads DK P5V0 (P31 pin 1; the P31 socket on the PCB) -> J8 and
   DK P1.06 -> node strip.
 - **BOM changes:** minus 1x S6 header; plus 1x **2x2 2.54 mm female socket, 8.5 mm (P31, bottom)**, 1x **1x3 2.54 mm
