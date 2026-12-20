@@ -3,9 +3,12 @@
 
 Outputs (relative to hw_design/):
   parts/nRF54L15_DK_PCA10156.fzpz              DK part (drawn here; P0/P1/P2 headers, VDD pin)
-  parts/Adafruit_TSL2591_header_only.fzpz      derived from Adafruit's TSL2591 part (header pads only, upright footprint)
+  parts/Adafruit_TSL2591_header_only.fzpz      derived from Adafruit's TSL2591 part (header pads only, flat footprint)
   parts/Adafruit_ADS1115_16Bit_I2C_ADC.fzpz    Adafruit's ADS1115 part (breadboard art wrapped in a layer group)
-  parts/Sensor_header_1x3_S1..S6.fzpz          1x3 2.54 mm headers VCC/GND/AOUT
+  parts/Sensor_header_1x3_S1..S5.fzpz          1x3 2.54 mm headers VCC/GND/AOUT
+  parts/MQ2_header_1x4.fzpz                    MQ-2 module header VCC5/GND/DO/AO
+  parts/Resistor_R7_10k.fzpz, Resistor_R8_20k.fzpz, Cap_C1_100n.fzpz   MQ-2 AO divider (+ Pulldown_1M_R6)
+  parts/V5_IN_header_1x2.fzpz                  J8, wire input from the DK P5V0 pin
   parts/VDD_IN_header_1x2.fzpz                 J7, wire input from the DK VDD pin
   nRF54L15_DK_sensor_shield.fzz
 
@@ -64,6 +67,9 @@ HDR_ROW = {'P0': (13.972, 11.432),    # (odd-pin row y, even-pin row y)
 PORT_MAX = {'P0': 4, 'P1': 14, 'P2': 10}     # highest port pin on the header (QFN48 nRF54L15)
 P5V0_HDR = {'P30': 12.67, 'P31': 25.37, 'P32': 38.07}   # 2x2 5 V headers, centre y; x 42.76/45.30
 P5V0_X = (42.761, 45.301)
+# P5V0 pin (pin 1 of P31, Nordic user guide: pin 1 P5V0, 2 and 4 GND, 3 do not connect). Which corner of the 2x2 header
+# is pin 1 is NOT documented: measure it. The drawn position is a placeholder (lower left pin of P31).
+P5V0_PIN = (P5V0_X[0], P5V0_HDR['P31'] + 1.27)
 VDD_PIN = (28.6, 3.1)                 # DK VDD pin used by the TSL2591 today (Nordic: P6 pin 2); approx.
 P6_X = (31.1, 28.6, 26.1)             # P6 pins 1 (GND), 2 (VDD), 3 (IDD side), approx.
 P5_PINS = ((33.5, 58.8), (36.05, 58.8), (38.6, 58.8))   # P5 "VDD SWD0 GND" male header, approx.
@@ -115,12 +121,15 @@ def dk_pins():
         for n in range(1, 21):
             out.append(('connector%d' % (h_i * 20 + n - 1), hdr, n, hdr_pin_name(hdr, n)))
     out.append(('connector60', 'P6', 2, 'VDD'))
+    out.append(('connector61', 'P31', 1, 'P5V0'))
     return out
 
 
 def dk_cid(hdr, n):
     if hdr == 'P6':
         return 'connector60'
+    if hdr == 'P31':
+        return 'connector61'
     return 'connector%d' % ({'P0': 0, 'P1': 20, 'P2': 40}[hdr] + n - 1)
 
 
@@ -179,6 +188,7 @@ def dk_breadboard_svg():
         if abs(px_ - VDD_PIN[0]) > 0.01:
             o.append('<rect x="%s" y="%s" width="0.64" height="0.64" fill="#d4af37"/>' % (f(px_ - 0.32), f(VDD_PIN[1] - 0.32)))
     t(VDD_PIN[0], 6.4, 'VDD', 1.2, 'middle', '#ffe060')
+    t(P5V0_PIN[0] - 3.2, P5V0_PIN[1] + 3.2, 'P5V0 = pin 1 (measure!)', 0.9, 'end', '#ffe060')
     t(31.1, 6.4, 'GND', 1.0)
     # 2x2 P5V0 headers
     for name, cy in P5V0_HDR.items():
@@ -209,7 +219,7 @@ def dk_breadboard_svg():
         x1, y1 = hdr_pin_xy(hdr, 1)
         o.append('<rect x="%s" y="%s" width="1.5" height="1.5" fill="none" stroke="#e03030" stroke-width="0.25"/>' % (f(x1 - 0.75), f(y1 - 0.75)))
     for cid, hdr, n, name in dk_pins():
-        x, y = (VDD_PIN if hdr == 'P6' else hdr_pin_xy(hdr, n))
+        x, y = (VDD_PIN if hdr == 'P6' else P5V0_PIN if hdr == 'P31' else hdr_pin_xy(hdr, n))
         o.append('<rect id="%spin" x="%s" y="%s" width="0.64" height="0.64" fill="#d4af37" stroke="#8a6d1e" stroke-width="0.08"/>'
                  % (cid, f(x - 0.32), f(y - 0.32)))
     o += ['</g>', '</svg>']
@@ -223,6 +233,8 @@ SCH_W, SCH_H = 2000.0, 4800.0
 def dk_sch_pin(hdr, n):
     if hdr == 'P6':
         return 'R', 300.0
+    if hdr == 'P31':
+        return 'R', 200.0
     if hdr == 'P1':
         return 'R', 500.0 + 100 * n
     if hdr == 'P0':
@@ -241,7 +253,7 @@ def dk_schematic_svg():
          '<text x="330" y="2420" font-family="Droid Sans" font-size="50" fill="#000000" font-weight="bold">P2 header</text>']
     for cid, hdr, n, name in dk_pins():
         side, y = dk_sch_pin(hdr, n)
-        lab = name if hdr == 'P6' else '%s %s' % (n, name)
+        lab = name if hdr in ('P6', 'P31') else '%s %s' % (n, name)
         if side == 'L':
             o.append('<line id="%spin" x1="0" y1="%s" x2="300" y2="%s" stroke="#555555" stroke-width="10"/>' % (cid, f(y), f(y)))
             o.append('<rect id="%sterminal" x="0" y="%s" width="0" height="10" fill="none" stroke="none"/>' % (cid, f(y - 5)))
@@ -289,15 +301,20 @@ def dk_pcb_svg():
     t(63.05, 42.2, 'P2 PASS-THROUGH, NOT CONNECTED', 0.9)
     t(63.05, 16.4, 'P0 PASS-THROUGH, NOT CONNECTED', 0.9)
     t(44.0, 41.4, 'DK 5V', 0.8)
-    t(4.0, 30.0, 'nRF54L15 DK SENSOR SHIELD v2.3', 1.4, 'start')
-    t(4.0, 32.4, 'P1 SOCKET ON BOTTOM', 1.0, 'start')
-    t(4.0, 34.4, 'R1-R6 1M STANDING', 1.0, 'start')
-    t(4.0, 36.4, 'ADS1115 MOUNTED FACE DOWN', 1.0, 'start')
+    t(25.5, 60.6, 'nRF54L15 DK SENSOR SHIELD v2.4', 1.3)
+    t(25.5, 59.0, 'P1 SOCKET ON BOTTOM. ADS1115 FACE DOWN. TSL2591 FLAT', 0.8)
     t(98.0, 56.6, 'ADS1115 FACE DOWN', 0.9)
-    t(4.0, 38.4, 'TSL2591 UPRIGHT, SENSOR FACES TOP EDGE', 1.0, 'start')
+    t(21.5, 57.2, 'AO>R7 10K>P1.06  R8 20K  R6 1M  C1 100N', 0.7)
+    # MQ-2 module keep-out (32 x 22 mm, can ~18 mm high, hot): dashed outline
+    mx0, my0, mx1, my1 = MQ_BODY
+    o.append('<rect x="%s" y="%s" width="%s" height="%s" fill="none" stroke="#000000" stroke-width="0.2" stroke-dasharray="1.2,0.8"/>'
+             % (f(mx0 - ox), f(my0 - oy), f(mx1 - mx0), f(my1 - my0)))
+    t((mx0 + mx1) / 2, my0 + 3.0, 'MQ-2 MODULE 32 X 22 MM', 1.0)
+    t((mx0 + mx1) / 2, my0 + 4.8, 'SENSOR CAN ~18 MM HIGH, HEATER HOT (5 V)', 0.8)
+    t((mx0 + mx1) / 2, my0 + 6.4, 'KEEP CLEAR, NOTHING ELSE UNDER IT', 0.8)
+    t(TSL_X0 + 2.54 * 2.5, TSL_PIN_Y - TSL_PAD_Y + 1.3, 'TSL2591 FLAT, FACE UP: KEEP OPEN ABOVE', 0.8)
     for i, nm in enumerate(TSL_PADS):
-        t(TSL_X0 + 2.54 * i, TSL_PIN_Y + 2.6, '3Vo' if nm == '3.3V' else nm, 0.7)
-    t(TSL_X0 - 4.6, TSL_PIN_Y + 0.3, 'TSL2591', 0.8, 'end')
+        t(TSL_X0 + 2.54 * i, TSL_PIN_Y - 1.7, '3Vo' if nm == '3.3V' else nm, 0.7)
     for i, nm in enumerate(('VDD', 'GND', 'SCL', 'SDA', 'ADDR', 'ALRT', 'A0', 'A1', 'A2', 'A3')):
         t(ADS_X - 1.5, ADS_Y0 + 2.54 * i + 0.3, nm, 0.8, 'end')
     for hx, hy in MOUNT_HOLES:   # screw head outline
@@ -337,7 +354,9 @@ def dk_fzp(base):
          '  <pcbView><layers image="pcb/%s_pcb.svg"><layer layerId="copper0"/><layer layerId="silkscreen"/><layer layerId="copper1"/></layers></pcbView>' % base,
          ' </views>', ' <connectors>']
     for cid, hdr, n, name in dk_pins():
-        if hdr == 'P6':
+        if hdr == 'P31':
+            d = 'DK P5V0 (5.0 V from the USB/PMIC, pin 1 of P30/P31/P32; the position of pin 1 in the 2x2 header is not documented: measure 5 V against GND before wiring)'
+        elif hdr == 'P6':
             d = 'DK VDD (nRF:VDD, 1.8-3.3 V, set to 3.3 V). Nordic names it P6 pin 2; check the pin the TSL2591 uses today.'
         else:
             d = '%s pin %d: %s' % (hdr, n, name)
@@ -413,31 +432,30 @@ ADS_ID = ADS_BASE + '_1'
 
 
 TSL_W = 25.4                       # module width (mm); 1x6 header centred on it
-TSL_FP_H = 6.0                     # footprint height (mm)
-TSL_FP_PAD_Y = 4.5                 # pad row inside the footprint
-TSL_BODY_Y = (0.5, 3.0)            # standing module (PCB + parts, ~2.5 mm), on the board-edge side of the pads
-# Upright, sensor face towards the board edge: seen from the top, left to right INT SDA SCL GND 3Vo VIN
-# (the front view, labels VIN..INT left to right, looks at it from outside the board).
-TSL_UPRIGHT_ORDER = ['connector32', 'connector31', 'connector30', 'connector29', 'connector28', 'connector27']
+TSL_H = 17.78                      # module height (mm)
+TSL_PAD_Y = 15.24                  # pad row inside the footprint (2.54 mm above the south edge)
+TSL_PAD_X0 = 6.35                  # VIN pad (Adafruit: 18 px of 72 per inch)
+# Flat (parallel to the board, component side UP, soldered on a 1x6 header, face away from the board): seen from the
+# top the header is on the south edge, left to right VIN 3Vo GND SCL SDA INT, the sensor chip towards the middle.
+TSL_ORDER = ['connector27', 'connector28', 'connector29', 'connector30', 'connector31', 'connector32']
 
 
-def tsl_upright_pcb_svg():
-    """TSL2591 standing on the shield edge (right-angle or bent 1x6 header). Copper: the 6 header pads only
-    (same 1.78 mm pads as Adafruit's part); silkscreen: the module seen from above (a thin bar) on the
-    board-edge side of the pads, with the sensor face towards the edge."""
+def tsl_flat_pcb_svg():
+    """TSL2591 lying flat on the shield: copper = the 6 header pads (same 1.78 mm pads as Adafruit's part);
+    silkscreen = the module outline (25.4 x 17.78 mm, as the Adafruit footprint), the sensor chip (approximate
+    position) and a pin-1 (VIN) mark."""
     o = [SVG_HEAD + '<svg xmlns="http://www.w3.org/2000/svg" version="1.2" baseProfile="tiny" width="%smm" height="%smm" '
-         'viewBox="0 0 %s %s">' % (f(TSL_W), f(TSL_FP_H), f(TSL_W), f(TSL_FP_H)), '<g id="silkscreen">']
-    y0, y1 = TSL_BODY_Y
-    o.append('<rect x="0.1" y="%s" width="%s" height="%s" fill="none" stroke="#000000" stroke-width="0.2"/>'
-             % (f(y0), f(TSL_W - 0.2), f(y1 - y0)))
-    # sensor face = the edge-side line of the bar; mark the TSL2591 chip position (centre) with a short tick
-    o.append('<line x1="%s" y1="%s" x2="%s" y2="%s" stroke="#000000" stroke-width="0.4"/>'
-             % (f(TSL_W / 2 - 1.5), f(y0 + 0.1), f(TSL_W / 2 + 1.5), f(y0 + 0.1)))
+         'viewBox="0 0 %s %s">' % (f(TSL_W), f(TSL_H), f(TSL_W), f(TSL_H)), '<g id="silkscreen">']
+    o.append('<rect x="0.15" y="0.15" width="%s" height="%s" rx="2.4" fill="none" stroke="#000000" stroke-width="0.3"/>'
+             % (f(TSL_W - 0.3), f(TSL_H - 0.3)))
+    o.append('<rect x="%s" y="5.3" width="3.2" height="3.2" fill="none" stroke="#000000" stroke-width="0.25"/>' % f(TSL_W / 2 - 1.6))
+    o.append('<text x="%s" y="4.3" font-family="OCRA" font-size="0.8" fill="#000000" text-anchor="middle">SENSOR (APPROX.)</text>' % f(TSL_W / 2))
+    o.append('<line x1="%s" y1="%s" x2="%s" y2="%s" stroke="#000000" stroke-width="0.3"/>'
+             % (f(TSL_PAD_X0 - 1.5), f(TSL_PAD_Y + 1.5), f(TSL_PAD_X0 - 1.5), f(TSL_PAD_Y - 1.5)))
     o.append('</g><g id="copper1"><g id="copper0">')
-    x0 = TSL_W / 2 - 2.5 * 2.54
-    for i, c in enumerate(TSL_UPRIGHT_ORDER):
+    for i, c in enumerate(TSL_ORDER):
         o.append('<circle id="%spad" cx="%s" cy="%s" r="0.6945" fill="none" stroke="#F7BD13" stroke-width="0.389"/>'
-                 % (c, f(x0 + 2.54 * i), f(TSL_FP_PAD_Y)))
+                 % (c, f(TSL_PAD_X0 + 2.54 * i), f(TSL_PAD_Y)))
     o.append('</g></g></svg>')
     return '\n'.join(o)
 
@@ -450,13 +468,13 @@ def build_tsl_part():
     r.set('moduleId', TSL_ID)
     r.set('fritzingVersion', '0.9.3b')
     r.attrib.pop('referenceFile', None)
-    r.find('title').text = 'Adafruit TSL2591 (0.1in header, upright)'
+    r.find('title').text = 'Adafruit TSL2591 (0.1in header, flat)'
     d = r.find('description')
     d.text = ('Adafruit TSL2591 high dynamic range light sensor (PID 1980), derived from the Adafruit Fritzing part '
               '(github.com/adafruit/Fritzing-Library, CC BY-SA 3.0). PCB footprint reduced to the 1x6 0.1in header '
               '(VIN, 3Vo, GND, SCL, SDA, INT); STEMMA QT pads and mounting holes removed so no extra copper lands on '
-              'the shield. Mounted UPRIGHT on the shield edge (right-angle/bent header), sensor facing the edge: '
-              'top view left to right INT SDA SCL GND 3Vo VIN.')
+              'the shield. Mounted FLAT (parallel to the board, face up) on the 1x6 header: '
+              'top view left to right VIN 3Vo GND SCL SDA INT.')
     for lay in r.iter('layers'):
         lay.set('image', lay.get('image').replace(TSL_SVG_ID, TSL_ID))
     conns = r.find('connectors')
@@ -471,7 +489,7 @@ def build_tsl_part():
     if buses is not None:
         r.remove(buses)
     fzp = '<?xml version="1.0" encoding="UTF-8"?>\n' + ET.tostring(r, encoding='unicode')
-    pcb_txt = tsl_upright_pcb_svg()
+    pcb_txt = tsl_flat_pcb_svg()
     files = {
         'part.%s.fzp' % TSL_ID: fzp,
         'svg.breadboard.%s_breadboard.svg' % TSL_ID: wrap_breadboard(src['svg.breadboard.%s_breadboard.svg' % TSL_SVG_ID]),
@@ -538,7 +556,7 @@ def mirror_ads_pcb(txt):
 HDR_PAD_R, HDR_PAD_SW = 0.675, 0.35
 
 
-def header_part(mod_id, fname, title, label, pins, silk_lines, desc, sch_title):
+def header_part(mod_id, fname, title, label, pins, silk_lines, desc, sch_title, pin1_top=False):
     """pins: list of (name, description). PCB: vertical column, pin 1 at the BOTTOM (board edge side).
     silk_lines: extra silkscreen elements (strings, mm coords relative to the pad column, x=0 at pad,
     y=0 at the top pad)."""
@@ -570,7 +588,7 @@ def header_part(mod_id, fname, title, label, pins, silk_lines, desc, sch_title):
         sc.append('<text x="320" y="%d" font-family="Droid Sans" font-size="45" fill="#000000">%d %s</text>' % (y + 15, i + 1, escape(name)))
     sc += ['</g>', '</svg>']
     # ---- pcb: vertical column, pin 1 at the bottom. Frame: pad column x=0, top pad y=0 (mm).
-    pads = [(0.0, pitch * (n - 1 - i)) for i in range(n)]
+    pads = [(0.0, pitch * i) for i in range(n)] if pin1_top else [(0.0, pitch * (n - 1 - i)) for i in range(n)]
     xs = [-1.3, 1.45]
     ys = [-1.3, pitch * (n - 1) + 1.3]
     for dx, dy, txt, size, anchor in silk_lines:
@@ -645,55 +663,73 @@ def build_vdd_in():
                        silk, 'Shield supply input. Pin 1 VDD (wire it to the DK VDD pin, 3.3 V), pin 2 GND.', 'J7 VDD in')
 
 
-def build_pulldown(k):
-    """R_k: 1 MOhm pull-down S_k AOUT -> GND. Axial resistor mounted standing, 2.54 mm pad pitch (THT).
-    PCB: pad 1 (AOUT) on top, pad 2 (GND) 2.54 mm below; body outline over pad 2."""
-    mod = 'Pulldown_1M_standing_R%d_6b2d9e41c3a84f75b0e1%04d_1' % (k, k)
-    pins = [('AOUT', 'to sensor S%d AOUT' % k), ('GND', 'ground')]
-    # breadboard: standing resistor, legs 0.1 in apart, connector1 (GND) left, connector0 (AOUT) right
+def build_rc(mod, fname, label, kind, valtxt, title, desc, pins, pcb_swap=False, bb_flat=None):
+    """Standing 2-pin part (resistor 'R' or ceramic capacitor 'C'), 2.54 mm pad pitch (THT).
+    connector0 / connector1 = pins[0] / pins[1]. Breadboard: connector1 on the left leg, connector0 on the right.
+    PCB: connector0 on the top pad, connector1 2.54 mm below (pcb_swap: the other way round); body outline over
+    the lower pad. Schematic: vertical, connector0 on top."""
+    bodycol = '#d9c58c' if kind == 'R' else '#e0a030'
     bb = [SVG_HEAD + '<svg xmlns="http://www.w3.org/2000/svg" version="1.2" width="5.08mm" height="10.16mm" viewBox="0 0 5.08 10.16">',
           '<g id="breadboard">',
-          '<rect x="0.25" y="0.4" width="2.05" height="5.6" rx="0.9" fill="#d9c58c" stroke="#8a7a50" stroke-width="0.15"/>',
-          '<rect x="0.25" y="1.4" width="2.05" height="0.5" fill="#8b4513"/><rect x="0.25" y="2.2" width="2.05" height="0.5" fill="#000000"/>',
-          '<rect x="0.25" y="3.0" width="2.05" height="0.5" fill="#2e8b57"/><rect x="0.25" y="4.6" width="2.05" height="0.4" fill="#d4af37"/>',
-          '<rect x="0.95" y="6.0" width="0.64" height="3.5" fill="#a0a0a0"/>',
-          '<path d="M1.27,0.6 C1.27,-0.3 3.81,-0.3 3.81,0.6 L3.81,9.5" fill="none" stroke="#a0a0a0" stroke-width="0.5"/>',
-          '<rect id="connector1pin" x="0.95" y="8.9" width="0.64" height="0.64" fill="#707070"/>',
-          '<rect id="connector0pin" x="3.49" y="8.9" width="0.64" height="0.64" fill="#707070"/>',
-          '<text x="3.1" y="4.4" font-family="Droid Sans" font-size="1.2" fill="#000000">R%d</text>' % k,
-          '</g>', '</svg>']
-    # schematic: vertical resistor, terminals top (AOUT) and bottom (GND) on the 0.1 in grid
+          '<rect x="0.25" y="0.4" width="2.05" height="5.6" rx="0.9" fill="%s" stroke="#8a7a50" stroke-width="0.15"/>' % bodycol]
+    if kind == 'R':
+        bb += ['<rect x="0.25" y="1.4" width="2.05" height="0.5" fill="#8b4513"/><rect x="0.25" y="2.2" width="2.05" height="0.5" fill="#000000"/>',
+               '<rect x="0.25" y="3.0" width="2.05" height="0.5" fill="#2e8b57"/><rect x="0.25" y="4.6" width="2.05" height="0.4" fill="#d4af37"/>']
+    bb += ['<rect x="0.95" y="6.0" width="0.64" height="3.5" fill="#a0a0a0"/>',
+           '<path d="M1.27,0.6 C1.27,-0.3 3.81,-0.3 3.81,0.6 L3.81,9.5" fill="none" stroke="#a0a0a0" stroke-width="0.5"/>',
+           '<rect id="connector1pin" x="0.95" y="8.9" width="0.64" height="0.64" fill="#707070"/>',
+           '<rect id="connector0pin" x="3.49" y="8.9" width="0.64" height="0.64" fill="#707070"/>',
+           '<text x="3.1" y="4.4" font-family="Droid Sans" font-size="1.2" fill="#000000">%s</text>' % label,
+           '</g>', '</svg>']
+    if bb_flat:
+        # lying flat on the breadboard: legs bb_span columns apart, left leg = bb_left connector
+        span, left = bb_flat
+        right = 'connector1' if left == 'connector0' else 'connector0'
+        xl, xr = 1.27, 1.27 + 2.54 * span
+        bb = [SVG_HEAD + '<svg xmlns="http://www.w3.org/2000/svg" version="1.2" width="%smm" height="3.9mm" viewBox="0 0 %s 3.9">'
+              % (f(xr + 1.27), f(xr + 1.27)), '<g id="breadboard">',
+              '<line x1="%s" y1="2.6" x2="%s" y2="2.6" stroke="#a0a0a0" stroke-width="0.5"/>' % (f(xl), f(xr)),
+              '<rect x="%s" y="1.7" width="%s" height="1.8" rx="0.8" fill="%s" stroke="#8a7a50" stroke-width="0.15"/>'
+              % (f(xl + 2.0), f(xr - xl - 4.0), bodycol),
+              '<text x="%s" y="3.0" font-family="Droid Sans" font-size="1.15" fill="#000000" text-anchor="middle">%s %s</text>'
+              % (f((xl + xr) / 2), label, valtxt),
+              '<rect id="%spin" x="%s" y="2.28" width="0.64" height="0.64" fill="#707070"/>' % (left, f(xl - 0.32)),
+              '<rect id="%spin" x="%s" y="2.28" width="0.64" height="0.64" fill="#707070"/>' % (right, f(xr - 0.32)),
+              '</g>', '</svg>']
     sc = [SVG_HEAD + '<svg xmlns="http://www.w3.org/2000/svg" version="1.2" width="0.3in" height="0.3in" viewBox="0 0 300 300">',
           '<g id="schematic">',
-          '<line id="connector0pin" x1="100" y1="0" x2="100" y2="70" stroke="#555555" stroke-width="10"/>',
+          '<line id="connector0pin" x1="100" y1="0" x2="100" y2="%d" stroke="#555555" stroke-width="10"/>' % (70 if kind == 'R' else 120),
           '<rect id="connector0terminal" x="95" y="0" width="10" height="0" fill="none" stroke="none"/>',
-          '<line id="connector1pin" x1="100" y1="230" x2="100" y2="300" stroke="#555555" stroke-width="10"/>',
-          '<rect id="connector1terminal" x="95" y="300" width="10" height="0" fill="none" stroke="none"/>',
-          '<rect x="65" y="70" width="70" height="160" fill="none" stroke="#000000" stroke-width="10"/>',
-          '<text x="150" y="140" font-family="Droid Sans" font-size="50" fill="#000000">R%d</text>' % k,
-          '<text x="150" y="210" font-family="Droid Sans" font-size="45" fill="#000000">1M</text>',
-          '</g>', '</svg>']
-    # pcb: pads at (0,0) and (0,2.54) mm, frame offset so everything is inside the viewBox
+          '<line id="connector1pin" x1="100" y1="%d" x2="100" y2="300" stroke="#555555" stroke-width="10"/>' % (230 if kind == 'R' else 180),
+          '<rect id="connector1terminal" x="95" y="300" width="10" height="0" fill="none" stroke="none"/>']
+    if kind == 'R':
+        sc.append('<rect x="65" y="70" width="70" height="160" fill="none" stroke="#000000" stroke-width="10"/>')
+    else:
+        sc += ['<line x1="50" y1="120" x2="150" y2="120" stroke="#000000" stroke-width="12"/>',
+               '<line x1="50" y1="180" x2="150" y2="180" stroke="#000000" stroke-width="12"/>']
+    sc += ['<text x="160" y="140" font-family="Droid Sans" font-size="50" fill="#000000">%s</text>' % label,
+           '<text x="160" y="210" font-family="Droid Sans" font-size="45" fill="#000000">%s</text>' % valtxt,
+           '</g>', '</svg>']
     ox, oy = 1.6, 2.6
     pw, ph = 3.2, 2.54 + 4.0
+    ys = (2.54, 0.0) if pcb_swap else (0.0, 2.54)      # y of connector0, connector1
     pc = [SVG_HEAD + '<svg xmlns="http://www.w3.org/2000/svg" version="1.2" width="%smm" height="%smm" viewBox="0 0 %s %s">'
           % (f(pw), f(ph), f(pw), f(ph)), '<g id="silkscreen">',
           '<circle cx="%s" cy="%s" r="1.3" fill="none" stroke="#000000" stroke-width="0.15"/>' % (f(ox), f(2.54 + oy)),
-          '<text x="%s" y="%s" font-family="OCRA" font-size="0.9" fill="#000000" text-anchor="middle">R%d</text>' % (f(ox), f(oy - 1.2), k),
+          '<text x="%s" y="%s" font-family="OCRA" font-size="0.9" fill="#000000" text-anchor="middle">%s</text>' % (f(ox), f(oy - 1.2), label),
           '</g>', '<g id="copper1"><g id="copper0">']
-    for i, y in enumerate((0.0, 2.54)):
+    for i, y in enumerate(ys):
         pc.append('<circle id="connector%dpin" cx="%s" cy="%s" r="%s" fill="none" stroke="#F7BD13" stroke-width="%s"/>'
                   % (i, f(ox), f(y + oy), f(HDR_PAD_R), f(HDR_PAD_SW)))
     pc += ['</g></g>', '</svg>']
     o = ['<?xml version="1.0" encoding="UTF-8"?>',
          '<module fritzingVersion="0.9.3b" moduleId="%s">' % mod,
-         ' <version>1</version>', ' <author>%s</author>' % AUTHOR, ' <title>Resistor 1 MOhm, standing, 2.54 mm (R%d)</title>' % k,
-         ' <label>R</label>', ' <date>%s</date>' % DATE,
-         ' <tags><tag>resistor</tag><tag>pull-down</tag></tags>',
-         ' <properties><property name="family">resistor</property><property name="resistance">1MOhm</property>'
-         '<property name="package">THT axial, standing, 2.54 mm pitch</property></properties>',
-         ' <description>1 MOhm pull-down from sensor S%d AOUT to GND: an unplugged sensor reads ~0 V instead of '
-         'floating. 1/4 W (or 1/8 W) axial resistor mounted standing, body over pad 2.</description>' % k, ' <views>',
+         ' <version>1</version>', ' <author>%s</author>' % AUTHOR, ' <title>%s</title>' % escape(title),
+         ' <label>%s</label>' % kind, ' <date>%s</date>' % DATE,
+         ' <tags><tag>%s</tag></tags>' % ('resistor' if kind == 'R' else 'capacitor'),
+         ' <properties><property name="family">%s</property><property name="package">THT, standing, 2.54 mm pitch</property></properties>'
+         % ('resistor' if kind == 'R' else 'ceramic capacitor'),
+         ' <description>%s</description>' % escape(desc), ' <views>',
          '  <iconView><layers image="icon/%s_icon.svg"><layer layerId="icon"/></layers></iconView>' % mod,
          '  <breadboardView><layers image="breadboard/%s_breadboard.svg"><layer layerId="breadboard"/></layers></breadboardView>' % mod,
          '  <schematicView><layers image="schematic/%s_schematic.svg"><layer layerId="schematic"/></layers></schematicView>' % mod,
@@ -709,11 +745,62 @@ def build_pulldown(k):
               '   </views>', '  </connector>']
     o += [' </connectors>', '</module>']
     bbs = '\n'.join(bb)
-    return write_fzpz('Pulldown_1M_R%d.fzpz' % k, {'part.%s.fzp' % mod: '\n'.join(o),
-                                                    'svg.breadboard.%s_breadboard.svg' % mod: bbs,
-                                                    'svg.schematic.%s_schematic.svg' % mod: '\n'.join(sc),
-                                                    'svg.pcb.%s_pcb.svg' % mod: '\n'.join(pc),
-                                                    'svg.icon.%s_icon.svg' % mod: bbs.replace('<g id="breadboard">', '<g id="icon">')})
+    return write_fzpz(fname, {'part.%s.fzp' % mod: '\n'.join(o),
+                              'svg.breadboard.%s_breadboard.svg' % mod: bbs,
+                              'svg.schematic.%s_schematic.svg' % mod: '\n'.join(sc),
+                              'svg.pcb.%s_pcb.svg' % mod: '\n'.join(pc),
+                              'svg.icon.%s_icon.svg' % mod: bbs.replace('<g id="breadboard">', '<g id="icon">')})
+
+
+def build_pulldown(k):
+    """R_k: 1 MOhm pull-down S_k AOUT -> GND (for R6: the P1.06 node -> GND, in parallel with R8)."""
+    mod = 'Pulldown_1M_standing_R%d_6b2d9e41c3a84f75b0e1%04d_1' % (k, k)
+    what = 'sensor S%d AOUT' % k if k < 6 else 'the MQ-2 divider node (P1.06)'
+    return build_rc(mod, 'Pulldown_1M_R%d.fzpz' % k, 'R%d' % k, 'R', '1M', 'Resistor 1 MOhm, standing, 2.54 mm (R%d)' % k,
+                    '1 MOhm pull-down from %s to GND: an unplugged sensor/module reads ~0 V instead of floating. '
+                    '1/4 W (or 1/8 W) axial resistor mounted standing, body over the lower pad.' % what,
+                    [('AOUT', 'to %s' % what), ('GND', 'ground')], bb_flat=(5, 'connector1') if k == 6 else None)
+
+
+def build_r7():
+    return build_rc('Resistor_10k_standing_R7_4c8e1f7a2b9d4036a5c1e0d7f3b92a64_1', 'Resistor_R7_10k.fzpz', 'R7', 'R', '10k',
+                    'Resistor 10 kOhm, standing, 2.54 mm (R7)',
+                    'MQ-2 divider top resistor R1 in the firmware (APP_GAS_DIV_TOP_OHM): module AO to the P1.06 node. Standing axial resistor.',
+                    [('AO', 'MQ-2 module AO (0..5 V)'), ('P1.06', 'divider node = P1.06 (AIN2)')], pcb_swap=True, bb_flat=(3, 'connector0'))
+
+
+def build_r8():
+    return build_rc('Resistor_20k_standing_R8_9d3b6e2a7c1f4085b4a2c9e8d1f06b37_1', 'Resistor_R8_20k.fzpz', 'R8', 'R', '20k',
+                    'Resistor 20 kOhm, standing, 2.54 mm (R8)',
+                    'MQ-2 divider bottom resistor (APP_GAS_DIV_BOTTOM_OHM): P1.06 node to GND, in parallel with the 1 MOhm R6. '
+                    'AO 5 V -> 3.31 V at the pin.', [('P1.06', 'divider node = P1.06'), ('GND', 'ground')], bb_flat=(5, 'connector1'))
+
+
+def build_c1():
+    return build_rc('Cap_100n_standing_C1_2e7a5c9b1d3f4068a9b0c4e1f7d82a53_1', 'Cap_C1_100n.fzpz', 'C1', 'C', '100n',
+                    'Capacitor 100 nF, standing, 2.54 mm (C1, optional)',
+                    'Optional 100 nF ceramic capacitor from the P1.06 node to GND (noise filter for the SAADC input).',
+                    [('P1.06', 'divider node = P1.06'), ('GND', 'ground')], bb_flat=(5, 'connector1'))
+
+
+MQ_PINS = [('VCC5', 'module supply 5 V (heater ~150 mA), from J8'), ('GND', 'ground'),
+           ('DO', 'digital output: not connected'), ('AO', 'analog output 0..5 V: only through R7 10k, NEVER directly to P1.06')]
+
+
+def build_mq2_header():
+    silk = [(0, -1.9, 'MQ-2', 1.2, 'middle')] + [(1.7, 2.54 * i + 0.4, nm, 0.9, 'start') for i, nm in enumerate(('VCC5', 'GND', 'DO', 'AO'))]
+    return header_part('MQ2_header_1x4_3f6b8d1e5a2c4097b7d3e0a9c5f14b82_1', 'MQ2_header_1x4.fzpz',
+                       'MQ-2 gas module header (1x4 2.54 mm: VCC5 GND DO AO)', 'MQ2', MQ_PINS, silk,
+                       'MQ-2 gas sensor module connection, 1x4 2.54 mm male header, top to bottom VCC5 (5 V from J8), GND, DO '
+                       '(not connected), AO (to R7 10k only). Wired with jumper wires or plugged in.', 'MQ-2 module', pin1_top=True)
+
+
+def build_v5_in():
+    silk = [(-1.0, -1.7, 'J8 5V IN', 1.0, 'start'), (1.6, 0.45, 'GND', 1.0, 'start'), (1.6, 2.54 + 0.45, '5V', 1.0, 'start')]
+    return header_part('V5_IN_header_1x2_7a1d4c9e2b6f4083a5e7d0c8b3f91e26_1', 'V5_IN_header_1x2.fzpz',
+                       '5 V input header (1x2 2.54 mm: 5V GND)', 'J8',
+                       [('5V', '5 V input for the MQ-2 heater: wire from the DK P5V0 pin (P30/P31/P32 pin 1)'), ('GND', 'ground (optional return wire)')],
+                       silk, 'MQ-2 supply input. Pin 1 5V (wire it to the DK P5V0 pin, 5.0 V, never to P1.06 or VDD), pin 2 GND.', 'J8 5V in')
 
 
 # =============================================================================================
@@ -772,20 +859,36 @@ class Part:
 # PCB pad positions (DK mm)
 # v2.3 layout: TSL2591 upright on the top edge, top right (far from the sensor headers), sensor facing out;
 # ADS1115 above S2..S5, S1..S6 along the bottom edge
-TSL_X0, TSL_PIN_Y = 86.0, 4.5      # leftmost pad (INT); INT SDA SCL GND 3Vo VIN at 2.54 mm steps
-TSL_PADS = ['INT', 'SDA', 'SCL', 'GND', '3.3V', 'VIN']
-X_VDD_R = 114.5                    # VDD feed (bottom) up the right edge: S6 VCC -> TSL VIN + ADS VDD
+TSL_X0, TSL_PIN_Y = 88.0, 17.0     # VIN pad; VIN 3Vo GND SCL SDA INT at 2.54 mm steps (flat, face up)
+TSL_PADS = ['VIN', '3.3V', 'GND', 'SCL', 'SDA', 'INT']
+TSL_BODY = (TSL_X0 - TSL_PAD_X0, TSL_PIN_Y - TSL_PAD_Y, TSL_X0 - TSL_PAD_X0 + TSL_W, TSL_PIN_Y - TSL_PAD_Y + TSL_H)   # x0 y0 x1 y1
+X_VDD_R = 114.5                    # VDD feed (bottom) up the right edge: S5 VCC -> TSL VIN + ADS VDD
+Y_VDD_T = 14.5                     # VDD line (bottom layer) above the TSL pads
 # ADS1115 (face down): a vertical pad column right of the TSL2591, below it; top to bottom
 # VDD GND SCL SDA ADDR ALERT A0 A1 A2 A3; the module body lies left of the column (x 93.3..110.4,
 # y 26.1..54.0), clear of P0/P2 and of the hole at (106, 58.5)
 ADS_X, ADS_Y0 = 108.5, 28.6
 VIA_HOLE, VIA_RING = 0.4, 0.3      # mm (Fritzing default via), if one is ever needed
 VIA_XY = {}                        # none: the column layout routes without crossings
-S_X0, S_PITCH = 49.5, 6.35         # S1; S1..S6 at 6.35 mm steps (room for the standing pull-downs)
+S_X0, S_PITCH = 49.5, 6.35         # S1; S1..S5 at 6.35 mm steps (room for the standing pull-downs)
 S_Y = {'AOUT': 55.0, 'GND': 57.54, 'VCC': 60.08}
 R_DX = 3.175                       # R_k pads half way to the next header: pad 1 on the AOUT row, pad 2 on the GND row
 J7_X = 21.0                        # next to the DK VDD pin (P6), short wire around the top edge
 J7_Y = {'GND': 3.0, 'VDD': 5.54}
+# ---- v2.4: MQ-2 gas module (far left, far from the TSL2591, the soil headers and the ADS1115)
+MQ_X, MQ_Y0 = 4.2, 33.19           # MQ-2 header column, top to bottom VCC5 GND DO AO (pitch 2.54)
+MQ_BODY = (7.5, 26.0, 39.5, 48.0)  # module keep-out 32 x 22 mm (silkscreen); sensor can ~18 mm high, hot
+J8_X = MQ_X                        # 5V IN header above the MQ-2 header: GND (top), 5V (bottom)
+J8_Y = {'GND': 20.5, '5V': 23.04}
+CL_YA, CL_YB = 52.2, 54.74         # divider cluster pad rows (standing parts, top / bottom pad)
+CL_X = {'R7': 14.0, 'R8': 19.0, 'R6': 24.0, 'C1': 29.0}
+X_GM = 6.4                         # MQ-2 GND link column
+Y_NODE = 30.5                      # P1.06 node trace between P1 and P2
+X_NODE = 47.5
+
+
+def mq_xy(i):
+    return MQ_X, MQ_Y0 + 2.54 * i
 
 
 def tsl_xy(name):
@@ -961,13 +1064,19 @@ def main():
     DK = Part(build_dk_part(), 'DK1')
     TSL = Part(build_tsl_part(), 'TSL2591')
     ADS = Part(build_ads_part(), 'ADS1115')
-    S = [Part(build_sensor_header(k), 'S%d' % k) for k in range(1, 7)]
+    S = [Part(build_sensor_header(k), 'S%d' % k) for k in range(1, 6)]
     J7 = Part(build_vdd_in(), 'J7')
-    R = [Part(build_pulldown(k), 'R%d' % k) for k in range(1, 7)]
-    parts = [DK, TSL, ADS] + S + [J7] + R
+    J8 = Part(build_v5_in(), 'J8')
+    MQ = Part(build_mq2_header(), 'MQ2')
+    R = [Part(build_pulldown(k), 'R%d' % k) for k in range(1, 7)]       # R1..R5: S1..S5 pull-downs, R6: P1.06 node
+    R7 = Part(build_r7(), 'R7')
+    R8 = Part(build_r8(), 'R8')
+    C1 = Part(build_c1(), 'C1')
+    parts = [DK, TSL, ADS] + S + [J7, J8, MQ] + R + [R7, R8, C1]
     VIAS.update({n: Via('Via%d' % i, VIA_XY[n]) for i, n in enumerate(sorted(VIA_XY), 1)})
 
     T = {n: TSL.cid(n) for n in ('VIN', '3.3V', 'GND', 'SCL', 'SDA', 'INT')}
+    M = {n: MQ.cid(n) for n in ('VCC5', 'GND', 'DO', 'AO')}
     A = {n: ADS.cid(n) for n in ('VDD', 'GND', 'SCL', 'SDA', 'ADDR', 'ALERT', 'AIN0', 'AIN1', 'AIN2', 'AIN3')}
     D = lambda hdr, n: (DK, dk_cid(hdr, n))
 
@@ -975,11 +1084,13 @@ def main():
     NETS = {
         'VDD': [D('P6', 2), (J7, 'connector0'), (TSL, T['VIN']), (ADS, A['VDD'])] + [(s, 'connector0') for s in S],
         'GND': [D('P1', 19), (J7, 'connector1'), (TSL, T['GND']), (ADS, A['GND']), (ADS, A['ADDR'])] + [(s, 'connector1') for s in S]
-               + [(r, 'connector1') for r in R],
+               + [(r, 'connector1') for r in R] + [(J8, 'connector1'), (MQ, M['GND']), (R8, 'connector1'), (C1, 'connector1')],
+        '5V': [D('P31', 1), (J8, 'connector0'), (MQ, M['VCC5'])],
+        'MQ_AO': [(MQ, M['AO']), (R7, 'connector0')],
         'SCL': [D('P1', 14), (TSL, T['SCL']), (ADS, A['SCL'])],
         'SDA': [D('P1', 15), (TSL, T['SDA']), (ADS, A['SDA'])],
         'P1.13_S1': [D('P1', 16), (S[0], 'connector2'), (R[0], 'connector0')],
-        'P1.06_S6': [D('P1', 9), (S[5], 'connector2'), (R[5], 'connector0')],
+        'P1.06_MQ2': [D('P1', 9), (R7, 'connector1'), (R8, 'connector0'), (R[5], 'connector0'), (C1, 'connector0')],
         'A0_S2': [(ADS, A['AIN0']), (S[1], 'connector2'), (R[1], 'connector0')],
         'A1_S3': [(ADS, A['AIN1']), (S[2], 'connector2'), (R[2], 'connector0')],
         'A2_S4': [(ADS, A['AIN2']), (S[3], 'connector2'), (R[3], 'connector0')],
@@ -988,13 +1099,19 @@ def main():
 
     # ---------------- PCB placement ----------------
     DK.pos['pcbView'] = mm(BOARD_X0, BOARD_Y0)
-    TSL.place_by('pcbView', T['VIN'], mm(*tsl_xy('VIN')))
+    TSL.place_by('pcbView', T['VIN'], mm(*tsl_xy('VIN')))   # flat: body north of the pad row
     ADS.place_by('pcbView', A['VDD'], mm(*ads_xy(0)))
     for k, s in enumerate(S, 1):
         s.place_by('pcbView', 'connector0', mm(*s_xy(k, 'VCC')))
     J7.place_by('pcbView', 'connector0', mm(J7_X, J7_Y['VDD']))
-    for k, r in enumerate(R, 1):
+    J8.place_by('pcbView', 'connector0', mm(J8_X, J8_Y['5V']))
+    MQ.place_by('pcbView', 'connector0', mm(*mq_xy(0)))
+    for k, r in enumerate(R[:5], 1):
         r.place_by('pcbView', 'connector0', mm(*r_xy(k, 0)))
+    R[5].place_by('pcbView', 'connector0', mm(CL_X['R6'], CL_YA))
+    R7.place_by('pcbView', 'connector1', mm(CL_X['R7'], CL_YA))       # node on the top pad, AO on the bottom pad
+    R8.place_by('pcbView', 'connector0', mm(CL_X['R8'], CL_YA))
+    C1.place_by('pcbView', 'connector0', mm(CL_X['C1'], CL_YA))
 
     # ---------------- PCB traces (DK mm) ----------------
     TOP, BOT = 'copper1trace', 'copper0trace'
@@ -1015,55 +1132,76 @@ def main():
     X_GR = AX + 2.5               # ADS GND/ADDR strap column (top), right of the pads
     X_VR = AX + 2.0               # ADS VDD feed column (bottom), right of the pads
     Y_GL = 53.5                   # GND link (top) from the ADS strap to the x=88 GND riser
+    Y_GT = 12.0                   # TSL GND (top layer) runs along y = 12 to the strap column
+    Y_SCL = 19.5                  # TSL SCL (top) runs left along y = 19.5 to P1.11
+    MQP = lambda i: mq_xy(i)
+    RA7, RB7 = (R7, 'connector1'), (R7, 'connector0')     # R7 node pad / AO pad
     routes = [
         # net, layer, width, points, start ref, end ref
-        # SCL (top): TSL SCL down to y=19.8 and left above the P1 even row into P1.11; on down + right to ADS SCL
-        ('SCL', TOP, SIG, [tsl_xy('SCL'), (tx('SCL'), 19.8), (P1(14)[0], 19.8)], (TSL, T['SCL']), None),
-        ('SCL', TOP, SIG, [(P1(14)[0], 19.8), P1(14)], None, D('P1', 14)),
-        ('SCL', TOP, SIG, [(tx('SCL'), 19.8), (tx('SCL'), ay(2)), ads_xy(2)], None, (ADS, A['SCL'])),
+        # SCL (top): TSL SCL down to y=21 and left above the P1 even row into P1.11; on down + right to ADS SCL
+        ('SCL', TOP, SIG, [tsl_xy('SCL'), (tx('SCL'), Y_SCL), (P1(14)[0], Y_SCL)], (TSL, T['SCL']), None),
+        ('SCL', TOP, SIG, [(P1(14)[0], Y_SCL), P1(14)], None, D('P1', 14)),
+        ('SCL', TOP, SIG, [(tx('SCL'), Y_SCL), (tx('SCL'), ay(2)), ads_xy(2)], None, (ADS, A['SCL'])),
         # SDA (bottom): TSL SDA down to y=31.5 (between P1 and P2), left and up into P1.12; ADS SDA joins at the corner
         ('SDA', BOT, SIG, [tsl_xy('SDA'), (tx('SDA'), 31.5), (P1(15)[0], 31.5)], (TSL, T['SDA']), None),
         ('SDA', BOT, SIG, [(P1(15)[0], 31.5), P1(15)], None, D('P1', 15)),
         ('SDA', BOT, SIG, [(tx('SDA'), 31.5), (tx('SDA'), ay(3)), ads_xy(3)], None, (ADS, A['SDA'])),
         # S1 AOUT -> P1.13 (bottom): up the left side of P2/P1, into the P1 even row from above
         ('P1.13', BOT, SIG, [s_xy(1, 'AOUT'), (sx(1), 21.6), (P1(16)[0], 21.6), P1(16)], SA(1), D('P1', 16)),
-        # S6 AOUT -> P1.06 (top): up the right side, left between P1 and P2
-        ('P1.06', TOP, SIG, [s_xy(6, 'AOUT'), (sx(6), 30.5), (P1(9)[0], 30.5), P1(9)], SA(6), D('P1', 9)),
     ] + [
         # ADS A0..A3 -> S2..S5 AOUT (bottom): straight left from each pad, then down to the sensor header.
-        # Top pad (A0) -> leftmost header (S2) ... bottom pad (A3) -> S5: the lanes nest, nothing crosses.
         ('A%d' % c, BOT, SIG, [ads_xy(6 + c), (sx(2 + c), ay(6 + c)), s_xy(2 + c, 'AOUT')], (ADS, A['AIN%d' % c]), SA(2 + c))
         for c in range(4)
     ] + [
         # S_k AOUT -> R_k pad 1 (1 MOhm pull-down; pad 2 sits on the GND row)
-        ('AOUT%d' % k, TOP, SIG, [s_xy(k, 'AOUT'), r_xy(k, 0)], SA(k), RA(k)) for k in range(1, 7)
+        ('AOUT%d' % k, TOP, SIG, [s_xy(k, 'AOUT'), r_xy(k, 0)], SA(k), RA(k)) for k in range(1, 6)
     ]
-    # GND row (top): S1 GND, R1, S2 GND, R2, ... S6 GND, R6, then up the right side (x=88) to P1 pin 19
+    # GND row (top): S1 GND, R1, S2 GND, R2, ... S5 GND, R5, then up the right side (x=88) to P1 pin 19
     gnd_nodes = []
-    for k in range(1, 7):
+    for k in range(1, 6):
         gnd_nodes += [(s_xy(k, 'GND'), SG(k)), (r_xy(k, 1), RG(k))]
-    for a, b in zip(gnd_nodes, gnd_nodes[1:]):
-        routes.append(('GND', TOP, PWR, [a[0], b[0]], a[1], b[1]))
+    for a_, b_ in zip(gnd_nodes, gnd_nodes[1:]):
+        routes.append(('GND', TOP, PWR, [a_[0], b_[0]], a_[1], b_[1]))
     routes += [
-        ('GND', TOP, PWR, [r_xy(6, 1), (88.0, yG), (88.0, Y_GL)], RG(6), None),
+        ('GND', TOP, PWR, [r_xy(5, 1), (88.0, yG), (88.0, Y_GL)], RG(5), None),
         ('GND', TOP, PWR, [(88.0, Y_GL), (88.0, P1(19)[1])], None, None),
         ('GND', TOP, PWR, [(88.0, P1(19)[1]), P1(19)], None, D('P1', 19)),
-        # J7 GND -> down the left side -> along the P1 even row into P1 pin 2 (DK GND; the DK joins it to pin 19)
-        ('GND', TOP, PWR, [(J7_X, J7_Y['GND']), (23.5, J7_Y['GND']), (23.5, P1(2)[1]), P1(2)], (J7, 'connector1'), D('P1', 2)),
+        # J7 GND -> down the left side -> along the P1 even row into P1 pin 2 (DK GND; the DK joins it to pin 19);
+        # the J8 / MQ-2 GND link joins at (23.5, 20.5)
+        ('GND', TOP, PWR, [(J7_X, J7_Y['GND']), (23.5, J7_Y['GND']), (23.5, J8_Y['GND'])], (J7, 'connector1'), None),
+        ('GND', TOP, PWR, [(23.5, J8_Y['GND']), (23.5, P1(2)[1]), P1(2)], None, D('P1', 2)),
         # ADS GND and ADDR (address 0x48) -> strap right of the pads -> down -> left to the x=88 riser
         ('GND', TOP, PWR, [ads_xy(1), (X_GR, ay(1)), (X_GR, ay(4))], (ADS, A['GND']), None),
-        # TSL GND (top): down to y=12, right to the strap column, down into the ADS GND strap
-        ('GND', TOP, PWR, [tsl_xy('GND'), (tx('GND'), 12.0), (X_GR, 12.0), (X_GR, ay(1))], (TSL, T['GND']), None),
+        # TSL GND (top): up to y=13.5, right to the strap column, down into the ADS GND strap
+        ('GND', TOP, PWR, [tsl_xy('GND'), (tx('GND'), Y_GT), (X_GR, Y_GT), (X_GR, ay(1))], (TSL, T['GND']), None),
         ('GND', TOP, PWR, [ads_xy(4), (X_GR, ay(4))], (ADS, A['ADDR']), None),
         ('GND', TOP, PWR, [(X_GR, ay(4)), (X_GR, Y_GL), (88.0, Y_GL)], None, None),
-        # VDD (bottom): J7 -> left side -> bottom edge -> S VCC row (S1..S6); S6 VCC -> along the bottom edge ->
-        # up the right edge -> y=9 -> TSL VIN, and down to the ADS VDD (no trace crosses under the TSL SDA/SCL/GND)
-        ('VDD', BOT, PWR, [(J7_X, J7_Y['VDD']), (J7_X, 62.5), (sx(1), 62.5), s_xy(1, 'VCC')], (J7, 'connector0'), SV(1)),
-        ('VDD', BOT, PWR, [s_xy(6, 'VCC'), (sx(6), 62.5), (X_VDD_R, 62.5), (X_VDD_R, 9.0), (X_VR, 9.0)], SV(6), None),
-        ('VDD', BOT, PWR, [(X_VR, 9.0), (tx('VIN'), 9.0), tsl_xy('VIN')], None, (TSL, T['VIN'])),
-        ('VDD', BOT, PWR, [(X_VR, 9.0), (X_VR, ay(0)), ads_xy(0)], None, (ADS, A['VDD'])),
+        # J8 GND -> right to the link column, and on along y=20.5 into the J7 GND trace; MQ-2 GND joins the link column
+        ('GND', TOP, PWR, [(J8_X, J8_Y['GND']), (X_GM, J8_Y['GND'])], (J8, 'connector1'), None),
+        ('GND', TOP, PWR, [(X_GM, J8_Y['GND']), (23.5, J8_Y['GND'])], None, None),
+        ('GND', TOP, PWR, [MQP(1), (X_GM, MQP(1)[1]), (X_GM, J8_Y['GND'])], (MQ, M['GND']), None),
+        # VDD (bottom): J7 -> y=8.9 -> left edge (x=2) -> bottom edge -> S VCC row (S1..S5); S5 VCC -> along the bottom edge ->
+        # up the right edge -> y=16 -> TSL VIN, and down to the ADS VDD (no trace crosses under the TSL SDA/SCL/GND)
+        ('VDD', BOT, PWR, [(J7_X, J7_Y['VDD']), (J7_X, 8.9), (2.0, 8.9), (2.0, 62.5), (sx(1), 62.5), s_xy(1, 'VCC')], (J7, 'connector0'), SV(1)),
+        ('VDD', BOT, PWR, [s_xy(5, 'VCC'), (sx(5), 62.5), (X_VDD_R, 62.5), (X_VDD_R, Y_VDD_T), (X_VR, Y_VDD_T)], SV(5), None),
+        ('VDD', BOT, PWR, [(X_VR, Y_VDD_T), (tx('VIN'), Y_VDD_T), tsl_xy('VIN')], None, (TSL, T['VIN'])),
+        ('VDD', BOT, PWR, [(X_VR, Y_VDD_T), (X_VR, ay(0)), ads_xy(0)], None, (ADS, A['VDD'])),
     ] + [
-        ('VDD', BOT, PWR, [s_xy(k, 'VCC'), s_xy(k + 1, 'VCC')], SV(k), SV(k + 1)) for k in range(1, 6)
+        ('VDD', BOT, PWR, [s_xy(k, 'VCC'), s_xy(k + 1, 'VCC')], SV(k), SV(k + 1)) for k in range(1, 5)
+    ] + [
+        # ---- MQ-2 (top layer): 5 V from J8 to VCC5 (0.6 mm: heater 150 mA)
+        ('5V', TOP, PWR, [(J8_X, J8_Y['5V']), MQP(0)], (J8, 'connector0'), (MQ, M['VCC5'])),
+        # AO -> down the left side -> along y=54.74 into R7 (bottom pad)
+        ('MQ_AO', TOP, SIG, [MQP(3), (MQ_X, CL_YB), (CL_X['R7'], CL_YB)], (MQ, M['AO']), RB7),
+        # P1.06 node (top): R7 - R8 - R6 - C1 along y=52.2, then to P1 pin 9 via x=47.5 and y=30.5
+        ('P1.06', TOP, SIG, [(CL_X['R7'], CL_YA), (CL_X['R8'], CL_YA)], RA7, (R8, 'connector0')),
+        ('P1.06', TOP, SIG, [(CL_X['R8'], CL_YA), (CL_X['R6'], CL_YA)], (R8, 'connector0'), (R[5], 'connector0')),
+        ('P1.06', TOP, SIG, [(CL_X['R6'], CL_YA), (CL_X['C1'], CL_YA)], (R[5], 'connector0'), (C1, 'connector0')),
+        ('P1.06', TOP, SIG, [(CL_X['C1'], CL_YA), (X_NODE, CL_YA), (X_NODE, Y_NODE), (P1(9)[0], Y_NODE), P1(9)], (C1, 'connector0'), D('P1', 9)),
+        # cluster GND (top): R8 - R6 - C1 along y=54.74, then east and down into the S1 GND pad
+        ('GND', TOP, PWR, [(CL_X['R8'], CL_YB), (CL_X['R6'], CL_YB)], (R8, 'connector1'), (R[5], 'connector1')),
+        ('GND', TOP, PWR, [(CL_X['R6'], CL_YB), (CL_X['C1'], CL_YB)], (R[5], 'connector1'), (C1, 'connector1')),
+        ('GND', TOP, PWR, [(CL_X['C1'], CL_YB), (47.6, CL_YB), (47.6, yG), s_xy(1, 'GND')], (C1, 'connector1'), SG(1)),
     ]
     pcb_wires = [{'pts': [mm(*p) for p in pts], 'start': s, 'end': e, 'layer': layer, 'mils': w, 'net': net}
                  for net, layer, w, pts, s, e in routes]
@@ -1080,11 +1218,20 @@ def main():
     plug_row(J7, ['connector0', 'connector1'], 2)
     plug_row(TSL, [T[n] for n in ('VIN', '3.3V', 'GND', 'SCL', 'SDA', 'INT')], 8)
     plug_row(ADS, [A[n] for n in ('VDD', 'GND', 'SCL', 'SDA', 'ADDR', 'ALERT', 'AIN0', 'AIN1', 'AIN2', 'AIN3')], 20)
-    S_COL = [33 + 4 * k for k in range(6)]
+    S_COL = [33 + 4 * k for k in range(5)]
     for k, s in enumerate(S):
         plug_row(s, ['connector0', 'connector1', 'connector2'], S_COL[k])
-    for k, r in enumerate(R):   # pull-down across the S GND (left leg) and AOUT (right leg) strips
+    for k, r in enumerate(R[:5]):   # pull-down across the S GND (left leg) and AOUT (right leg) strips
         plug_row(r, ['connector1', 'connector0'], S_COL[k] + 1, 'B')
+    # MQ-2: header on strips 53..56 (VCC5 GND DO AO). Flat parts, one row each: R8 / R6 / C1 from GND strip 54 to the node strip 59
+    # (= P1.06), R7 from the AO strip 56 to the node strip 59.
+    plug_row(MQ, [M[n] for n in ('VCC5', 'GND', 'DO', 'AO')], 53)
+    for part, row in ((R8, 'C'), (R[5], 'B'), (C1, 'A')):
+        part.place_by('breadboardView', 'connector1', bbx(54, row))
+        plugs += [(part, 'connector1', 'pin54%s' % row), (part, 'connector0', 'pin59%s' % row)]
+    R7.place_by('breadboardView', 'connector0', bbx(56, 'D'))
+    plugs += [(R7, 'connector0', 'pin56D'), (R7, 'connector1', 'pin59D')]
+    plug_row(J8, ['connector0', 'connector1'], 61)             # 5V IN on strips 61 (5V) / 62 (GND)
     col_of = {(p.title, c): int(h[3:-1]) for p, c, h in plugs}
     C = lambda part, cid: col_of[(part.title, cid)]
     RED, BLK, YEL, BLU, GRN, ORG, PUR = '#cc1414', '#404040', '#ffe24d', '#418dd9', '#47cc79', '#ef6100', '#b673e6'
@@ -1100,8 +1247,10 @@ def main():
     # rails: X (inner, y=136.8) = GND, W (outer, y=144) = VDD
     for part, cid in [(J7, 'connector0'), (TSL, T['VIN']), (ADS, A['VDD'])] + [(s, 'connector0') for s in S]:
         to_rail(part, cid, 'W', RED)
-    for part, cid in [(J7, 'connector1'), (TSL, T['GND']), (ADS, A['GND']), (ADS, A['ADDR'])] + [(s, 'connector1') for s in S]:
+    for part, cid in [(J7, 'connector1'), (TSL, T['GND']), (ADS, A['GND']), (ADS, A['ADDR'])] + [(s, 'connector1') for s in S] \
+            + [(J8, 'connector1')]:
         to_rail(part, cid, 'X', BLK)
+    to_rail(MQ, M['GND'], 'X', BLK, 'D')          # GND strip 54: MQ-2 GND, R8, R6, C1
     # DK GND (P1 pin 19) -> GND rail, DK VDD -> J7 pin 1 (the flying lead)
     gh = rail_col('X', 58)
     bbw([DK.scene('breadboardView', dk_cid('P1', 19)), bb_hole(gh)], D('P1', 19), ('BB', gh), BLK, 'DK GND P1-19')
@@ -1120,14 +1269,23 @@ def main():
         ylane = bbx(1, 'A')[1] + (0.55 + 0.1 * k) * 90
         p0, p1 = bbx(cs, 'D'), bbx(ca, 'D')
         bbw([p0, (p0[0], ylane), (p1[0], ylane), p1], ('BB', 'pin%dD' % cs), ('BB', 'pin%dD' % ca), GRN, 'S%d AOUT -> ADS A%d' % (k + 2, k))
-    for s, hdr_n, color in ((S[0], 16, ORG), (S[5], 9, PUR)):
+    for s, hdr_n, color in ((S[0], 16, ORG),):
         cs = C(s, 'connector2')
         bbw([DK.scene('breadboardView', dk_cid('P1', hdr_n)), bbx(cs, 'D')], D('P1', hdr_n), ('BB', 'pin%dD' % cs), color,
             'DK P1.%02d -> %s AOUT' % (hdr_n - 3, s.title))
 
+    # MQ-2: J8 5V strip 61 -> VCC5 strip 53 (jumper), DK P5V0 -> J8, DK P1.06 -> node strip 59
+    WHT = '#ff8fb1'
+    yl = bbx(1, 'A')[1]
+    p0, p1 = bbx(61, 'A'), bbx(53, 'A')
+    bbw([p0, (p0[0], yl + 1.05 * 90), (p1[0], yl + 1.05 * 90), p1], ('BB', 'pin61A'), ('BB', 'pin53A'), WHT, 'J8 5V -> MQ-2 VCC5')
+    bbw([DK.scene('breadboardView', dk_cid('P31', 1)), bbx(61, 'D')], D('P31', 1), ('BB', 'pin61D'), WHT, 'DK P5V0 -> J8 5V IN (flying lead)')
+    bbw([DK.scene('breadboardView', dk_cid('P1', 9)), bbx(59, 'E')], D('P1', 9), ('BB', 'pin59E'), PUR, 'DK P1.06 -> divider node')
+
     # ---------------- Schematic ----------------
     DK.pos['schematicView'] = inch(0, 0)
-    place_sch = {TSL: (4.0, 0.3), ADS: (4.0, 1.9), J7: (4.0, 4.3)}
+    place_sch = {TSL: (4.0, 0.3), ADS: (4.0, 1.9), J7: (4.0, 4.3), J8: (4.0, 5.4), MQ: (7.4, 4.9),
+                 R[5]: (5.8, 5.0), R7: (5.8, 6.3), R8: (5.8, 7.6), C1: (5.8, 8.9)}
     for k, s in enumerate(S):
         place_sch[s] = (7.0, 0.2 + 0.9 * k)
         place_sch[R[k]] = (5.8, 0.6 + 0.9 * k)
@@ -1146,12 +1304,12 @@ def main():
         for cid in p.conn:
             gx, gy = G(p.scene('schematicView', cid))
             escape_of[(p.title, cid)] = 'W' if gx <= x0 else 'E' if gx >= x1 else 'N' if gy <= y0 else 'S'
-    router = SchRouter((-6, -6, 100, 60), blocked)
+    router = SchRouter((-6, -6, 110, 130), blocked)
     term_nodes = {}
     for net, members in NETS.items():
         for p, cid in members:
             term_nodes[(p.title, cid)] = G(p.scene('schematicView', cid))
-    order = ['SCL', 'SDA', 'P1.13_S1', 'P1.06_S6', 'A0_S2', 'A1_S3', 'A2_S4', 'A3_S5', 'GND', 'VDD']
+    order = ['SCL', 'SDA', 'P1.13_S1', 'A0_S2', 'A1_S3', 'A2_S4', 'A3_S5', 'GND', 'VDD', 'P1.06_MQ2', 'MQ_AO', '5V']
     sch_segments = {}
     for net in order:
         members = NETS[net]
@@ -1160,7 +1318,7 @@ def main():
             t0 = term_nodes[(p.title, cid)]
             path = router.route(net, [t0], tree, escape_of[(p.title, cid)])
             if path is None:
-                raise SystemExit('schematic: cannot route %s to %s.%s' % (net, p.title, cid))
+                raise SystemExit('schematic: cannot route %s to %s.%s from %s esc %s; tree size %d' % (net, p.title, cid, t0, escape_of[(p.title, cid)], len(tree)))
             router.commit(net, path)
             tree |= set(path)
         sch_segments[net] = tree_to_chains(router.edges[net])

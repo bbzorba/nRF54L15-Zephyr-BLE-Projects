@@ -11,6 +11,9 @@ static struct bt_uuid_128 lux_uuid = BT_UUID_INIT_128(LR_UUID_LUX_VAL);
 
 static struct bt_uuid_128 moist_uuid = BT_UUID_INIT_128(LR_UUID_MOIST_VAL);
 
+static struct bt_uuid_128 gas_uuid = BT_UUID_INIT_128(LR_UUID_GAS_VAL);
+
+static uint8_t gas_value[4] = {0xFF, 0xFF, 0x02, 0}; /* N/A, warm-up */
 static uint8_t moist_value[8];
 static uint8_t moist_len;
 static uint32_t hb_value;
@@ -29,6 +32,12 @@ static ssize_t read_moist(struct bt_conn *conn, const struct bt_gatt_attr *attr,
 			  uint16_t len, uint16_t offset)
 {
 	return bt_gatt_attr_read(conn, attr, buf, len, offset, moist_value, moist_len);
+}
+
+static ssize_t read_gas(struct bt_conn *conn, const struct bt_gatt_attr *attr, void *buf,
+			uint16_t len, uint16_t offset)
+{
+	return bt_gatt_attr_read(conn, attr, buf, len, offset, gas_value, sizeof(gas_value));
 }
 
 /* CCC write needs encryption, so subscribing triggers pairing on the central. */
@@ -52,6 +61,12 @@ static ssize_t moist_ccc_write(struct bt_conn *conn, const struct bt_gatt_attr *
 static struct bt_gatt_ccc_managed_user_data moist_ccc =
 	BT_GATT_CCC_MANAGED_USER_DATA_INIT(NULL, moist_ccc_write, NULL);
 
+static struct bt_gatt_ccc_managed_user_data gas_ccc =
+	BT_GATT_CCC_MANAGED_USER_DATA_INIT(NULL, moist_ccc_write, NULL);
+
+/* Attribute indices (notify uses them): 0 service, 1/2/3 heartbeat decl/value/CCC,
+ * 4/5/6 lux, 7/8/9 moisture, 10/11/12 gas. Append new characteristics at the end.
+ */
 BT_GATT_SERVICE_DEFINE(lr_svc,
 	BT_GATT_PRIMARY_SERVICE(&svc_uuid),
 	BT_GATT_CHARACTERISTIC(&hb_uuid.uuid, BT_GATT_CHRC_READ | BT_GATT_CHRC_NOTIFY,
@@ -63,6 +78,9 @@ BT_GATT_SERVICE_DEFINE(lr_svc,
 	BT_GATT_CHARACTERISTIC(&moist_uuid.uuid, BT_GATT_CHRC_READ | BT_GATT_CHRC_NOTIFY,
 			       BT_GATT_PERM_READ_ENCRYPT, read_moist, NULL, NULL),
 	BT_GATT_CCC_MANAGED(&moist_ccc, BT_GATT_PERM_READ | BT_GATT_PERM_WRITE_ENCRYPT),
+	BT_GATT_CHARACTERISTIC(&gas_uuid.uuid, BT_GATT_CHRC_READ | BT_GATT_CHRC_NOTIFY,
+			       BT_GATT_PERM_READ_ENCRYPT, read_gas, NULL, NULL),
+	BT_GATT_CCC_MANAGED(&gas_ccc, BT_GATT_PERM_READ | BT_GATT_PERM_WRITE_ENCRYPT),
 );
 
 static void notify_u32(const struct bt_gatt_attr *attr, uint32_t v)
@@ -94,4 +112,10 @@ void lr_svc_moisture_update(const uint8_t *pct, uint8_t n)
 	memcpy(moist_value, pct, n);
 	moist_len = n;
 	(void)bt_gatt_notify(NULL, &lr_svc.attrs[8], moist_value, moist_len);
+}
+
+void lr_svc_gas_update(const uint8_t val[4])
+{
+	memcpy(gas_value, val, sizeof(gas_value));
+	(void)bt_gatt_notify(NULL, &lr_svc.attrs[11], gas_value, sizeof(gas_value));
 }

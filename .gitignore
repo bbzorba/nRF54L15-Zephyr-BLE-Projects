@@ -34,5 +34,5 @@ local.mk
 # BLE pairing passkey (see applications/ble_plant_tracker/passkey.conf.example)
 **/passkey.conf
 
-# Wi-Fi credentials (see applications/basak-plant-world-WiFi/wifi.conf.example)
+# Wi-Fi credentials (local config files, never commit)
 **/wifi.conf

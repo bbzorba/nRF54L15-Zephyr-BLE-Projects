@@ -24,13 +24,12 @@ LOG_MODULE_REGISTER(moisture, LOG_LEVEL_INF);
 #define ZU DT_PATH(zephyr_user)
 #define ADS_NODE DT_NODELABEL(ads1115)
 
-/* zephyr,user io-channels: 0 = S1 (AIN6), 1 = S6 (AIN2), 2 = ADS1115 ch 0 */
+/* zephyr,user io-channels: 0 = S1 (AIN6), 1 = MQ-2 (AIN2, gas.c), 2 = ADS1115 ch 0 */
 static const struct adc_dt_spec saadc_s1 = ADC_DT_SPEC_GET_BY_IDX(ZU, 0);
-static const struct adc_dt_spec saadc_s6 = ADC_DT_SPEC_GET_BY_IDX(ZU, 1);
 static const struct adc_dt_spec ads_tmpl = ADC_DT_SPEC_GET_BY_IDX(ZU, 2);
 static const struct i2c_dt_spec ads_i2c = I2C_DT_SPEC_GET(ADS_NODE);
 
-static bool saadc_ok[2];   /* S1, S6 */
+static bool saadc_ok;      /* S1 (P1.06 = MQ-2 gas input, see gas.c) */
 static bool ads_ok;        /* ADS1115 answered on I2C */
 static bool ads_logged;
 static int64_t ads_next_probe;
@@ -54,16 +53,12 @@ static void ads_probe(void)
 
 int moisture_init(void)
 {
-	const struct adc_dt_spec *s[2] = {&saadc_s1, &saadc_s6};
-
-	for (int i = 0; i < 2; i++) {
-		saadc_ok[i] = adc_is_ready_dt(s[i]) && adc_channel_setup_dt(s[i]) == 0;
-		if (!saadc_ok[i]) {
-			LOG_ERR("S%d: SAADC setup failed", i ? 6 : 1);
-		}
+	saadc_ok = adc_is_ready_dt(&saadc_s1) && adc_channel_setup_dt(&saadc_s1) == 0;
+	if (!saadc_ok) {
+		LOG_ERR("S1: SAADC setup failed");
 	}
 	ads_probe();
-	return (saadc_ok[0] || saadc_ok[1] || ads_ok) ? 0 : -ENODEV;
+	return (saadc_ok || ads_ok) ? 0 : -ENODEV;
 }
 
 static int read_one(const struct adc_dt_spec *spec, const struct adc_channel_cfg *cfg,
@@ -105,16 +100,17 @@ int moisture_read(int idx, int32_t *raw, int32_t *mv, uint8_t *pct)
 	if (idx < 0 || idx >= MOIST_N) {
 		return -EINVAL;
 	}
+	if (idx == MOIST_N - 1) {
+		return -ENODEV; /* S6 = P1.06 is the MQ-2 gas input (gas.c): always N/A */
+	}
 	if (!(CONFIG_APP_MOIST_ENABLED_MASK & BIT(idx))) {
 		return -ENODEV; /* disabled in Kconfig: reported as N/A */
 	}
-	if (idx == 0 || idx == MOIST_N - 1) {
-		int k = idx ? 1 : 0;
-
-		if (!saadc_ok[k]) {
+	if (idx == 0) {
+		if (!saadc_ok) {
 			return -ENODEV;
 		}
-		err = read_one(k ? &saadc_s6 : &saadc_s1, NULL, raw, mv);
+		err = read_one(&saadc_s1, NULL, raw, mv);
 		if (err) {
 			return err;
 		}

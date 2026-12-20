@@ -8,4 +8,4 @@ endif()
 find_package(Zephyr REQUIRED HINTS $ENV{ZEPHYR_BASE})
 project(basak_plant_world)
 
-target_sources(app PRIVATE src/main.c src/living_room_svc.c src/light.c src/moisture.c src/ota.c)
+target_sources(app PRIVATE src/main.c src/living_room_svc.c src/light.c src/moisture.c src/gas.c src/gas_logic.c src/ota.c)

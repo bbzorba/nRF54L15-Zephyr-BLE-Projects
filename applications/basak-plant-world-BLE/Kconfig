@@ -38,9 +38,46 @@ config APP_MOIST_ENABLED_MASK
 	range 0x0 0x3F
 	default 0x3F
 	help
-	  A sensor whose bit is clear is not sampled and reports N/A. Use it
+	  Bit5 (S6, P1.06) is ignored: that pin is the MQ-2 gas input, S6 is
+	  always N/A. A sensor whose bit is clear is not sampled and reports N/A. Use it
 	  while inputs are unconnected (no shield pull-downs: they float and
 	  read garbage). Default: all six (the shield PCB).
+
+config APP_GAS_CHECK_INTERVAL_S
+	int "MQ-2 gas check interval (s)"
+	range 1 600
+	default 10
+	help
+	  The MQ-2 AO level is read this often (one SAADC read) so that an
+	  alarm is notified quickly. The value is also notified with every
+	  APP_SAMPLE_INTERVAL_S sample.
+
+config APP_GAS_ALARM_MV
+	int "Gas alarm level (mV at the module's AO)"
+	range 100 5000
+	default 2000
+
+config APP_GAS_HYST_MV
+	int "Gas alarm clears below this level (mV at AO)"
+	range 0 5000
+	default 1800
+
+config APP_GAS_WARMUP_S
+	int "MQ-2 warm-up after boot (s), no alarm during it"
+	range 0 3600
+	default 180
+
+config APP_GAS_DIV_TOP_OHM
+	int "Divider R1 (AO to P1.06), ohm"
+	default 10000
+
+config APP_GAS_DIV_BOTTOM_OHM
+	int "Divider R2 (P1.06 to GND), ohm"
+	default 20000
+
+config APP_GAS_PULLDOWN_OHM
+	int "Shield pull-down on the P1.06 net (parallel to R2), ohm; 0 = none"
+	default 1000000
 
 endmenu
 

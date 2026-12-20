@@ -34,6 +34,7 @@
 #include "living_room_svc.h"
 #include "light.h"
 #include "moisture.h"
+#include "gas.h"
 #include "ota.h"
 
 BUILD_ASSERT(CONFIG_APP_BLE_PASSKEY >= 100000,
@@ -45,6 +46,7 @@ LOG_MODULE_REGISTER(basak_plant_world, LOG_LEVEL_INF);
 #define DEVICE_NAME     CONFIG_BT_DEVICE_NAME
 #define DEVICE_NAME_LEN (sizeof(DEVICE_NAME) - 1)
 #define SAMPLE_MS    (CONFIG_APP_SAMPLE_INTERVAL_S * 1000LL)
+#define GAS_MS       (CONFIG_APP_GAS_CHECK_INTERVAL_S * 1000LL)
 #define HEARTBEAT_MS (CONFIG_APP_HEARTBEAT_INTERVAL_S * 1000LL)
 /* Wake at least this often to feed the 30 s hardware watchdog (ota.c). */
 #define WDT_FEED_MS  20000LL
@@ -219,6 +221,27 @@ static struct bt_conn_auth_info_cb auth_info_cb = {
 	.pairing_failed = pairing_failed,
 };
 
+/* Notify the MQ-2 value (4 bytes, see living_room_svc.h). */
+static void gas_notify(const struct gas_result *g)
+{
+	uint8_t v[4];
+
+	gas_encode(g, v);
+	lr_svc_gas_update(v);
+}
+
+/* Fast gas check: one SAADC read; notifies at once when the alarm flag changes. */
+static void gas_fast_check(void)
+{
+	struct gas_result g;
+
+	gas_check(&g);
+	if (g.alarm_changed) {
+		gas_notify(&g);
+		LOG_WRN("gas alarm %s (AO %u mV)", (g.flags & GAS_FLAG_ALARM) ? "ON" : "off", g.ao_mv);
+	}
+}
+
 /* Read all sensors and notify light_lux + moisture. The console gets ONE line
  * per sample (each console write flashes the debugger LED LD1, so it flashes
  * once a minute, when the values are sent); warnings are folded into it too.
@@ -228,7 +251,7 @@ static void sample_and_notify(void)
 	uint32_t mlux;
 	int lerr = light_get_lux(&mlux);
 	uint8_t mp[MOIST_N];
-	char line[160];
+	char line[192];
 	int n = IS_ENABLED(CONFIG_LOG) ? 0 : (int)sizeof(line); /* no log: build no line */
 
 	if (lerr) {
@@ -249,6 +272,19 @@ static void sample_and_notify(void)
 	}
 	lr_svc_moisture_update(mp, MOIST_N);
 	lr_svc_lux_update(mlux);
+	struct gas_result g;
+
+	gas_check(&g);
+	gas_notify(&g);
+	if (n < (int)sizeof(line)) {
+		if (g.ao_mv != GAS_MV_NA) {
+			n += snprintf(line + n, sizeof(line) - n, " gas %u mV%s%s", g.ao_mv,
+				      (g.flags & GAS_FLAG_WARMUP) ? " warmup" : "",
+				      (g.flags & GAS_FLAG_ALARM) ? " ALARM" : "");
+		} else {
+			n += snprintf(line + n, sizeof(line) - n, " gas N/A");
+		}
+	}
 	if (n < (int)sizeof(line)) {
 		if (mlux != LIGHT_INVALID) {
 			n += snprintf(line + n, sizeof(line) - n, " light %u.%03u lx", mlux / 1000, mlux % 1000);
@@ -265,7 +301,7 @@ static void sample_and_notify(void)
 int main(void)
 {
 	int err;
-	int64_t now, next_hb, next_sample, wake_at;
+	int64_t now, next_hb, next_sample, next_gas, wake_at;
 
 	/* DK LEDs: not initialised, their pins (LED3 = P1.14) stay undriven
 	 * inputs and the LEDs off (active high, 1 MOhm gate pull-down), to save
@@ -274,6 +310,7 @@ int main(void)
 	ota_init();
 	(void)light_probe();
 	(void)moisture_init();
+	(void)gas_init();
 
 	bt_conn_auth_cb_register(&auth_cb);
 	bt_conn_auth_info_cb_register(&auth_info_cb);
@@ -291,7 +328,7 @@ int main(void)
 
 	LOG_INF("Sampling every %d s, heartbeat every %d s", CONFIG_APP_SAMPLE_INTERVAL_S,
 		CONFIG_APP_HEARTBEAT_INTERVAL_S);
-	next_hb = next_sample = k_uptime_get();
+	next_hb = next_sample = next_gas = k_uptime_get();
 	for (;;) {
 		now = k_uptime_get();
 		if (atomic_clear(&sample_now)) {
@@ -304,6 +341,10 @@ int main(void)
 		if (now >= next_sample) {
 			sample_and_notify();
 			next_sample = now + SAMPLE_MS;
+			next_gas = now + GAS_MS;
+		} else if (now >= next_gas) {
+			gas_fast_check();
+			next_gas = now + GAS_MS;
 		}
 		if (now >= next_hb) {
 			lr_svc_heartbeat_update(++heartbeat);
@@ -315,7 +356,7 @@ int main(void)
 		/* Sleep (CPU idle) until the next deadline, a watchdog feed, or a
 		 * new subscriber (lr_svc_subscribed).
 		 */
-		wake_at = MIN(MIN(next_sample, next_hb), k_uptime_get() + WDT_FEED_MS);
+		wake_at = MIN(MIN(MIN(next_sample, next_hb), next_gas), k_uptime_get() + WDT_FEED_MS);
 		(void)k_sem_take(&wake_sem, K_TIMEOUT_ABS_MS(wake_at));
 	}
 }

@@ -1,190 +1,231 @@
 <?xml version='1.0' encoding='UTF-8' standalone='no'?>
 <!-- Created with Fritzing (http://www.fritzing.org/) -->
-<svg xmlns:svg='http://www.w3.org/2000/svg' xmlns='http://www.w3.org/2000/svg' version='1.2' baseProfile='tiny' x='0in' y='0in' width='7.8in' height='5.51458in' viewBox='0 0 7800 5514.58' >
-<g partID='10160'><g transform='translate(5800,5100)' ><g id="schematic" xmlns="http://www.w3.org/2000/svg">
-<line y2="70" x2="100" stroke="#555555" y1="0" stroke-width="10" id="connector0pin" x1="100" xmlns="http://www.w3.org/2000/svg"/>
-<g height="0" y="0" stroke="none" x="95" fill="none" id="connector0terminal" width="10" xmlns="http://www.w3.org/2000/svg"/>
-<line y2="300" x2="100" stroke="#555555" y1="230" stroke-width="10" id="connector1pin" x1="100" xmlns="http://www.w3.org/2000/svg"/>
-<g height="0" y="300" stroke="none" x="95" fill="none" id="connector1terminal" width="10" xmlns="http://www.w3.org/2000/svg"/>
-<rect height="160" y="70" stroke="#000000" stroke-width="10" x="65" fill="none" width="70" xmlns="http://www.w3.org/2000/svg"/>
-<text y="140" font-size="50" x="150" fill="#000000" font-family="Droid Sans" xmlns="http://www.w3.org/2000/svg">R6</text>
-<text y="210" font-size="45" x="150" fill="#000000" font-family="Droid Sans" xmlns="http://www.w3.org/2000/svg">1M</text>
+<svg xmlns:svg='http://www.w3.org/2000/svg' xmlns='http://www.w3.org/2000/svg' version='1.2' baseProfile='tiny' x='0in' y='0in' width='8.2in' height='9.31458in' viewBox='0 0 8200 9314.58' >
+<g partID='10200'><g transform='translate(5800,8900)' ><g id="schematic" xmlns="http://www.w3.org/2000/svg">
+<line stroke="#555555" id="connector0pin" xmlns="http://www.w3.org/2000/svg" y2="120" x1="100" x2="100" y1="0" stroke-width="10"/>
+<g stroke="none" id="connector0terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="0" width="10" x="95" height="0"/>
+<line stroke="#555555" id="connector1pin" xmlns="http://www.w3.org/2000/svg" y2="300" x1="100" x2="100" y1="180" stroke-width="10"/>
+<g stroke="none" id="connector1terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="300" width="10" x="95" height="0"/>
+<line stroke="#000000" xmlns="http://www.w3.org/2000/svg" y2="120" x1="50" x2="150" y1="120" stroke-width="12"/>
+<line stroke="#000000" xmlns="http://www.w3.org/2000/svg" y2="180" x1="50" x2="150" y1="180" stroke-width="12"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="140" font-size="50" x="160">C1</text>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="210" font-size="45" x="160">100n</text>
 </g>
-</g></g><g partID='10150'><g transform='translate(5800,4200)' ><g id="schematic" xmlns="http://www.w3.org/2000/svg">
-<line y2="70" x2="100" stroke="#555555" y1="0" stroke-width="10" id="connector0pin" x1="100" xmlns="http://www.w3.org/2000/svg"/>
-<g height="0" y="0" stroke="none" x="95" fill="none" id="connector0terminal" width="10" xmlns="http://www.w3.org/2000/svg"/>
-<line y2="300" x2="100" stroke="#555555" y1="230" stroke-width="10" id="connector1pin" x1="100" xmlns="http://www.w3.org/2000/svg"/>
-<g height="0" y="300" stroke="none" x="95" fill="none" id="connector1terminal" width="10" xmlns="http://www.w3.org/2000/svg"/>
-<rect height="160" y="70" stroke="#000000" stroke-width="10" x="65" fill="none" width="70" xmlns="http://www.w3.org/2000/svg"/>
-<text y="140" font-size="50" x="150" fill="#000000" font-family="Droid Sans" xmlns="http://www.w3.org/2000/svg">R5</text>
-<text y="210" font-size="45" x="150" fill="#000000" font-family="Droid Sans" xmlns="http://www.w3.org/2000/svg">1M</text>
+</g></g><g partID='10190'><g transform='translate(5800,7600)' ><g id="schematic" xmlns="http://www.w3.org/2000/svg">
+<line stroke="#555555" id="connector0pin" xmlns="http://www.w3.org/2000/svg" y2="70" x1="100" x2="100" y1="0" stroke-width="10"/>
+<g stroke="none" id="connector0terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="0" width="10" x="95" height="0"/>
+<line stroke="#555555" id="connector1pin" xmlns="http://www.w3.org/2000/svg" y2="300" x1="100" x2="100" y1="230" stroke-width="10"/>
+<g stroke="none" id="connector1terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="300" width="10" x="95" height="0"/>
+<rect stroke="#000000" xmlns="http://www.w3.org/2000/svg" fill="none" y="70" stroke-width="10" width="70" x="65" height="160"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="140" font-size="50" x="160">R8</text>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="210" font-size="45" x="160">20k</text>
 </g>
-</g></g><g partID='10140'><g transform='translate(5800,3300)' ><g id="schematic" xmlns="http://www.w3.org/2000/svg">
-<line y2="70" x2="100" stroke="#555555" y1="0" stroke-width="10" id="connector0pin" x1="100" xmlns="http://www.w3.org/2000/svg"/>
-<g height="0" y="0" stroke="none" x="95" fill="none" id="connector0terminal" width="10" xmlns="http://www.w3.org/2000/svg"/>
-<line y2="300" x2="100" stroke="#555555" y1="230" stroke-width="10" id="connector1pin" x1="100" xmlns="http://www.w3.org/2000/svg"/>
-<g height="0" y="300" stroke="none" x="95" fill="none" id="connector1terminal" width="10" xmlns="http://www.w3.org/2000/svg"/>
-<rect height="160" y="70" stroke="#000000" stroke-width="10" x="65" fill="none" width="70" xmlns="http://www.w3.org/2000/svg"/>
-<text y="140" font-size="50" x="150" fill="#000000" font-family="Droid Sans" xmlns="http://www.w3.org/2000/svg">R4</text>
-<text y="210" font-size="45" x="150" fill="#000000" font-family="Droid Sans" xmlns="http://www.w3.org/2000/svg">1M</text>
+</g></g><g partID='10180'><g transform='translate(5800,6300)' ><g id="schematic" xmlns="http://www.w3.org/2000/svg">
+<line stroke="#555555" id="connector0pin" xmlns="http://www.w3.org/2000/svg" y2="70" x1="100" x2="100" y1="0" stroke-width="10"/>
+<g stroke="none" id="connector0terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="0" width="10" x="95" height="0"/>
+<line stroke="#555555" id="connector1pin" xmlns="http://www.w3.org/2000/svg" y2="300" x1="100" x2="100" y1="230" stroke-width="10"/>
+<g stroke="none" id="connector1terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="300" width="10" x="95" height="0"/>
+<rect stroke="#000000" xmlns="http://www.w3.org/2000/svg" fill="none" y="70" stroke-width="10" width="70" x="65" height="160"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="140" font-size="50" x="160">R7</text>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="210" font-size="45" x="160">10k</text>
 </g>
-</g></g><g partID='10130'><g transform='translate(5800,2400)' ><g id="schematic" xmlns="http://www.w3.org/2000/svg">
-<line y2="70" x2="100" stroke="#555555" y1="0" stroke-width="10" id="connector0pin" x1="100" xmlns="http://www.w3.org/2000/svg"/>
-<g height="0" y="0" stroke="none" x="95" fill="none" id="connector0terminal" width="10" xmlns="http://www.w3.org/2000/svg"/>
-<line y2="300" x2="100" stroke="#555555" y1="230" stroke-width="10" id="connector1pin" x1="100" xmlns="http://www.w3.org/2000/svg"/>
-<g height="0" y="300" stroke="none" x="95" fill="none" id="connector1terminal" width="10" xmlns="http://www.w3.org/2000/svg"/>
-<rect height="160" y="70" stroke="#000000" stroke-width="10" x="65" fill="none" width="70" xmlns="http://www.w3.org/2000/svg"/>
-<text y="140" font-size="50" x="150" fill="#000000" font-family="Droid Sans" xmlns="http://www.w3.org/2000/svg">R3</text>
-<text y="210" font-size="45" x="150" fill="#000000" font-family="Droid Sans" xmlns="http://www.w3.org/2000/svg">1M</text>
+</g></g><g partID='10170'><g transform='translate(5800,5000)' ><g id="schematic" xmlns="http://www.w3.org/2000/svg">
+<line stroke="#555555" id="connector0pin" xmlns="http://www.w3.org/2000/svg" y2="70" x1="100" x2="100" y1="0" stroke-width="10"/>
+<g stroke="none" id="connector0terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="0" width="10" x="95" height="0"/>
+<line stroke="#555555" id="connector1pin" xmlns="http://www.w3.org/2000/svg" y2="300" x1="100" x2="100" y1="230" stroke-width="10"/>
+<g stroke="none" id="connector1terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="300" width="10" x="95" height="0"/>
+<rect stroke="#000000" xmlns="http://www.w3.org/2000/svg" fill="none" y="70" stroke-width="10" width="70" x="65" height="160"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="140" font-size="50" x="160">R6</text>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="210" font-size="45" x="160">1M</text>
 </g>
-</g></g><g partID='10120'><g transform='translate(5800,1500)' ><g id="schematic" xmlns="http://www.w3.org/2000/svg">
-<line y2="70" x2="100" stroke="#555555" y1="0" stroke-width="10" id="connector0pin" x1="100" xmlns="http://www.w3.org/2000/svg"/>
-<g height="0" y="0" stroke="none" x="95" fill="none" id="connector0terminal" width="10" xmlns="http://www.w3.org/2000/svg"/>
-<line y2="300" x2="100" stroke="#555555" y1="230" stroke-width="10" id="connector1pin" x1="100" xmlns="http://www.w3.org/2000/svg"/>
-<g height="0" y="300" stroke="none" x="95" fill="none" id="connector1terminal" width="10" xmlns="http://www.w3.org/2000/svg"/>
-<rect height="160" y="70" stroke="#000000" stroke-width="10" x="65" fill="none" width="70" xmlns="http://www.w3.org/2000/svg"/>
-<text y="140" font-size="50" x="150" fill="#000000" font-family="Droid Sans" xmlns="http://www.w3.org/2000/svg">R2</text>
-<text y="210" font-size="45" x="150" fill="#000000" font-family="Droid Sans" xmlns="http://www.w3.org/2000/svg">1M</text>
+</g></g><g partID='10160'><g transform='translate(5800,4200)' ><g id="schematic" xmlns="http://www.w3.org/2000/svg">
+<line stroke="#555555" id="connector0pin" xmlns="http://www.w3.org/2000/svg" y2="70" x1="100" x2="100" y1="0" stroke-width="10"/>
+<g stroke="none" id="connector0terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="0" width="10" x="95" height="0"/>
+<line stroke="#555555" id="connector1pin" xmlns="http://www.w3.org/2000/svg" y2="300" x1="100" x2="100" y1="230" stroke-width="10"/>
+<g stroke="none" id="connector1terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="300" width="10" x="95" height="0"/>
+<rect stroke="#000000" xmlns="http://www.w3.org/2000/svg" fill="none" y="70" stroke-width="10" width="70" x="65" height="160"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="140" font-size="50" x="160">R5</text>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="210" font-size="45" x="160">1M</text>
 </g>
-</g></g><g partID='10110'><g transform='translate(5800,600)' ><g id="schematic" xmlns="http://www.w3.org/2000/svg">
-<line y2="70" x2="100" stroke="#555555" y1="0" stroke-width="10" id="connector0pin" x1="100" xmlns="http://www.w3.org/2000/svg"/>
-<g height="0" y="0" stroke="none" x="95" fill="none" id="connector0terminal" width="10" xmlns="http://www.w3.org/2000/svg"/>
-<line y2="300" x2="100" stroke="#555555" y1="230" stroke-width="10" id="connector1pin" x1="100" xmlns="http://www.w3.org/2000/svg"/>
-<g height="0" y="300" stroke="none" x="95" fill="none" id="connector1terminal" width="10" xmlns="http://www.w3.org/2000/svg"/>
-<rect height="160" y="70" stroke="#000000" stroke-width="10" x="65" fill="none" width="70" xmlns="http://www.w3.org/2000/svg"/>
-<text y="140" font-size="50" x="150" fill="#000000" font-family="Droid Sans" xmlns="http://www.w3.org/2000/svg">R1</text>
-<text y="210" font-size="45" x="150" fill="#000000" font-family="Droid Sans" xmlns="http://www.w3.org/2000/svg">1M</text>
+</g></g><g partID='10150'><g transform='translate(5800,3300)' ><g id="schematic" xmlns="http://www.w3.org/2000/svg">
+<line stroke="#555555" id="connector0pin" xmlns="http://www.w3.org/2000/svg" y2="70" x1="100" x2="100" y1="0" stroke-width="10"/>
+<g stroke="none" id="connector0terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="0" width="10" x="95" height="0"/>
+<line stroke="#555555" id="connector1pin" xmlns="http://www.w3.org/2000/svg" y2="300" x1="100" x2="100" y1="230" stroke-width="10"/>
+<g stroke="none" id="connector1terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="300" width="10" x="95" height="0"/>
+<rect stroke="#000000" xmlns="http://www.w3.org/2000/svg" fill="none" y="70" stroke-width="10" width="70" x="65" height="160"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="140" font-size="50" x="160">R4</text>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="210" font-size="45" x="160">1M</text>
 </g>
-</g></g><g partID='10100'><g transform='translate(4000,4300)' ><g id="schematic" xmlns="http://www.w3.org/2000/svg">
-<rect height="310" y="20" stroke="#000000" stroke-width="10" x="300" fill="#ffffff" width="480" xmlns="http://www.w3.org/2000/svg"/>
-<text y="315" font-size="55" x="765" fill="#000000" font-family="Droid Sans" text-anchor="end" xmlns="http://www.w3.org/2000/svg">J7 VDD in</text>
-<line y2="100" x2="300" stroke="#555555" y1="100" stroke-width="10" id="connector0pin" x1="0" xmlns="http://www.w3.org/2000/svg"/>
-<g height="10" y="95" stroke="none" x="0" fill="none" id="connector0terminal" width="0" xmlns="http://www.w3.org/2000/svg"/>
-<text y="115" font-size="45" x="320" fill="#000000" font-family="Droid Sans" xmlns="http://www.w3.org/2000/svg">1 VDD</text>
-<line y2="200" x2="300" stroke="#555555" y1="200" stroke-width="10" id="connector1pin" x1="0" xmlns="http://www.w3.org/2000/svg"/>
-<g height="10" y="195" stroke="none" x="0" fill="none" id="connector1terminal" width="0" xmlns="http://www.w3.org/2000/svg"/>
-<text y="215" font-size="45" x="320" fill="#000000" font-family="Droid Sans" xmlns="http://www.w3.org/2000/svg">2 GND</text>
+</g></g><g partID='10140'><g transform='translate(5800,2400)' ><g id="schematic" xmlns="http://www.w3.org/2000/svg">
+<line stroke="#555555" id="connector0pin" xmlns="http://www.w3.org/2000/svg" y2="70" x1="100" x2="100" y1="0" stroke-width="10"/>
+<g stroke="none" id="connector0terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="0" width="10" x="95" height="0"/>
+<line stroke="#555555" id="connector1pin" xmlns="http://www.w3.org/2000/svg" y2="300" x1="100" x2="100" y1="230" stroke-width="10"/>
+<g stroke="none" id="connector1terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="300" width="10" x="95" height="0"/>
+<rect stroke="#000000" xmlns="http://www.w3.org/2000/svg" fill="none" y="70" stroke-width="10" width="70" x="65" height="160"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="140" font-size="50" x="160">R3</text>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="210" font-size="45" x="160">1M</text>
 </g>
-</g></g><g partID='10090'><g transform='translate(7000,4700)' ><g id="schematic" xmlns="http://www.w3.org/2000/svg">
-<rect height="410" y="20" stroke="#000000" stroke-width="10" x="300" fill="#ffffff" width="480" xmlns="http://www.w3.org/2000/svg"/>
-<text y="415" font-size="55" x="765" fill="#000000" font-family="Droid Sans" text-anchor="end" xmlns="http://www.w3.org/2000/svg">S6 sensor</text>
-<line y2="100" x2="300" stroke="#555555" y1="100" stroke-width="10" id="connector0pin" x1="0" xmlns="http://www.w3.org/2000/svg"/>
-<g height="10" y="95" stroke="none" x="0" fill="none" id="connector0terminal" width="0" xmlns="http://www.w3.org/2000/svg"/>
-<text y="115" font-size="45" x="320" fill="#000000" font-family="Droid Sans" xmlns="http://www.w3.org/2000/svg">1 VCC</text>
-<line y2="200" x2="300" stroke="#555555" y1="200" stroke-width="10" id="connector1pin" x1="0" xmlns="http://www.w3.org/2000/svg"/>
-<g height="10" y="195" stroke="none" x="0" fill="none" id="connector1terminal" width="0" xmlns="http://www.w3.org/2000/svg"/>
-<text y="215" font-size="45" x="320" fill="#000000" font-family="Droid Sans" xmlns="http://www.w3.org/2000/svg">2 GND</text>
-<line y2="300" x2="300" stroke="#555555" y1="300" stroke-width="10" id="connector2pin" x1="0" xmlns="http://www.w3.org/2000/svg"/>
-<g height="10" y="295" stroke="none" x="0" fill="none" id="connector2terminal" width="0" xmlns="http://www.w3.org/2000/svg"/>
-<text y="315" font-size="45" x="320" fill="#000000" font-family="Droid Sans" xmlns="http://www.w3.org/2000/svg">3 AOUT</text>
+</g></g><g partID='10130'><g transform='translate(5800,1500)' ><g id="schematic" xmlns="http://www.w3.org/2000/svg">
+<line stroke="#555555" id="connector0pin" xmlns="http://www.w3.org/2000/svg" y2="70" x1="100" x2="100" y1="0" stroke-width="10"/>
+<g stroke="none" id="connector0terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="0" width="10" x="95" height="0"/>
+<line stroke="#555555" id="connector1pin" xmlns="http://www.w3.org/2000/svg" y2="300" x1="100" x2="100" y1="230" stroke-width="10"/>
+<g stroke="none" id="connector1terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="300" width="10" x="95" height="0"/>
+<rect stroke="#000000" xmlns="http://www.w3.org/2000/svg" fill="none" y="70" stroke-width="10" width="70" x="65" height="160"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="140" font-size="50" x="160">R2</text>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="210" font-size="45" x="160">1M</text>
+</g>
+</g></g><g partID='10120'><g transform='translate(5800,600)' ><g id="schematic" xmlns="http://www.w3.org/2000/svg">
+<line stroke="#555555" id="connector0pin" xmlns="http://www.w3.org/2000/svg" y2="70" x1="100" x2="100" y1="0" stroke-width="10"/>
+<g stroke="none" id="connector0terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="0" width="10" x="95" height="0"/>
+<line stroke="#555555" id="connector1pin" xmlns="http://www.w3.org/2000/svg" y2="300" x1="100" x2="100" y1="230" stroke-width="10"/>
+<g stroke="none" id="connector1terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="300" width="10" x="95" height="0"/>
+<rect stroke="#000000" xmlns="http://www.w3.org/2000/svg" fill="none" y="70" stroke-width="10" width="70" x="65" height="160"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="140" font-size="50" x="160">R1</text>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="210" font-size="45" x="160">1M</text>
+</g>
+</g></g><g partID='10110'><g transform='translate(7400,4900)' ><g id="schematic" xmlns="http://www.w3.org/2000/svg">
+<rect stroke="#000000" xmlns="http://www.w3.org/2000/svg" fill="#ffffff" y="20" stroke-width="10" width="480" x="300" height="510"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="515" font-size="55" x="765" text-anchor="end">MQ-2 module</text>
+<line stroke="#555555" id="connector0pin" xmlns="http://www.w3.org/2000/svg" y2="100" x1="0" x2="300" y1="100" stroke-width="10"/>
+<g stroke="none" id="connector0terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="95" width="0" x="0" height="10"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="115" font-size="45" x="320">1 VCC5</text>
+<line stroke="#555555" id="connector1pin" xmlns="http://www.w3.org/2000/svg" y2="200" x1="0" x2="300" y1="200" stroke-width="10"/>
+<g stroke="none" id="connector1terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="195" width="0" x="0" height="10"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="215" font-size="45" x="320">2 GND</text>
+<line stroke="#555555" id="connector2pin" xmlns="http://www.w3.org/2000/svg" y2="300" x1="0" x2="300" y1="300" stroke-width="10"/>
+<g stroke="none" id="connector2terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="295" width="0" x="0" height="10"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="315" font-size="45" x="320">3 DO</text>
+<line stroke="#555555" id="connector3pin" xmlns="http://www.w3.org/2000/svg" y2="400" x1="0" x2="300" y1="400" stroke-width="10"/>
+<g stroke="none" id="connector3terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="395" width="0" x="0" height="10"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="415" font-size="45" x="320">4 AO</text>
+</g>
+</g></g><g partID='10100'><g transform='translate(4000,5400)' ><g id="schematic" xmlns="http://www.w3.org/2000/svg">
+<rect stroke="#000000" xmlns="http://www.w3.org/2000/svg" fill="#ffffff" y="20" stroke-width="10" width="480" x="300" height="310"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="315" font-size="55" x="765" text-anchor="end">J8 5V in</text>
+<line stroke="#555555" id="connector0pin" xmlns="http://www.w3.org/2000/svg" y2="100" x1="0" x2="300" y1="100" stroke-width="10"/>
+<g stroke="none" id="connector0terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="95" width="0" x="0" height="10"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="115" font-size="45" x="320">1 5V</text>
+<line stroke="#555555" id="connector1pin" xmlns="http://www.w3.org/2000/svg" y2="200" x1="0" x2="300" y1="200" stroke-width="10"/>
+<g stroke="none" id="connector1terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="195" width="0" x="0" height="10"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="215" font-size="45" x="320">2 GND</text>
+</g>
+</g></g><g partID='10090'><g transform='translate(4000,4300)' ><g id="schematic" xmlns="http://www.w3.org/2000/svg">
+<rect stroke="#000000" xmlns="http://www.w3.org/2000/svg" fill="#ffffff" y="20" stroke-width="10" width="480" x="300" height="310"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="315" font-size="55" x="765" text-anchor="end">J7 VDD in</text>
+<line stroke="#555555" id="connector0pin" xmlns="http://www.w3.org/2000/svg" y2="100" x1="0" x2="300" y1="100" stroke-width="10"/>
+<g stroke="none" id="connector0terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="95" width="0" x="0" height="10"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="115" font-size="45" x="320">1 VDD</text>
+<line stroke="#555555" id="connector1pin" xmlns="http://www.w3.org/2000/svg" y2="200" x1="0" x2="300" y1="200" stroke-width="10"/>
+<g stroke="none" id="connector1terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="195" width="0" x="0" height="10"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="215" font-size="45" x="320">2 GND</text>
 </g>
 </g></g><g partID='10080'><g transform='translate(7000,3800)' ><g id="schematic" xmlns="http://www.w3.org/2000/svg">
-<rect height="410" y="20" stroke="#000000" stroke-width="10" x="300" fill="#ffffff" width="480" xmlns="http://www.w3.org/2000/svg"/>
-<text y="415" font-size="55" x="765" fill="#000000" font-family="Droid Sans" text-anchor="end" xmlns="http://www.w3.org/2000/svg">S5 sensor</text>
-<line y2="100" x2="300" stroke="#555555" y1="100" stroke-width="10" id="connector0pin" x1="0" xmlns="http://www.w3.org/2000/svg"/>
-<g height="10" y="95" stroke="none" x="0" fill="none" id="connector0terminal" width="0" xmlns="http://www.w3.org/2000/svg"/>
-<text y="115" font-size="45" x="320" fill="#000000" font-family="Droid Sans" xmlns="http://www.w3.org/2000/svg">1 VCC</text>
-<line y2="200" x2="300" stroke="#555555" y1="200" stroke-width="10" id="connector1pin" x1="0" xmlns="http://www.w3.org/2000/svg"/>
-<g height="10" y="195" stroke="none" x="0" fill="none" id="connector1terminal" width="0" xmlns="http://www.w3.org/2000/svg"/>
-<text y="215" font-size="45" x="320" fill="#000000" font-family="Droid Sans" xmlns="http://www.w3.org/2000/svg">2 GND</text>
-<line y2="300" x2="300" stroke="#555555" y1="300" stroke-width="10" id="connector2pin" x1="0" xmlns="http://www.w3.org/2000/svg"/>
-<g height="10" y="295" stroke="none" x="0" fill="none" id="connector2terminal" width="0" xmlns="http://www.w3.org/2000/svg"/>
-<text y="315" font-size="45" x="320" fill="#000000" font-family="Droid Sans" xmlns="http://www.w3.org/2000/svg">3 AOUT</text>
+<rect stroke="#000000" xmlns="http://www.w3.org/2000/svg" fill="#ffffff" y="20" stroke-width="10" width="480" x="300" height="410"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="415" font-size="55" x="765" text-anchor="end">S5 sensor</text>
+<line stroke="#555555" id="connector0pin" xmlns="http://www.w3.org/2000/svg" y2="100" x1="0" x2="300" y1="100" stroke-width="10"/>
+<g stroke="none" id="connector0terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="95" width="0" x="0" height="10"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="115" font-size="45" x="320">1 VCC</text>
+<line stroke="#555555" id="connector1pin" xmlns="http://www.w3.org/2000/svg" y2="200" x1="0" x2="300" y1="200" stroke-width="10"/>
+<g stroke="none" id="connector1terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="195" width="0" x="0" height="10"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="215" font-size="45" x="320">2 GND</text>
+<line stroke="#555555" id="connector2pin" xmlns="http://www.w3.org/2000/svg" y2="300" x1="0" x2="300" y1="300" stroke-width="10"/>
+<g stroke="none" id="connector2terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="295" width="0" x="0" height="10"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="315" font-size="45" x="320">3 AOUT</text>
 </g>
 </g></g><g partID='10070'><g transform='translate(7000,2900)' ><g id="schematic" xmlns="http://www.w3.org/2000/svg">
-<rect height="410" y="20" stroke="#000000" stroke-width="10" x="300" fill="#ffffff" width="480" xmlns="http://www.w3.org/2000/svg"/>
-<text y="415" font-size="55" x="765" fill="#000000" font-family="Droid Sans" text-anchor="end" xmlns="http://www.w3.org/2000/svg">S4 sensor</text>
-<line y2="100" x2="300" stroke="#555555" y1="100" stroke-width="10" id="connector0pin" x1="0" xmlns="http://www.w3.org/2000/svg"/>
-<g height="10" y="95" stroke="none" x="0" fill="none" id="connector0terminal" width="0" xmlns="http://www.w3.org/2000/svg"/>
-<text y="115" font-size="45" x="320" fill="#000000" font-family="Droid Sans" xmlns="http://www.w3.org/2000/svg">1 VCC</text>
-<line y2="200" x2="300" stroke="#555555" y1="200" stroke-width="10" id="connector1pin" x1="0" xmlns="http://www.w3.org/2000/svg"/>
-<g height="10" y="195" stroke="none" x="0" fill="none" id="connector1terminal" width="0" xmlns="http://www.w3.org/2000/svg"/>
-<text y="215" font-size="45" x="320" fill="#000000" font-family="Droid Sans" xmlns="http://www.w3.org/2000/svg">2 GND</text>
-<line y2="300" x2="300" stroke="#555555" y1="300" stroke-width="10" id="connector2pin" x1="0" xmlns="http://www.w3.org/2000/svg"/>
-<g height="10" y="295" stroke="none" x="0" fill="none" id="connector2terminal" width="0" xmlns="http://www.w3.org/2000/svg"/>
-<text y="315" font-size="45" x="320" fill="#000000" font-family="Droid Sans" xmlns="http://www.w3.org/2000/svg">3 AOUT</text>
+<rect stroke="#000000" xmlns="http://www.w3.org/2000/svg" fill="#ffffff" y="20" stroke-width="10" width="480" x="300" height="410"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="415" font-size="55" x="765" text-anchor="end">S4 sensor</text>
+<line stroke="#555555" id="connector0pin" xmlns="http://www.w3.org/2000/svg" y2="100" x1="0" x2="300" y1="100" stroke-width="10"/>
+<g stroke="none" id="connector0terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="95" width="0" x="0" height="10"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="115" font-size="45" x="320">1 VCC</text>
+<line stroke="#555555" id="connector1pin" xmlns="http://www.w3.org/2000/svg" y2="200" x1="0" x2="300" y1="200" stroke-width="10"/>
+<g stroke="none" id="connector1terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="195" width="0" x="0" height="10"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="215" font-size="45" x="320">2 GND</text>
+<line stroke="#555555" id="connector2pin" xmlns="http://www.w3.org/2000/svg" y2="300" x1="0" x2="300" y1="300" stroke-width="10"/>
+<g stroke="none" id="connector2terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="295" width="0" x="0" height="10"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="315" font-size="45" x="320">3 AOUT</text>
 </g>
 </g></g><g partID='10060'><g transform='translate(7000,2000)' ><g id="schematic" xmlns="http://www.w3.org/2000/svg">
-<rect height="410" y="20" stroke="#000000" stroke-width="10" x="300" fill="#ffffff" width="480" xmlns="http://www.w3.org/2000/svg"/>
-<text y="415" font-size="55" x="765" fill="#000000" font-family="Droid Sans" text-anchor="end" xmlns="http://www.w3.org/2000/svg">S3 sensor</text>
-<line y2="100" x2="300" stroke="#555555" y1="100" stroke-width="10" id="connector0pin" x1="0" xmlns="http://www.w3.org/2000/svg"/>
-<g height="10" y="95" stroke="none" x="0" fill="none" id="connector0terminal" width="0" xmlns="http://www.w3.org/2000/svg"/>
-<text y="115" font-size="45" x="320" fill="#000000" font-family="Droid Sans" xmlns="http://www.w3.org/2000/svg">1 VCC</text>
-<line y2="200" x2="300" stroke="#555555" y1="200" stroke-width="10" id="connector1pin" x1="0" xmlns="http://www.w3.org/2000/svg"/>
-<g height="10" y="195" stroke="none" x="0" fill="none" id="connector1terminal" width="0" xmlns="http://www.w3.org/2000/svg"/>
-<text y="215" font-size="45" x="320" fill="#000000" font-family="Droid Sans" xmlns="http://www.w3.org/2000/svg">2 GND</text>
-<line y2="300" x2="300" stroke="#555555" y1="300" stroke-width="10" id="connector2pin" x1="0" xmlns="http://www.w3.org/2000/svg"/>
-<g height="10" y="295" stroke="none" x="0" fill="none" id="connector2terminal" width="0" xmlns="http://www.w3.org/2000/svg"/>
-<text y="315" font-size="45" x="320" fill="#000000" font-family="Droid Sans" xmlns="http://www.w3.org/2000/svg">3 AOUT</text>
+<rect stroke="#000000" xmlns="http://www.w3.org/2000/svg" fill="#ffffff" y="20" stroke-width="10" width="480" x="300" height="410"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="415" font-size="55" x="765" text-anchor="end">S3 sensor</text>
+<line stroke="#555555" id="connector0pin" xmlns="http://www.w3.org/2000/svg" y2="100" x1="0" x2="300" y1="100" stroke-width="10"/>
+<g stroke="none" id="connector0terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="95" width="0" x="0" height="10"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="115" font-size="45" x="320">1 VCC</text>
+<line stroke="#555555" id="connector1pin" xmlns="http://www.w3.org/2000/svg" y2="200" x1="0" x2="300" y1="200" stroke-width="10"/>
+<g stroke="none" id="connector1terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="195" width="0" x="0" height="10"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="215" font-size="45" x="320">2 GND</text>
+<line stroke="#555555" id="connector2pin" xmlns="http://www.w3.org/2000/svg" y2="300" x1="0" x2="300" y1="300" stroke-width="10"/>
+<g stroke="none" id="connector2terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="295" width="0" x="0" height="10"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="315" font-size="45" x="320">3 AOUT</text>
 </g>
 </g></g><g partID='10050'><g transform='translate(7000,1100)' ><g id="schematic" xmlns="http://www.w3.org/2000/svg">
-<rect height="410" y="20" stroke="#000000" stroke-width="10" x="300" fill="#ffffff" width="480" xmlns="http://www.w3.org/2000/svg"/>
-<text y="415" font-size="55" x="765" fill="#000000" font-family="Droid Sans" text-anchor="end" xmlns="http://www.w3.org/2000/svg">S2 sensor</text>
-<line y2="100" x2="300" stroke="#555555" y1="100" stroke-width="10" id="connector0pin" x1="0" xmlns="http://www.w3.org/2000/svg"/>
-<g height="10" y="95" stroke="none" x="0" fill="none" id="connector0terminal" width="0" xmlns="http://www.w3.org/2000/svg"/>
-<text y="115" font-size="45" x="320" fill="#000000" font-family="Droid Sans" xmlns="http://www.w3.org/2000/svg">1 VCC</text>
-<line y2="200" x2="300" stroke="#555555" y1="200" stroke-width="10" id="connector1pin" x1="0" xmlns="http://www.w3.org/2000/svg"/>
-<g height="10" y="195" stroke="none" x="0" fill="none" id="connector1terminal" width="0" xmlns="http://www.w3.org/2000/svg"/>
-<text y="215" font-size="45" x="320" fill="#000000" font-family="Droid Sans" xmlns="http://www.w3.org/2000/svg">2 GND</text>
-<line y2="300" x2="300" stroke="#555555" y1="300" stroke-width="10" id="connector2pin" x1="0" xmlns="http://www.w3.org/2000/svg"/>
-<g height="10" y="295" stroke="none" x="0" fill="none" id="connector2terminal" width="0" xmlns="http://www.w3.org/2000/svg"/>
-<text y="315" font-size="45" x="320" fill="#000000" font-family="Droid Sans" xmlns="http://www.w3.org/2000/svg">3 AOUT</text>
+<rect stroke="#000000" xmlns="http://www.w3.org/2000/svg" fill="#ffffff" y="20" stroke-width="10" width="480" x="300" height="410"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="415" font-size="55" x="765" text-anchor="end">S2 sensor</text>
+<line stroke="#555555" id="connector0pin" xmlns="http://www.w3.org/2000/svg" y2="100" x1="0" x2="300" y1="100" stroke-width="10"/>
+<g stroke="none" id="connector0terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="95" width="0" x="0" height="10"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="115" font-size="45" x="320">1 VCC</text>
+<line stroke="#555555" id="connector1pin" xmlns="http://www.w3.org/2000/svg" y2="200" x1="0" x2="300" y1="200" stroke-width="10"/>
+<g stroke="none" id="connector1terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="195" width="0" x="0" height="10"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="215" font-size="45" x="320">2 GND</text>
+<line stroke="#555555" id="connector2pin" xmlns="http://www.w3.org/2000/svg" y2="300" x1="0" x2="300" y1="300" stroke-width="10"/>
+<g stroke="none" id="connector2terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="295" width="0" x="0" height="10"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="315" font-size="45" x="320">3 AOUT</text>
 </g>
 </g></g><g partID='10040'><g transform='translate(7000,200)' ><g id="schematic" xmlns="http://www.w3.org/2000/svg">
-<rect height="410" y="20" stroke="#000000" stroke-width="10" x="300" fill="#ffffff" width="480" xmlns="http://www.w3.org/2000/svg"/>
-<text y="415" font-size="55" x="765" fill="#000000" font-family="Droid Sans" text-anchor="end" xmlns="http://www.w3.org/2000/svg">S1 sensor</text>
-<line y2="100" x2="300" stroke="#555555" y1="100" stroke-width="10" id="connector0pin" x1="0" xmlns="http://www.w3.org/2000/svg"/>
-<g height="10" y="95" stroke="none" x="0" fill="none" id="connector0terminal" width="0" xmlns="http://www.w3.org/2000/svg"/>
-<text y="115" font-size="45" x="320" fill="#000000" font-family="Droid Sans" xmlns="http://www.w3.org/2000/svg">1 VCC</text>
-<line y2="200" x2="300" stroke="#555555" y1="200" stroke-width="10" id="connector1pin" x1="0" xmlns="http://www.w3.org/2000/svg"/>
-<g height="10" y="195" stroke="none" x="0" fill="none" id="connector1terminal" width="0" xmlns="http://www.w3.org/2000/svg"/>
-<text y="215" font-size="45" x="320" fill="#000000" font-family="Droid Sans" xmlns="http://www.w3.org/2000/svg">2 GND</text>
-<line y2="300" x2="300" stroke="#555555" y1="300" stroke-width="10" id="connector2pin" x1="0" xmlns="http://www.w3.org/2000/svg"/>
-<g height="10" y="295" stroke="none" x="0" fill="none" id="connector2terminal" width="0" xmlns="http://www.w3.org/2000/svg"/>
-<text y="315" font-size="45" x="320" fill="#000000" font-family="Droid Sans" xmlns="http://www.w3.org/2000/svg">3 AOUT</text>
+<rect stroke="#000000" xmlns="http://www.w3.org/2000/svg" fill="#ffffff" y="20" stroke-width="10" width="480" x="300" height="410"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="415" font-size="55" x="765" text-anchor="end">S1 sensor</text>
+<line stroke="#555555" id="connector0pin" xmlns="http://www.w3.org/2000/svg" y2="100" x1="0" x2="300" y1="100" stroke-width="10"/>
+<g stroke="none" id="connector0terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="95" width="0" x="0" height="10"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="115" font-size="45" x="320">1 VCC</text>
+<line stroke="#555555" id="connector1pin" xmlns="http://www.w3.org/2000/svg" y2="200" x1="0" x2="300" y1="200" stroke-width="10"/>
+<g stroke="none" id="connector1terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="195" width="0" x="0" height="10"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="215" font-size="45" x="320">2 GND</text>
+<line stroke="#555555" id="connector2pin" xmlns="http://www.w3.org/2000/svg" y2="300" x1="0" x2="300" y1="300" stroke-width="10"/>
+<g stroke="none" id="connector2terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="295" width="0" x="0" height="10"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="315" font-size="45" x="320">3 AOUT</text>
 </g>
-</g></g><g partID='10030'><g transform='translate(4000,1900)' ><g gorn="0.2" id="schematic">
-<rect height="700" stroke-linecap="round" y="200" stroke-linejoin="round" stroke="#000000" stroke-width="12.5" x="200" fill="none" width="693.75"/>
-<text y="400" stroke="none" font-size="48.6111" x="550" gorn="0.2.1" fill="#000000" id="label" font-family="'Droid Sans'" text-anchor="middle">Adafruit</text>
-<text y="448.611" stroke="none" font-size="48.6111" x="550" gorn="0.2.2" fill="#000000" id="label" font-family="'Droid Sans'" text-anchor="middle">ADS1115</text>
-<text y="497.222" stroke="none" font-size="48.6111" x="550" gorn="0.2.3" fill="#000000" id="label" font-family="'Droid Sans'" text-anchor="middle">16Bit</text>
-<text y="545.833" stroke="none" font-size="48.6111" x="550" gorn="0.2.4" fill="#000000" id="label" font-family="'Droid Sans'" text-anchor="middle">I2C</text>
-<text y="594.444" stroke="none" font-size="48.6111" x="550" gorn="0.2.5" fill="#000000" id="label" font-family="'Droid Sans'" text-anchor="middle">ADC</text>
-<line stroke-linecap="round" y2="400" stroke-linejoin="round" x2="200" stroke="#787878" stroke-width="9.72219" y1="400" fill="none" x1="4.8611"/>
-<rect height="9.72219" y="395.139" connectorName="ADDR" stroke-width="0" x="0" gorn="0.2.7" fill="none" id="connector15pin" width="200"/>
-<g height="9.72219" y="395.139" stroke-width="0" x="0" gorn="0.2.8" fill="none" id="connector15terminal" width="0"/>
-<text y="409.722" stroke="none" font-size="48.6111" x="219.444" gorn="0.2.9" fill="#8c8c8c" id="label15" font-family="'Droid Sans'" text-anchor="start">ADDR</text>
-<line stroke-linecap="round" y2="500" stroke-linejoin="round" x2="200" stroke="#787878" stroke-width="9.72219" y1="500" fill="none" x1="4.8611"/>
-<rect height="9.72219" y="495.139" connectorName="AIN0" stroke-width="0" x="0" gorn="0.2.11" fill="none" id="connector13pin" width="200"/>
-<g height="9.72219" y="495.139" stroke-width="0" x="0" gorn="0.2.12" fill="none" id="connector13terminal" width="0"/>
-<text y="509.722" stroke="none" font-size="48.6111" x="219.444" gorn="0.2.13" fill="#8c8c8c" id="label13" font-family="'Droid Sans'" text-anchor="start">AIN0</text>
-<line stroke-linecap="round" y2="600" stroke-linejoin="round" x2="200" stroke="#787878" stroke-width="9.72219" y1="600" fill="none" x1="4.8611"/>
-<rect height="9.72219" y="595.139" connectorName="AIN1" stroke-width="0" x="0" gorn="0.2.15" fill="none" id="connector12pin" width="200"/>
-<g height="9.72219" y="595.139" stroke-width="0" x="0" gorn="0.2.16" fill="none" id="connector12terminal" width="0"/>
-<text y="609.722" stroke="none" font-size="48.6111" x="219.444" gorn="0.2.17" fill="#8c8c8c" id="label12" font-family="'Droid Sans'" text-anchor="start">AIN1</text>
-<line stroke-linecap="round" y2="700" stroke-linejoin="round" x2="200" stroke="#787878" stroke-width="9.72219" y1="700" fill="none" x1="4.8611"/>
-<rect height="9.72219" y="695.139" connectorName="AIN2" stroke-width="0" x="0" gorn="0.2.19" fill="none" id="connector11pin" width="200"/>
-<g height="9.72219" y="695.139" stroke-width="0" x="0" gorn="0.2.20" fill="none" id="connector11terminal" width="0"/>
-<text y="709.722" stroke="none" font-size="48.6111" x="219.444" gorn="0.2.21" fill="#8c8c8c" id="label11" font-family="'Droid Sans'" text-anchor="start">AIN2</text>
-<line stroke-linecap="round" y2="400" stroke-linejoin="round" x2="1095.14" stroke="#787878" stroke-width="9.72219" y1="400" fill="none" x1="895.139"/>
-<rect height="9.72219" y="395.139" stroke-width="0" x="900" connectorname="SDA" gorn="0.2.23" fill="none" id="connector16pin" width="200"/>
-<g height="9.72219" y="395.139" stroke-width="0" x="1100" gorn="0.2.24" fill="none" id="connector16terminal" width="0"/>
-<text y="409.722" stroke="none" font-size="48.6111" x="880.556" gorn="0.2.25" fill="#8c8c8c" id="label16" font-family="'Droid Sans'" text-anchor="end">SDA</text>
-<line stroke-linecap="round" y2="500" stroke-linejoin="round" x2="1095.14" stroke="#787878" stroke-width="9.72219" y1="500" fill="none" x1="895.139"/>
-<rect height="9.72219" y="495.139" stroke-width="0" x="900" connectorname="SCL" gorn="0.2.27" fill="none" id="connector17pin" width="200"/>
-<g height="9.72219" y="495.139" stroke-width="0" x="1100" gorn="0.2.28" fill="none" id="connector17terminal" width="0"/>
-<text y="509.722" stroke="none" font-size="48.6111" x="880.556" gorn="0.2.29" fill="#8c8c8c" id="label17" font-family="'Droid Sans'" text-anchor="end">SCL</text>
-<line stroke-linecap="round" y2="600" stroke-linejoin="round" x2="1095.14" stroke="#787878" stroke-width="9.72219" y1="600" fill="none" x1="895.139"/>
-<rect height="9.72219" y="595.139" stroke-width="0" x="900" connectorname="ALERT" gorn="0.2.31" fill="none" id="connector14pin" width="200"/>
-<g height="9.72219" y="595.139" stroke-width="0" x="1100" gorn="0.2.32" fill="none" id="connector14terminal" width="0"/>
-<text y="609.722" stroke="none" font-size="48.6111" x="880.556" gorn="0.2.33" fill="#8c8c8c" id="label14" font-family="'Droid Sans'" text-anchor="end">ALERT</text>
-<line stroke-linecap="round" y2="700" stroke-linejoin="round" x2="1095.14" stroke="#787878" stroke-width="9.72219" y1="700" fill="none" x1="895.139"/>
-<rect height="9.72219" y="695.139" stroke-width="0" x="900" connectorname="AIN3" gorn="0.2.35" fill="none" id="connector10pin" width="200"/>
-<g height="9.72219" y="695.139" stroke-width="0" x="1100" gorn="0.2.36" fill="none" id="connector10terminal" width="0"/>
-<text y="709.722" stroke="none" font-size="48.6111" x="880.556" gorn="0.2.37" fill="#8c8c8c" id="label10" font-family="'Droid Sans'" text-anchor="end">AIN3</text>
-<line stroke-linecap="round" y2="200" stroke-linejoin="round" x2="500" stroke="#787878" stroke-width="9.72219" y1="4.8611" fill="none" x1="500"/>
-<rect height="200" y="0" stroke-width="0" x="495.139" connectorname="VDD" gorn="0.2.39" fill="none" id="connector19pin" width="9.72219"/>
-<g height="0" y="0" stroke-width="0" x="495.139" gorn="0.2.40" fill="none" id="connector19terminal" width="9.72219"/>
+</g></g><g partID='10030'><g transform='translate(4000,1900)' ><g id="schematic" gorn="0.2">
+<rect stroke="#000000" stroke-linecap="round" stroke-linejoin="round" fill="none" y="200" stroke-width="12.5" width="693.75" x="200" height="700"/>
+<text stroke="none" id="label" gorn="0.2.1" font-family="'Droid Sans'" fill="#000000" y="400" font-size="48.6111" text-anchor="middle" x="550">Adafruit</text>
+<text stroke="none" id="label" gorn="0.2.2" font-family="'Droid Sans'" fill="#000000" y="448.611" font-size="48.6111" text-anchor="middle" x="550">ADS1115</text>
+<text stroke="none" id="label" gorn="0.2.3" font-family="'Droid Sans'" fill="#000000" y="497.222" font-size="48.6111" text-anchor="middle" x="550">16Bit</text>
+<text stroke="none" id="label" gorn="0.2.4" font-family="'Droid Sans'" fill="#000000" y="545.833" font-size="48.6111" text-anchor="middle" x="550">I2C</text>
+<text stroke="none" id="label" gorn="0.2.5" font-family="'Droid Sans'" fill="#000000" y="594.444" font-size="48.6111" text-anchor="middle" x="550">ADC</text>
+<line stroke="#787878" stroke-linecap="round" stroke-linejoin="round" y2="400" fill="none" x2="200" x1="4.8611" y1="400" stroke-width="9.72219"/>
+<rect id="connector15pin" gorn="0.2.7" fill="none" y="395.139" stroke-width="0" width="200" x="0" height="9.72219" connectorName="ADDR"/>
+<g id="connector15terminal" gorn="0.2.8" fill="none" y="395.139" stroke-width="0" width="0" x="0" height="9.72219"/>
+<text stroke="none" id="label15" gorn="0.2.9" font-family="'Droid Sans'" fill="#8c8c8c" y="409.722" font-size="48.6111" text-anchor="start" x="219.444">ADDR</text>
+<line stroke="#787878" stroke-linecap="round" stroke-linejoin="round" y2="500" fill="none" x2="200" x1="4.8611" y1="500" stroke-width="9.72219"/>
+<rect id="connector13pin" gorn="0.2.11" fill="none" y="495.139" stroke-width="0" width="200" x="0" height="9.72219" connectorName="AIN0"/>
+<g id="connector13terminal" gorn="0.2.12" fill="none" y="495.139" stroke-width="0" width="0" x="0" height="9.72219"/>
+<text stroke="none" id="label13" gorn="0.2.13" font-family="'Droid Sans'" fill="#8c8c8c" y="509.722" font-size="48.6111" text-anchor="start" x="219.444">AIN0</text>
+<line stroke="#787878" stroke-linecap="round" stroke-linejoin="round" y2="600" fill="none" x2="200" x1="4.8611" y1="600" stroke-width="9.72219"/>
+<rect id="connector12pin" gorn="0.2.15" fill="none" y="595.139" stroke-width="0" width="200" x="0" height="9.72219" connectorName="AIN1"/>
+<g id="connector12terminal" gorn="0.2.16" fill="none" y="595.139" stroke-width="0" width="0" x="0" height="9.72219"/>
+<text stroke="none" id="label12" gorn="0.2.17" font-family="'Droid Sans'" fill="#8c8c8c" y="609.722" font-size="48.6111" text-anchor="start" x="219.444">AIN1</text>
+<line stroke="#787878" stroke-linecap="round" stroke-linejoin="round" y2="700" fill="none" x2="200" x1="4.8611" y1="700" stroke-width="9.72219"/>
+<rect id="connector11pin" gorn="0.2.19" fill="none" y="695.139" stroke-width="0" width="200" x="0" height="9.72219" connectorName="AIN2"/>
+<g id="connector11terminal" gorn="0.2.20" fill="none" y="695.139" stroke-width="0" width="0" x="0" height="9.72219"/>
+<text stroke="none" id="label11" gorn="0.2.21" font-family="'Droid Sans'" fill="#8c8c8c" y="709.722" font-size="48.6111" text-anchor="start" x="219.444">AIN2</text>
+<line stroke="#787878" stroke-linecap="round" stroke-linejoin="round" y2="400" fill="none" x2="1095.14" x1="895.139" y1="400" stroke-width="9.72219"/>
+<rect id="connector16pin" gorn="0.2.23" fill="none" y="395.139" connectorname="SDA" stroke-width="0" width="200" x="900" height="9.72219"/>
+<g id="connector16terminal" gorn="0.2.24" fill="none" y="395.139" stroke-width="0" width="0" x="1100" height="9.72219"/>
+<text stroke="none" id="label16" gorn="0.2.25" font-family="'Droid Sans'" fill="#8c8c8c" y="409.722" font-size="48.6111" text-anchor="end" x="880.556">SDA</text>
+<line stroke="#787878" stroke-linecap="round" stroke-linejoin="round" y2="500" fill="none" x2="1095.14" x1="895.139" y1="500" stroke-width="9.72219"/>
+<rect id="connector17pin" gorn="0.2.27" fill="none" y="495.139" connectorname="SCL" stroke-width="0" width="200" x="900" height="9.72219"/>
+<g id="connector17terminal" gorn="0.2.28" fill="none" y="495.139" stroke-width="0" width="0" x="1100" height="9.72219"/>
+<text stroke="none" id="label17" gorn="0.2.29" font-family="'Droid Sans'" fill="#8c8c8c" y="509.722" font-size="48.6111" text-anchor="end" x="880.556">SCL</text>
+<line stroke="#787878" stroke-linecap="round" stroke-linejoin="round" y2="600" fill="none" x2="1095.14" x1="895.139" y1="600" stroke-width="9.72219"/>
+<rect id="connector14pin" gorn="0.2.31" fill="none" y="595.139" connectorname="ALERT" stroke-width="0" width="200" x="900" height="9.72219"/>
+<g id="connector14terminal" gorn="0.2.32" fill="none" y="595.139" stroke-width="0" width="0" x="1100" height="9.72219"/>
+<text stroke="none" id="label14" gorn="0.2.33" font-family="'Droid Sans'" fill="#8c8c8c" y="609.722" font-size="48.6111" text-anchor="end" x="880.556">ALERT</text>
+<line stroke="#787878" stroke-linecap="round" stroke-linejoin="round" y2="700" fill="none" x2="1095.14" x1="895.139" y1="700" stroke-width="9.72219"/>
+<rect id="connector10pin" gorn="0.2.35" fill="none" y="695.139" connectorname="AIN3" stroke-width="0" width="200" x="900" height="9.72219"/>
+<g id="connector10terminal" gorn="0.2.36" fill="none" y="695.139" stroke-width="0" width="0" x="1100" height="9.72219"/>
+<text stroke="none" id="label10" gorn="0.2.37" font-family="'Droid Sans'" fill="#8c8c8c" y="709.722" font-size="48.6111" text-anchor="end" x="880.556">AIN3</text>
+<line stroke="#787878" stroke-linecap="round" stroke-linejoin="round" y2="200" fill="none" x2="500" x1="500" y1="4.8611" stroke-width="9.72219"/>
+<rect id="connector19pin" gorn="0.2.39" fill="none" y="0" connectorname="VDD" stroke-width="0" width="9.72219" x="495.139" height="200"/>
+<g id="connector19terminal" gorn="0.2.40" fill="none" y="0" stroke-width="0" width="9.72219" x="495.139" height="0"/>
 <g transform="matrix(1, 0, 0, 1, 519.444, 222.222)">
 <g>
 <g>
@@ -193,7 +234,7 @@
 <g>
 <g>
 <g>
-<text y="0" stroke="none" font-size="48.6111" x="0" gorn="0.2.41.0.0.0.0.0.0" fill="#8c8c8c" id="label19" font-family="'Droid Sans'" text-anchor="end">VDD</text>
+<text stroke="none" id="label19" gorn="0.2.41.0.0.0.0.0.0" font-family="'Droid Sans'" fill="#8c8c8c" y="0" font-size="48.6111" text-anchor="end" x="0">VDD</text>
 </g>
 </g>
 </g>
@@ -202,9 +243,9 @@
 </g>
 </g>
 </g>
-<line stroke-linecap="round" y2="1095.14" stroke-linejoin="round" x2="500" stroke="#787878" stroke-width="9.72219" y1="900" fill="none" x1="500"/>
-<rect height="200" y="900" stroke-width="0" x="495.139" connectorname="GND" gorn="0.2.43" fill="none" id="connector18pin" width="9.72219"/>
-<g height="0" y="1100" stroke-width="0" x="495.139" gorn="0.2.44" fill="none" id="connector18terminal" width="9.72219"/>
+<line stroke="#787878" stroke-linecap="round" stroke-linejoin="round" y2="1095.14" fill="none" x2="500" x1="500" y1="900" stroke-width="9.72219"/>
+<rect id="connector18pin" gorn="0.2.43" fill="none" y="900" connectorname="GND" stroke-width="0" width="9.72219" x="495.139" height="200"/>
+<g id="connector18terminal" gorn="0.2.44" fill="none" y="1100" stroke-width="0" width="9.72219" x="495.139" height="0"/>
 <g transform="matrix(1, 0, 0, 1, 519.444, 877.778)">
 <g>
 <g>
@@ -213,7 +254,7 @@
 <g>
 <g>
 <g>
-<text y="0" stroke="none" font-size="48.6111" x="0" gorn="0.2.45.0.0.0.0.0.0" fill="#8c8c8c" id="label18" font-family="'Droid Sans'" text-anchor="start">GND</text>
+<text stroke="none" id="label18" gorn="0.2.45.0.0.0.0.0.0" font-family="'Droid Sans'" fill="#8c8c8c" y="0" font-size="48.6111" text-anchor="start" x="0">GND</text>
 </g>
 </g>
 </g>
@@ -223,55 +264,55 @@
 </g>
 </g>
 </g>
-</g></g><g partID='10020'><g transform='translate(4000,300)' ><g gorn="0.2" id="schematic">
-<rect height="500" stroke-linecap="round" y="200" stroke-linejoin="round" stroke="#000000" stroke-width="12.5" x="200" fill="none" width="593.75"/>
+</g></g><g partID='10020'><g transform='translate(4000,300)' ><g id="schematic" gorn="0.2">
+<rect stroke="#000000" stroke-linejoin="round" stroke-linecap="round" fill="none" y="200" stroke-width="12.5" width="593.75" height="500" x="200"/>
 <g transform="matrix(1, 0, 0, 1, 419.819, 425.803)">
 <g>
 <g>
-<text font-size="38.8889" gorn="0.2.1.0.0" id="label" font-family="'DroidSans'">Adafruit</text>
+<text id="label" gorn="0.2.1.0.0" font-family="'DroidSans'" font-size="38.8889">Adafruit</text>
 </g>
 </g>
 </g>
 <g transform="matrix(1, 0, 0, 1, 418.365, 483.588)">
 <g>
 <g>
-<text font-size="38.8889" gorn="0.2.2.0.0" id="label_1_" font-family="'DroidSans'">TSL2591</text>
+<text id="label_1_" gorn="0.2.2.0.0" font-family="'DroidSans'" font-size="38.8889">TSL2591</text>
 </g>
 </g>
 </g>
-<line stroke-linecap="round" y2="400" stroke-linejoin="round" x2="200" stroke="#787878" stroke-width="9.72222" y1="400" fill="none" x1="4.86111"/>
-<rect height="9.72222" y="395.139" gorn="0.2.4" fill="none" id="connector14pin" width="200"/>
-<rect height="9.72222" y="395.139" gorn="0.2.5" fill="none" id="connector14terminal" width="0"/>
+<line stroke="#787878" stroke-linejoin="round" stroke-linecap="round" y2="400" fill="none" x2="200" x1="4.86111" y1="400" stroke-width="9.72222"/>
+<rect id="connector14pin" gorn="0.2.4" fill="none" y="395.139" width="200" height="9.72222"/>
+<rect id="connector14terminal" gorn="0.2.5" fill="none" y="395.139" width="0" height="9.72222"/>
 <g transform="matrix(1, 0, 0, 1, 219.444, 409.722)">
 <g>
 <g>
-<text font-size="38.8889" gorn="0.2.6.0.0" fill="#8C8C8C" id="label14" font-family="'DroidSans'">SCL</text>
+<text id="label14" gorn="0.2.6.0.0" font-family="'DroidSans'" fill="#8C8C8C" font-size="38.8889">SCL</text>
 </g>
 </g>
 </g>
-<line stroke-linecap="round" y2="500" stroke-linejoin="round" x2="200" stroke="#787878" stroke-width="9.72222" y1="500" fill="none" x1="4.86111"/>
-<rect height="9.72222" y="495.139" gorn="0.2.8" fill="none" id="connector13pin" width="200"/>
-<rect height="9.72222" y="495.139" gorn="0.2.9" fill="none" id="connector13terminal" width="0"/>
+<line stroke="#787878" stroke-linejoin="round" stroke-linecap="round" y2="500" fill="none" x2="200" x1="4.86111" y1="500" stroke-width="9.72222"/>
+<rect id="connector13pin" gorn="0.2.8" fill="none" y="495.139" width="200" height="9.72222"/>
+<rect id="connector13terminal" gorn="0.2.9" fill="none" y="495.139" width="0" height="9.72222"/>
 <g transform="matrix(1, 0, 0, 1, 219.444, 509.722)">
 <g>
 <g>
-<text font-size="38.8889" gorn="0.2.10.0.0" fill="#8C8C8C" id="label13" font-family="'DroidSans'">SDA</text>
+<text id="label13" gorn="0.2.10.0.0" font-family="'DroidSans'" fill="#8C8C8C" font-size="38.8889">SDA</text>
 </g>
 </g>
 </g>
-<line stroke-linecap="round" y2="400" stroke-linejoin="round" x2="995.139" stroke="#787878" stroke-width="9.72222" y1="400" fill="none" x1="795.139"/>
-<rect height="9.72222" y="395.139" x="800" gorn="0.2.12" fill="none" id="connector32pin" width="200"/>
-<g height="9.72222" y="395.139" x="1000" gorn="0.2.13" fill="none" id="connector32terminal" width="0"/>
+<line stroke="#787878" stroke-linejoin="round" stroke-linecap="round" y2="400" fill="none" x2="995.139" x1="795.139" y1="400" stroke-width="9.72222"/>
+<rect id="connector32pin" gorn="0.2.12" fill="none" y="395.139" width="200" height="9.72222" x="800"/>
+<g id="connector32terminal" gorn="0.2.13" fill="none" y="395.139" width="0" height="9.72222" x="1000"/>
 <g transform="matrix(1, 0, 0, 1, 703.414, 409.722)">
 <g>
 <g>
-<text font-size="38.8889" gorn="0.2.14.0.0" fill="#8C8C8C" id="label32" font-family="'DroidSans'">INT</text>
+<text id="label32" gorn="0.2.14.0.0" font-family="'DroidSans'" fill="#8C8C8C" font-size="38.8889">INT</text>
 </g>
 </g>
 </g>
-<line stroke-linecap="round" y2="200" stroke-linejoin="round" x2="500" stroke="#787878" stroke-width="9.72222" y1="4.86111" fill="none" x1="500"/>
-<rect height="200" y="0" x="495.139" gorn="0.2.16" fill="none" id="connector12pin" width="9.72222"/>
-<polygon gorn="0.2.17" fill="none" id="connector12terminal" points="495.139,0,504.861,0,504.861,0"/>
+<line stroke="#787878" stroke-linejoin="round" stroke-linecap="round" y2="200" fill="none" x2="500" x1="500" y1="4.86111" stroke-width="9.72222"/>
+<rect id="connector12pin" gorn="0.2.16" fill="none" y="0" width="9.72222" height="200" x="495.139"/>
+<polygon id="connector12terminal" gorn="0.2.17" fill="none" points="495.139,0,504.861,0,504.861,0"/>
 <g transform="matrix(1, 0, 0, 1, 519.444, 222.222)">
 <g>
 <g>
@@ -283,7 +324,7 @@
 <g transform="matrix(1, 0, 0, 1, -84.2792, 0)">
 <g>
 <g>
-<text font-size="38.8889" gorn="0.2.18.0.0.0.0.0.0.0.0" fill="#8C8C8C" id="label12" font-family="'DroidSans'">VCC</text>
+<text id="label12" gorn="0.2.18.0.0.0.0.0.0.0.0" font-family="'DroidSans'" fill="#8C8C8C" font-size="38.8889">VCC</text>
 </g>
 </g>
 </g>
@@ -295,9 +336,9 @@
 </g>
 </g>
 </g>
-<line stroke-linecap="round" y2="200" stroke-linejoin="round" x2="600" stroke="#787878" stroke-width="9.72222" y1="4.86111" fill="none" x1="600"/>
-<rect height="200" y="0" x="595.139" gorn="0.2.20" fill="none" id="connector28pin" width="9.72222"/>
-<g gorn="0.2.21" fill="none" id="connector28terminal" points="595.139,0,604.861,0,604.861,0"/>
+<line stroke="#787878" stroke-linejoin="round" stroke-linecap="round" y2="200" fill="none" x2="600" x1="600" y1="4.86111" stroke-width="9.72222"/>
+<rect id="connector28pin" gorn="0.2.20" fill="none" y="0" width="9.72222" height="200" x="595.139"/>
+<g id="connector28terminal" gorn="0.2.21" fill="none" points="595.139,0,604.861,0,604.861,0"/>
 <g transform="matrix(1, 0, 0, 1, 619.444, 222.222)">
 <g>
 <g>
@@ -309,7 +350,7 @@
 <g transform="matrix(1, 0, 0, 1, -94.1806, 0)">
 <g>
 <g>
-<text font-size="38.8889" gorn="0.2.22.0.0.0.0.0.0.0.0" fill="#8C8C8C" id="label28" font-family="'DroidSans'">3.3V</text>
+<text id="label28" gorn="0.2.22.0.0.0.0.0.0.0.0" font-family="'DroidSans'" fill="#8C8C8C" font-size="38.8889">3.3V</text>
 </g>
 </g>
 </g>
@@ -321,9 +362,9 @@
 </g>
 </g>
 </g>
-<line stroke-linecap="round" y2="895.139" stroke-linejoin="round" x2="500" stroke="#787878" stroke-width="9.72222" y1="700" fill="none" x1="500"/>
-<rect height="200" y="700" x="495.139" gorn="0.2.24" fill="none" id="connector11pin" width="9.72222"/>
-<polygon gorn="0.2.25" fill="none" id="connector11terminal" points="495.139,900,504.861,900,504.861,900"/>
+<line stroke="#787878" stroke-linejoin="round" stroke-linecap="round" y2="895.139" fill="none" x2="500" x1="500" y1="700" stroke-width="9.72222"/>
+<rect id="connector11pin" gorn="0.2.24" fill="none" y="700" width="9.72222" height="200" x="495.139"/>
+<polygon id="connector11terminal" gorn="0.2.25" fill="none" points="495.139,900,504.861,900,504.861,900"/>
 <g transform="matrix(1, 0, 0, 1, 519.444, 677.778)">
 <g>
 <g>
@@ -335,7 +376,7 @@
 <g transform="matrix(1, 0, 0, 1, 0.00555556, 0)">
 <g>
 <g>
-<text font-size="38.8889" gorn="0.2.26.0.0.0.0.0.0.0.0" fill="#8C8C8C" id="label11" font-family="'DroidSans'">GND</text>
+<text id="label11" gorn="0.2.26.0.0.0.0.0.0.0.0" font-family="'DroidSans'" fill="#8C8C8C" font-size="38.8889">GND</text>
 </g>
 </g>
 </g>
@@ -347,212 +388,215 @@
 </g>
 </g>
 </g>
-<rect height="200" y="0" x="495.139" gorn="0.2.27" fill="none" id="connector27pin" width="9.72222"/>
-<g gorn="0.2.28" fill="none" id="connector27terminal" points="495.139,0,504.861,0,504.861,0"/>
-<rect height="200" y="0" x="495.139" gorn="0.2.29" fill="none" id="connector18pin" width="9.72222"/>
-<polygon gorn="0.2.30" fill="none" id="connector18terminal" points="495.139,0,504.861,0,504.861,0"/>
-<rect height="200" y="700" x="495.139" gorn="0.2.31" fill="none" id="connector29pin" width="9.72222"/>
-<g gorn="0.2.32" fill="none" id="connector29terminal" points="495.139,900,504.861,900,504.861,900"/>
-<rect height="200" y="700" x="495.139" gorn="0.2.33" fill="none" id="connector17pin" width="9.72222"/>
-<polygon gorn="0.2.34" fill="none" id="connector17terminal" points="495.139,900,504.861,900,504.861,900"/>
-<rect height="9.72222" y="395.139" gorn="0.2.35" fill="none" id="connector30pin" width="200"/>
-<g height="9.72222" y="395.139" gorn="0.2.36" fill="none" id="connector30terminal" width="0"/>
-<rect height="9.72222" y="395.139" gorn="0.2.37" fill="none" id="connector20pin" width="200"/>
-<rect height="9.72222" y="395.139" gorn="0.2.38" fill="none" id="connector20terminal" width="0"/>
-<rect height="9.72222" y="495.139" gorn="0.2.39" fill="none" id="connector31pin" width="200"/>
-<g height="9.72222" y="495.139" gorn="0.2.40" fill="none" id="connector31terminal" width="0"/>
-<rect height="9.72222" y="495.139" gorn="0.2.41" fill="none" id="connector19pin" width="200"/>
-<rect height="9.72222" y="495.139" gorn="0.2.42" fill="none" id="connector19terminal" width="0"/>
+<rect id="connector27pin" gorn="0.2.27" fill="none" y="0" width="9.72222" height="200" x="495.139"/>
+<g id="connector27terminal" gorn="0.2.28" fill="none" points="495.139,0,504.861,0,504.861,0"/>
+<rect id="connector18pin" gorn="0.2.29" fill="none" y="0" width="9.72222" height="200" x="495.139"/>
+<polygon id="connector18terminal" gorn="0.2.30" fill="none" points="495.139,0,504.861,0,504.861,0"/>
+<rect id="connector29pin" gorn="0.2.31" fill="none" y="700" width="9.72222" height="200" x="495.139"/>
+<g id="connector29terminal" gorn="0.2.32" fill="none" points="495.139,900,504.861,900,504.861,900"/>
+<rect id="connector17pin" gorn="0.2.33" fill="none" y="700" width="9.72222" height="200" x="495.139"/>
+<polygon id="connector17terminal" gorn="0.2.34" fill="none" points="495.139,900,504.861,900,504.861,900"/>
+<rect id="connector30pin" gorn="0.2.35" fill="none" y="395.139" width="200" height="9.72222"/>
+<g id="connector30terminal" gorn="0.2.36" fill="none" y="395.139" width="0" height="9.72222"/>
+<rect id="connector20pin" gorn="0.2.37" fill="none" y="395.139" width="200" height="9.72222"/>
+<rect id="connector20terminal" gorn="0.2.38" fill="none" y="395.139" width="0" height="9.72222"/>
+<rect id="connector31pin" gorn="0.2.39" fill="none" y="495.139" width="200" height="9.72222"/>
+<g id="connector31terminal" gorn="0.2.40" fill="none" y="495.139" width="0" height="9.72222"/>
+<rect id="connector19pin" gorn="0.2.41" fill="none" y="495.139" width="200" height="9.72222"/>
+<rect id="connector19terminal" gorn="0.2.42" fill="none" y="495.139" width="0" height="9.72222"/>
 </g>
 </g></g><g partID='10010'><g id="schematic" xmlns="http://www.w3.org/2000/svg">
-<rect height="4600" y="100" stroke="#000000" stroke-width="10" x="300" fill="#ffffff" width="1400" xmlns="http://www.w3.org/2000/svg"/>
-<text y="2350" font-size="90" x="1000" fill="#000000" font-family="Droid Sans" text-anchor="middle" xmlns="http://www.w3.org/2000/svg">nRF54L15 DK</text>
-<text y="2460" font-size="60" x="1000" fill="#000000" font-family="Droid Sans" text-anchor="middle" xmlns="http://www.w3.org/2000/svg">PCA10156</text>
-<text y="420" font-size="50" x="1670" fill="#000000" font-weight="bold" font-family="Droid Sans" text-anchor="end" xmlns="http://www.w3.org/2000/svg">P1 header</text>
-<text y="220" font-size="50" x="330" fill="#000000" font-weight="bold" font-family="Droid Sans" xmlns="http://www.w3.org/2000/svg">P0 header</text>
-<text y="2420" font-size="50" x="330" fill="#000000" font-weight="bold" font-family="Droid Sans" xmlns="http://www.w3.org/2000/svg">P2 header</text>
-<line y2="300" x2="300" stroke="#555555" y1="300" stroke-width="10" id="connector0pin" x1="0" xmlns="http://www.w3.org/2000/svg"/>
-<g height="10" y="295" stroke="none" x="0" fill="none" id="connector0terminal" width="0" xmlns="http://www.w3.org/2000/svg"/>
-<text y="315" font-size="45" x="330" fill="#000000" font-family="Droid Sans" xmlns="http://www.w3.org/2000/svg">1 VDD:IO</text>
-<line y2="400" x2="300" stroke="#555555" y1="400" stroke-width="10" id="connector1pin" x1="0" xmlns="http://www.w3.org/2000/svg"/>
-<g height="10" y="395" stroke="none" x="0" fill="none" id="connector1terminal" width="0" xmlns="http://www.w3.org/2000/svg"/>
-<text y="415" font-size="45" x="330" fill="#000000" font-family="Droid Sans" xmlns="http://www.w3.org/2000/svg">2 GND</text>
-<line y2="500" x2="300" stroke="#555555" y1="500" stroke-width="10" id="connector2pin" x1="0" xmlns="http://www.w3.org/2000/svg"/>
-<g height="10" y="495" stroke="none" x="0" fill="none" id="connector2terminal" width="0" xmlns="http://www.w3.org/2000/svg"/>
-<text y="515" font-size="45" x="330" fill="#000000" font-family="Droid Sans" xmlns="http://www.w3.org/2000/svg">3 P0.00</text>
-<line y2="600" x2="300" stroke="#555555" y1="600" stroke-width="10" id="connector3pin" x1="0" xmlns="http://www.w3.org/2000/svg"/>
-<g height="10" y="595" stroke="none" x="0" fill="none" id="connector3terminal" width="0" xmlns="http://www.w3.org/2000/svg"/>
-<text y="615" font-size="45" x="330" fill="#000000" font-family="Droid Sans" xmlns="http://www.w3.org/2000/svg">4 P0.01</text>
-<line y2="700" x2="300" stroke="#555555" y1="700" stroke-width="10" id="connector4pin" x1="0" xmlns="http://www.w3.org/2000/svg"/>
-<g height="10" y="695" stroke="none" x="0" fill="none" id="connector4terminal" width="0" xmlns="http://www.w3.org/2000/svg"/>
-<text y="715" font-size="45" x="330" fill="#000000" font-family="Droid Sans" xmlns="http://www.w3.org/2000/svg">5 P0.02</text>
-<line y2="800" x2="300" stroke="#555555" y1="800" stroke-width="10" id="connector5pin" x1="0" xmlns="http://www.w3.org/2000/svg"/>
-<g height="10" y="795" stroke="none" x="0" fill="none" id="connector5terminal" width="0" xmlns="http://www.w3.org/2000/svg"/>
-<text y="815" font-size="45" x="330" fill="#000000" font-family="Droid Sans" xmlns="http://www.w3.org/2000/svg">6 P0.03</text>
-<line y2="900" x2="300" stroke="#555555" y1="900" stroke-width="10" id="connector6pin" x1="0" xmlns="http://www.w3.org/2000/svg"/>
-<g height="10" y="895" stroke="none" x="0" fill="none" id="connector6terminal" width="0" xmlns="http://www.w3.org/2000/svg"/>
-<text y="915" font-size="45" x="330" fill="#000000" font-family="Droid Sans" xmlns="http://www.w3.org/2000/svg">7 P0.04</text>
-<line y2="1000" x2="300" stroke="#555555" y1="1000" stroke-width="10" id="connector7pin" x1="0" xmlns="http://www.w3.org/2000/svg"/>
-<g height="10" y="995" stroke="none" x="0" fill="none" id="connector7terminal" width="0" xmlns="http://www.w3.org/2000/svg"/>
-<text y="1015" font-size="45" x="330" fill="#000000" font-family="Droid Sans" xmlns="http://www.w3.org/2000/svg">8 NC</text>
-<line y2="1100" x2="300" stroke="#555555" y1="1100" stroke-width="10" id="connector8pin" x1="0" xmlns="http://www.w3.org/2000/svg"/>
-<g height="10" y="1095" stroke="none" x="0" fill="none" id="connector8terminal" width="0" xmlns="http://www.w3.org/2000/svg"/>
-<text y="1115" font-size="45" x="330" fill="#000000" font-family="Droid Sans" xmlns="http://www.w3.org/2000/svg">9 NC</text>
-<line y2="1200" x2="300" stroke="#555555" y1="1200" stroke-width="10" id="connector9pin" x1="0" xmlns="http://www.w3.org/2000/svg"/>
-<g height="10" y="1195" stroke="none" x="0" fill="none" id="connector9terminal" width="0" xmlns="http://www.w3.org/2000/svg"/>
-<text y="1215" font-size="45" x="330" fill="#000000" font-family="Droid Sans" xmlns="http://www.w3.org/2000/svg">10 NC</text>
-<line y2="1300" x2="300" stroke="#555555" y1="1300" stroke-width="10" id="connector10pin" x1="0" xmlns="http://www.w3.org/2000/svg"/>
-<g height="10" y="1295" stroke="none" x="0" fill="none" id="connector10terminal" width="0" xmlns="http://www.w3.org/2000/svg"/>
-<text y="1315" font-size="45" x="330" fill="#000000" font-family="Droid Sans" xmlns="http://www.w3.org/2000/svg">11 NC</text>
-<line y2="1400" x2="300" stroke="#555555" y1="1400" stroke-width="10" id="connector11pin" x1="0" xmlns="http://www.w3.org/2000/svg"/>
-<g height="10" y="1395" stroke="none" x="0" fill="none" id="connector11terminal" width="0" xmlns="http://www.w3.org/2000/svg"/>
-<text y="1415" font-size="45" x="330" fill="#000000" font-family="Droid Sans" xmlns="http://www.w3.org/2000/svg">12 NC</text>
-<line y2="1500" x2="300" stroke="#555555" y1="1500" stroke-width="10" id="connector12pin" x1="0" xmlns="http://www.w3.org/2000/svg"/>
-<g height="10" y="1495" stroke="none" x="0" fill="none" id="connector12terminal" width="0" xmlns="http://www.w3.org/2000/svg"/>
-<text y="1515" font-size="45" x="330" fill="#000000" font-family="Droid Sans" xmlns="http://www.w3.org/2000/svg">13 NC</text>
-<line y2="1600" x2="300" stroke="#555555" y1="1600" stroke-width="10" id="connector13pin" x1="0" xmlns="http://www.w3.org/2000/svg"/>
-<g height="10" y="1595" stroke="none" x="0" fill="none" id="connector13terminal" width="0" xmlns="http://www.w3.org/2000/svg"/>
-<text y="1615" font-size="45" x="330" fill="#000000" font-family="Droid Sans" xmlns="http://www.w3.org/2000/svg">14 NC</text>
-<line y2="1700" x2="300" stroke="#555555" y1="1700" stroke-width="10" id="connector14pin" x1="0" xmlns="http://www.w3.org/2000/svg"/>
-<g height="10" y="1695" stroke="none" x="0" fill="none" id="connector14terminal" width="0" xmlns="http://www.w3.org/2000/svg"/>
-<text y="1715" font-size="45" x="330" fill="#000000" font-family="Droid Sans" xmlns="http://www.w3.org/2000/svg">15 NC</text>
-<line y2="1800" x2="300" stroke="#555555" y1="1800" stroke-width="10" id="connector15pin" x1="0" xmlns="http://www.w3.org/2000/svg"/>
-<g height="10" y="1795" stroke="none" x="0" fill="none" id="connector15terminal" width="0" xmlns="http://www.w3.org/2000/svg"/>
-<text y="1815" font-size="45" x="330" fill="#000000" font-family="Droid Sans" xmlns="http://www.w3.org/2000/svg">16 NC</text>
-<line y2="1900" x2="300" stroke="#555555" y1="1900" stroke-width="10" id="connector16pin" x1="0" xmlns="http://www.w3.org/2000/svg"/>
-<g height="10" y="1895" stroke="none" x="0" fill="none" id="connector16terminal" width="0" xmlns="http://www.w3.org/2000/svg"/>
-<text y="1915" font-size="45" x="330" fill="#000000" font-family="Droid Sans" xmlns="http://www.w3.org/2000/svg">17 NC</text>
-<line y2="2000" x2="300" stroke="#555555" y1="2000" stroke-width="10" id="connector17pin" x1="0" xmlns="http://www.w3.org/2000/svg"/>
-<g height="10" y="1995" stroke="none" x="0" fill="none" id="connector17terminal" width="0" xmlns="http://www.w3.org/2000/svg"/>
-<text y="2015" font-size="45" x="330" fill="#000000" font-family="Droid Sans" xmlns="http://www.w3.org/2000/svg">18 NC</text>
-<line y2="2100" x2="300" stroke="#555555" y1="2100" stroke-width="10" id="connector18pin" x1="0" xmlns="http://www.w3.org/2000/svg"/>
-<g height="10" y="2095" stroke="none" x="0" fill="none" id="connector18terminal" width="0" xmlns="http://www.w3.org/2000/svg"/>
-<text y="2115" font-size="45" x="330" fill="#000000" font-family="Droid Sans" xmlns="http://www.w3.org/2000/svg">19 GND</text>
-<line y2="2200" x2="300" stroke="#555555" y1="2200" stroke-width="10" id="connector19pin" x1="0" xmlns="http://www.w3.org/2000/svg"/>
-<g height="10" y="2195" stroke="none" x="0" fill="none" id="connector19terminal" width="0" xmlns="http://www.w3.org/2000/svg"/>
-<text y="2215" font-size="45" x="330" fill="#000000" font-family="Droid Sans" xmlns="http://www.w3.org/2000/svg">20 VDD:IO</text>
-<line y2="600" x2="2000" stroke="#555555" y1="600" stroke-width="10" id="connector20pin" x1="1700" xmlns="http://www.w3.org/2000/svg"/>
-<g height="10" y="595" stroke="none" x="2000" fill="none" id="connector20terminal" width="0" xmlns="http://www.w3.org/2000/svg"/>
-<text y="615" font-size="45" x="1670" fill="#000000" font-family="Droid Sans" text-anchor="end" xmlns="http://www.w3.org/2000/svg">1 VDD:IO</text>
-<line y2="700" x2="2000" stroke="#555555" y1="700" stroke-width="10" id="connector21pin" x1="1700" xmlns="http://www.w3.org/2000/svg"/>
-<g height="10" y="695" stroke="none" x="2000" fill="none" id="connector21terminal" width="0" xmlns="http://www.w3.org/2000/svg"/>
-<text y="715" font-size="45" x="1670" fill="#000000" font-family="Droid Sans" text-anchor="end" xmlns="http://www.w3.org/2000/svg">2 GND</text>
-<line y2="800" x2="2000" stroke="#555555" y1="800" stroke-width="10" id="connector22pin" x1="1700" xmlns="http://www.w3.org/2000/svg"/>
-<g height="10" y="795" stroke="none" x="2000" fill="none" id="connector22terminal" width="0" xmlns="http://www.w3.org/2000/svg"/>
-<text y="815" font-size="45" x="1670" fill="#000000" font-family="Droid Sans" text-anchor="end" xmlns="http://www.w3.org/2000/svg">3 P1.00</text>
-<line y2="900" x2="2000" stroke="#555555" y1="900" stroke-width="10" id="connector23pin" x1="1700" xmlns="http://www.w3.org/2000/svg"/>
-<g height="10" y="895" stroke="none" x="2000" fill="none" id="connector23terminal" width="0" xmlns="http://www.w3.org/2000/svg"/>
-<text y="915" font-size="45" x="1670" fill="#000000" font-family="Droid Sans" text-anchor="end" xmlns="http://www.w3.org/2000/svg">4 P1.01</text>
-<line y2="1000" x2="2000" stroke="#555555" y1="1000" stroke-width="10" id="connector24pin" x1="1700" xmlns="http://www.w3.org/2000/svg"/>
-<g height="10" y="995" stroke="none" x="2000" fill="none" id="connector24terminal" width="0" xmlns="http://www.w3.org/2000/svg"/>
-<text y="1015" font-size="45" x="1670" fill="#000000" font-family="Droid Sans" text-anchor="end" xmlns="http://www.w3.org/2000/svg">5 P1.02</text>
-<line y2="1100" x2="2000" stroke="#555555" y1="1100" stroke-width="10" id="connector25pin" x1="1700" xmlns="http://www.w3.org/2000/svg"/>
-<g height="10" y="1095" stroke="none" x="2000" fill="none" id="connector25terminal" width="0" xmlns="http://www.w3.org/2000/svg"/>
-<text y="1115" font-size="45" x="1670" fill="#000000" font-family="Droid Sans" text-anchor="end" xmlns="http://www.w3.org/2000/svg">6 P1.03</text>
-<line y2="1200" x2="2000" stroke="#555555" y1="1200" stroke-width="10" id="connector26pin" x1="1700" xmlns="http://www.w3.org/2000/svg"/>
-<g height="10" y="1195" stroke="none" x="2000" fill="none" id="connector26terminal" width="0" xmlns="http://www.w3.org/2000/svg"/>
-<text y="1215" font-size="45" x="1670" fill="#000000" font-family="Droid Sans" text-anchor="end" xmlns="http://www.w3.org/2000/svg">7 P1.04</text>
-<line y2="1300" x2="2000" stroke="#555555" y1="1300" stroke-width="10" id="connector27pin" x1="1700" xmlns="http://www.w3.org/2000/svg"/>
-<g height="10" y="1295" stroke="none" x="2000" fill="none" id="connector27terminal" width="0" xmlns="http://www.w3.org/2000/svg"/>
-<text y="1315" font-size="45" x="1670" fill="#000000" font-family="Droid Sans" text-anchor="end" xmlns="http://www.w3.org/2000/svg">8 P1.05</text>
-<line y2="1400" x2="2000" stroke="#555555" y1="1400" stroke-width="10" id="connector28pin" x1="1700" xmlns="http://www.w3.org/2000/svg"/>
-<g height="10" y="1395" stroke="none" x="2000" fill="none" id="connector28terminal" width="0" xmlns="http://www.w3.org/2000/svg"/>
-<text y="1415" font-size="45" x="1670" fill="#000000" font-family="Droid Sans" text-anchor="end" xmlns="http://www.w3.org/2000/svg">9 P1.06</text>
-<line y2="1500" x2="2000" stroke="#555555" y1="1500" stroke-width="10" id="connector29pin" x1="1700" xmlns="http://www.w3.org/2000/svg"/>
-<g height="10" y="1495" stroke="none" x="2000" fill="none" id="connector29terminal" width="0" xmlns="http://www.w3.org/2000/svg"/>
-<text y="1515" font-size="45" x="1670" fill="#000000" font-family="Droid Sans" text-anchor="end" xmlns="http://www.w3.org/2000/svg">10 P1.07</text>
-<line y2="1600" x2="2000" stroke="#555555" y1="1600" stroke-width="10" id="connector30pin" x1="1700" xmlns="http://www.w3.org/2000/svg"/>
-<g height="10" y="1595" stroke="none" x="2000" fill="none" id="connector30terminal" width="0" xmlns="http://www.w3.org/2000/svg"/>
-<text y="1615" font-size="45" x="1670" fill="#000000" font-family="Droid Sans" text-anchor="end" xmlns="http://www.w3.org/2000/svg">11 P1.08</text>
-<line y2="1700" x2="2000" stroke="#555555" y1="1700" stroke-width="10" id="connector31pin" x1="1700" xmlns="http://www.w3.org/2000/svg"/>
-<g height="10" y="1695" stroke="none" x="2000" fill="none" id="connector31terminal" width="0" xmlns="http://www.w3.org/2000/svg"/>
-<text y="1715" font-size="45" x="1670" fill="#000000" font-family="Droid Sans" text-anchor="end" xmlns="http://www.w3.org/2000/svg">12 P1.09</text>
-<line y2="1800" x2="2000" stroke="#555555" y1="1800" stroke-width="10" id="connector32pin" x1="1700" xmlns="http://www.w3.org/2000/svg"/>
-<g height="10" y="1795" stroke="none" x="2000" fill="none" id="connector32terminal" width="0" xmlns="http://www.w3.org/2000/svg"/>
-<text y="1815" font-size="45" x="1670" fill="#000000" font-family="Droid Sans" text-anchor="end" xmlns="http://www.w3.org/2000/svg">13 P1.10</text>
-<line y2="1900" x2="2000" stroke="#555555" y1="1900" stroke-width="10" id="connector33pin" x1="1700" xmlns="http://www.w3.org/2000/svg"/>
-<g height="10" y="1895" stroke="none" x="2000" fill="none" id="connector33terminal" width="0" xmlns="http://www.w3.org/2000/svg"/>
-<text y="1915" font-size="45" x="1670" fill="#000000" font-family="Droid Sans" text-anchor="end" xmlns="http://www.w3.org/2000/svg">14 P1.11</text>
-<line y2="2000" x2="2000" stroke="#555555" y1="2000" stroke-width="10" id="connector34pin" x1="1700" xmlns="http://www.w3.org/2000/svg"/>
-<g height="10" y="1995" stroke="none" x="2000" fill="none" id="connector34terminal" width="0" xmlns="http://www.w3.org/2000/svg"/>
-<text y="2015" font-size="45" x="1670" fill="#000000" font-family="Droid Sans" text-anchor="end" xmlns="http://www.w3.org/2000/svg">15 P1.12</text>
-<line y2="2100" x2="2000" stroke="#555555" y1="2100" stroke-width="10" id="connector35pin" x1="1700" xmlns="http://www.w3.org/2000/svg"/>
-<g height="10" y="2095" stroke="none" x="2000" fill="none" id="connector35terminal" width="0" xmlns="http://www.w3.org/2000/svg"/>
-<text y="2115" font-size="45" x="1670" fill="#000000" font-family="Droid Sans" text-anchor="end" xmlns="http://www.w3.org/2000/svg">16 P1.13</text>
-<line y2="2200" x2="2000" stroke="#555555" y1="2200" stroke-width="10" id="connector36pin" x1="1700" xmlns="http://www.w3.org/2000/svg"/>
-<g height="10" y="2195" stroke="none" x="2000" fill="none" id="connector36terminal" width="0" xmlns="http://www.w3.org/2000/svg"/>
-<text y="2215" font-size="45" x="1670" fill="#000000" font-family="Droid Sans" text-anchor="end" xmlns="http://www.w3.org/2000/svg">17 P1.14</text>
-<line y2="2300" x2="2000" stroke="#555555" y1="2300" stroke-width="10" id="connector37pin" x1="1700" xmlns="http://www.w3.org/2000/svg"/>
-<g height="10" y="2295" stroke="none" x="2000" fill="none" id="connector37terminal" width="0" xmlns="http://www.w3.org/2000/svg"/>
-<text y="2315" font-size="45" x="1670" fill="#000000" font-family="Droid Sans" text-anchor="end" xmlns="http://www.w3.org/2000/svg">18 NC</text>
-<line y2="2400" x2="2000" stroke="#555555" y1="2400" stroke-width="10" id="connector38pin" x1="1700" xmlns="http://www.w3.org/2000/svg"/>
-<g height="10" y="2395" stroke="none" x="2000" fill="none" id="connector38terminal" width="0" xmlns="http://www.w3.org/2000/svg"/>
-<text y="2415" font-size="45" x="1670" fill="#000000" font-family="Droid Sans" text-anchor="end" xmlns="http://www.w3.org/2000/svg">19 GND</text>
-<line y2="2500" x2="2000" stroke="#555555" y1="2500" stroke-width="10" id="connector39pin" x1="1700" xmlns="http://www.w3.org/2000/svg"/>
-<g height="10" y="2495" stroke="none" x="2000" fill="none" id="connector39terminal" width="0" xmlns="http://www.w3.org/2000/svg"/>
-<text y="2515" font-size="45" x="1670" fill="#000000" font-family="Droid Sans" text-anchor="end" xmlns="http://www.w3.org/2000/svg">20 VDD:IO</text>
-<line y2="2500" x2="300" stroke="#555555" y1="2500" stroke-width="10" id="connector40pin" x1="0" xmlns="http://www.w3.org/2000/svg"/>
-<g height="10" y="2495" stroke="none" x="0" fill="none" id="connector40terminal" width="0" xmlns="http://www.w3.org/2000/svg"/>
-<text y="2515" font-size="45" x="330" fill="#000000" font-family="Droid Sans" xmlns="http://www.w3.org/2000/svg">1 VDD:IO</text>
-<line y2="2600" x2="300" stroke="#555555" y1="2600" stroke-width="10" id="connector41pin" x1="0" xmlns="http://www.w3.org/2000/svg"/>
-<g height="10" y="2595" stroke="none" x="0" fill="none" id="connector41terminal" width="0" xmlns="http://www.w3.org/2000/svg"/>
-<text y="2615" font-size="45" x="330" fill="#000000" font-family="Droid Sans" xmlns="http://www.w3.org/2000/svg">2 GND</text>
-<line y2="2700" x2="300" stroke="#555555" y1="2700" stroke-width="10" id="connector42pin" x1="0" xmlns="http://www.w3.org/2000/svg"/>
-<g height="10" y="2695" stroke="none" x="0" fill="none" id="connector42terminal" width="0" xmlns="http://www.w3.org/2000/svg"/>
-<text y="2715" font-size="45" x="330" fill="#000000" font-family="Droid Sans" xmlns="http://www.w3.org/2000/svg">3 P2.00</text>
-<line y2="2800" x2="300" stroke="#555555" y1="2800" stroke-width="10" id="connector43pin" x1="0" xmlns="http://www.w3.org/2000/svg"/>
-<g height="10" y="2795" stroke="none" x="0" fill="none" id="connector43terminal" width="0" xmlns="http://www.w3.org/2000/svg"/>
-<text y="2815" font-size="45" x="330" fill="#000000" font-family="Droid Sans" xmlns="http://www.w3.org/2000/svg">4 P2.01</text>
-<line y2="2900" x2="300" stroke="#555555" y1="2900" stroke-width="10" id="connector44pin" x1="0" xmlns="http://www.w3.org/2000/svg"/>
-<g height="10" y="2895" stroke="none" x="0" fill="none" id="connector44terminal" width="0" xmlns="http://www.w3.org/2000/svg"/>
-<text y="2915" font-size="45" x="330" fill="#000000" font-family="Droid Sans" xmlns="http://www.w3.org/2000/svg">5 P2.02</text>
-<line y2="3000" x2="300" stroke="#555555" y1="3000" stroke-width="10" id="connector45pin" x1="0" xmlns="http://www.w3.org/2000/svg"/>
-<g height="10" y="2995" stroke="none" x="0" fill="none" id="connector45terminal" width="0" xmlns="http://www.w3.org/2000/svg"/>
-<text y="3015" font-size="45" x="330" fill="#000000" font-family="Droid Sans" xmlns="http://www.w3.org/2000/svg">6 P2.03</text>
-<line y2="3100" x2="300" stroke="#555555" y1="3100" stroke-width="10" id="connector46pin" x1="0" xmlns="http://www.w3.org/2000/svg"/>
-<g height="10" y="3095" stroke="none" x="0" fill="none" id="connector46terminal" width="0" xmlns="http://www.w3.org/2000/svg"/>
-<text y="3115" font-size="45" x="330" fill="#000000" font-family="Droid Sans" xmlns="http://www.w3.org/2000/svg">7 P2.04</text>
-<line y2="3200" x2="300" stroke="#555555" y1="3200" stroke-width="10" id="connector47pin" x1="0" xmlns="http://www.w3.org/2000/svg"/>
-<g height="10" y="3195" stroke="none" x="0" fill="none" id="connector47terminal" width="0" xmlns="http://www.w3.org/2000/svg"/>
-<text y="3215" font-size="45" x="330" fill="#000000" font-family="Droid Sans" xmlns="http://www.w3.org/2000/svg">8 P2.05</text>
-<line y2="3300" x2="300" stroke="#555555" y1="3300" stroke-width="10" id="connector48pin" x1="0" xmlns="http://www.w3.org/2000/svg"/>
-<g height="10" y="3295" stroke="none" x="0" fill="none" id="connector48terminal" width="0" xmlns="http://www.w3.org/2000/svg"/>
-<text y="3315" font-size="45" x="330" fill="#000000" font-family="Droid Sans" xmlns="http://www.w3.org/2000/svg">9 P2.06</text>
-<line y2="3400" x2="300" stroke="#555555" y1="3400" stroke-width="10" id="connector49pin" x1="0" xmlns="http://www.w3.org/2000/svg"/>
-<g height="10" y="3395" stroke="none" x="0" fill="none" id="connector49terminal" width="0" xmlns="http://www.w3.org/2000/svg"/>
-<text y="3415" font-size="45" x="330" fill="#000000" font-family="Droid Sans" xmlns="http://www.w3.org/2000/svg">10 P2.07</text>
-<line y2="3500" x2="300" stroke="#555555" y1="3500" stroke-width="10" id="connector50pin" x1="0" xmlns="http://www.w3.org/2000/svg"/>
-<g height="10" y="3495" stroke="none" x="0" fill="none" id="connector50terminal" width="0" xmlns="http://www.w3.org/2000/svg"/>
-<text y="3515" font-size="45" x="330" fill="#000000" font-family="Droid Sans" xmlns="http://www.w3.org/2000/svg">11 P2.08</text>
-<line y2="3600" x2="300" stroke="#555555" y1="3600" stroke-width="10" id="connector51pin" x1="0" xmlns="http://www.w3.org/2000/svg"/>
-<g height="10" y="3595" stroke="none" x="0" fill="none" id="connector51terminal" width="0" xmlns="http://www.w3.org/2000/svg"/>
-<text y="3615" font-size="45" x="330" fill="#000000" font-family="Droid Sans" xmlns="http://www.w3.org/2000/svg">12 P2.09</text>
-<line y2="3700" x2="300" stroke="#555555" y1="3700" stroke-width="10" id="connector52pin" x1="0" xmlns="http://www.w3.org/2000/svg"/>
-<g height="10" y="3695" stroke="none" x="0" fill="none" id="connector52terminal" width="0" xmlns="http://www.w3.org/2000/svg"/>
-<text y="3715" font-size="45" x="330" fill="#000000" font-family="Droid Sans" xmlns="http://www.w3.org/2000/svg">13 P2.10</text>
-<line y2="3800" x2="300" stroke="#555555" y1="3800" stroke-width="10" id="connector53pin" x1="0" xmlns="http://www.w3.org/2000/svg"/>
-<g height="10" y="3795" stroke="none" x="0" fill="none" id="connector53terminal" width="0" xmlns="http://www.w3.org/2000/svg"/>
-<text y="3815" font-size="45" x="330" fill="#000000" font-family="Droid Sans" xmlns="http://www.w3.org/2000/svg">14 NC</text>
-<line y2="3900" x2="300" stroke="#555555" y1="3900" stroke-width="10" id="connector54pin" x1="0" xmlns="http://www.w3.org/2000/svg"/>
-<g height="10" y="3895" stroke="none" x="0" fill="none" id="connector54terminal" width="0" xmlns="http://www.w3.org/2000/svg"/>
-<text y="3915" font-size="45" x="330" fill="#000000" font-family="Droid Sans" xmlns="http://www.w3.org/2000/svg">15 NC</text>
-<line y2="4000" x2="300" stroke="#555555" y1="4000" stroke-width="10" id="connector55pin" x1="0" xmlns="http://www.w3.org/2000/svg"/>
-<g height="10" y="3995" stroke="none" x="0" fill="none" id="connector55terminal" width="0" xmlns="http://www.w3.org/2000/svg"/>
-<text y="4015" font-size="45" x="330" fill="#000000" font-family="Droid Sans" xmlns="http://www.w3.org/2000/svg">16 NC</text>
-<line y2="4100" x2="300" stroke="#555555" y1="4100" stroke-width="10" id="connector56pin" x1="0" xmlns="http://www.w3.org/2000/svg"/>
-<g height="10" y="4095" stroke="none" x="0" fill="none" id="connector56terminal" width="0" xmlns="http://www.w3.org/2000/svg"/>
-<text y="4115" font-size="45" x="330" fill="#000000" font-family="Droid Sans" xmlns="http://www.w3.org/2000/svg">17 NC</text>
-<line y2="4200" x2="300" stroke="#555555" y1="4200" stroke-width="10" id="connector57pin" x1="0" xmlns="http://www.w3.org/2000/svg"/>
-<g height="10" y="4195" stroke="none" x="0" fill="none" id="connector57terminal" width="0" xmlns="http://www.w3.org/2000/svg"/>
-<text y="4215" font-size="45" x="330" fill="#000000" font-family="Droid Sans" xmlns="http://www.w3.org/2000/svg">18 NC</text>
-<line y2="4300" x2="300" stroke="#555555" y1="4300" stroke-width="10" id="connector58pin" x1="0" xmlns="http://www.w3.org/2000/svg"/>
-<g height="10" y="4295" stroke="none" x="0" fill="none" id="connector58terminal" width="0" xmlns="http://www.w3.org/2000/svg"/>
-<text y="4315" font-size="45" x="330" fill="#000000" font-family="Droid Sans" xmlns="http://www.w3.org/2000/svg">19 GND</text>
-<line y2="4400" x2="300" stroke="#555555" y1="4400" stroke-width="10" id="connector59pin" x1="0" xmlns="http://www.w3.org/2000/svg"/>
-<g height="10" y="4395" stroke="none" x="0" fill="none" id="connector59terminal" width="0" xmlns="http://www.w3.org/2000/svg"/>
-<text y="4415" font-size="45" x="330" fill="#000000" font-family="Droid Sans" xmlns="http://www.w3.org/2000/svg">20 VDD:IO</text>
-<line y2="300" x2="2000" stroke="#555555" y1="300" stroke-width="10" id="connector60pin" x1="1700" xmlns="http://www.w3.org/2000/svg"/>
-<g height="10" y="295" stroke="none" x="2000" fill="none" id="connector60terminal" width="0" xmlns="http://www.w3.org/2000/svg"/>
-<text y="315" font-size="45" x="1670" fill="#000000" font-family="Droid Sans" text-anchor="end" xmlns="http://www.w3.org/2000/svg">VDD</text>
+<rect stroke="#000000" xmlns="http://www.w3.org/2000/svg" fill="#ffffff" y="100" stroke-width="10" width="1400" x="300" height="4600"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="2350" font-size="90" x="1000" text-anchor="middle">nRF54L15 DK</text>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="2460" font-size="60" x="1000" text-anchor="middle">PCA10156</text>
+<text font-weight="bold" xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="420" font-size="50" x="1670" text-anchor="end">P1 header</text>
+<text font-weight="bold" xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="220" font-size="50" x="330">P0 header</text>
+<text font-weight="bold" xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="2420" font-size="50" x="330">P2 header</text>
+<line stroke="#555555" id="connector0pin" xmlns="http://www.w3.org/2000/svg" y2="300" x1="0" x2="300" y1="300" stroke-width="10"/>
+<g stroke="none" id="connector0terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="295" width="0" x="0" height="10"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="315" font-size="45" x="330">1 VDD:IO</text>
+<line stroke="#555555" id="connector1pin" xmlns="http://www.w3.org/2000/svg" y2="400" x1="0" x2="300" y1="400" stroke-width="10"/>
+<g stroke="none" id="connector1terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="395" width="0" x="0" height="10"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="415" font-size="45" x="330">2 GND</text>
+<line stroke="#555555" id="connector2pin" xmlns="http://www.w3.org/2000/svg" y2="500" x1="0" x2="300" y1="500" stroke-width="10"/>
+<g stroke="none" id="connector2terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="495" width="0" x="0" height="10"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="515" font-size="45" x="330">3 P0.00</text>
+<line stroke="#555555" id="connector3pin" xmlns="http://www.w3.org/2000/svg" y2="600" x1="0" x2="300" y1="600" stroke-width="10"/>
+<g stroke="none" id="connector3terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="595" width="0" x="0" height="10"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="615" font-size="45" x="330">4 P0.01</text>
+<line stroke="#555555" id="connector4pin" xmlns="http://www.w3.org/2000/svg" y2="700" x1="0" x2="300" y1="700" stroke-width="10"/>
+<g stroke="none" id="connector4terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="695" width="0" x="0" height="10"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="715" font-size="45" x="330">5 P0.02</text>
+<line stroke="#555555" id="connector5pin" xmlns="http://www.w3.org/2000/svg" y2="800" x1="0" x2="300" y1="800" stroke-width="10"/>
+<g stroke="none" id="connector5terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="795" width="0" x="0" height="10"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="815" font-size="45" x="330">6 P0.03</text>
+<line stroke="#555555" id="connector6pin" xmlns="http://www.w3.org/2000/svg" y2="900" x1="0" x2="300" y1="900" stroke-width="10"/>
+<g stroke="none" id="connector6terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="895" width="0" x="0" height="10"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="915" font-size="45" x="330">7 P0.04</text>
+<line stroke="#555555" id="connector7pin" xmlns="http://www.w3.org/2000/svg" y2="1000" x1="0" x2="300" y1="1000" stroke-width="10"/>
+<g stroke="none" id="connector7terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="995" width="0" x="0" height="10"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="1015" font-size="45" x="330">8 NC</text>
+<line stroke="#555555" id="connector8pin" xmlns="http://www.w3.org/2000/svg" y2="1100" x1="0" x2="300" y1="1100" stroke-width="10"/>
+<g stroke="none" id="connector8terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="1095" width="0" x="0" height="10"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="1115" font-size="45" x="330">9 NC</text>
+<line stroke="#555555" id="connector9pin" xmlns="http://www.w3.org/2000/svg" y2="1200" x1="0" x2="300" y1="1200" stroke-width="10"/>
+<g stroke="none" id="connector9terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="1195" width="0" x="0" height="10"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="1215" font-size="45" x="330">10 NC</text>
+<line stroke="#555555" id="connector10pin" xmlns="http://www.w3.org/2000/svg" y2="1300" x1="0" x2="300" y1="1300" stroke-width="10"/>
+<g stroke="none" id="connector10terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="1295" width="0" x="0" height="10"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="1315" font-size="45" x="330">11 NC</text>
+<line stroke="#555555" id="connector11pin" xmlns="http://www.w3.org/2000/svg" y2="1400" x1="0" x2="300" y1="1400" stroke-width="10"/>
+<g stroke="none" id="connector11terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="1395" width="0" x="0" height="10"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="1415" font-size="45" x="330">12 NC</text>
+<line stroke="#555555" id="connector12pin" xmlns="http://www.w3.org/2000/svg" y2="1500" x1="0" x2="300" y1="1500" stroke-width="10"/>
+<g stroke="none" id="connector12terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="1495" width="0" x="0" height="10"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="1515" font-size="45" x="330">13 NC</text>
+<line stroke="#555555" id="connector13pin" xmlns="http://www.w3.org/2000/svg" y2="1600" x1="0" x2="300" y1="1600" stroke-width="10"/>
+<g stroke="none" id="connector13terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="1595" width="0" x="0" height="10"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="1615" font-size="45" x="330">14 NC</text>
+<line stroke="#555555" id="connector14pin" xmlns="http://www.w3.org/2000/svg" y2="1700" x1="0" x2="300" y1="1700" stroke-width="10"/>
+<g stroke="none" id="connector14terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="1695" width="0" x="0" height="10"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="1715" font-size="45" x="330">15 NC</text>
+<line stroke="#555555" id="connector15pin" xmlns="http://www.w3.org/2000/svg" y2="1800" x1="0" x2="300" y1="1800" stroke-width="10"/>
+<g stroke="none" id="connector15terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="1795" width="0" x="0" height="10"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="1815" font-size="45" x="330">16 NC</text>
+<line stroke="#555555" id="connector16pin" xmlns="http://www.w3.org/2000/svg" y2="1900" x1="0" x2="300" y1="1900" stroke-width="10"/>
+<g stroke="none" id="connector16terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="1895" width="0" x="0" height="10"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="1915" font-size="45" x="330">17 NC</text>
+<line stroke="#555555" id="connector17pin" xmlns="http://www.w3.org/2000/svg" y2="2000" x1="0" x2="300" y1="2000" stroke-width="10"/>
+<g stroke="none" id="connector17terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="1995" width="0" x="0" height="10"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="2015" font-size="45" x="330">18 NC</text>
+<line stroke="#555555" id="connector18pin" xmlns="http://www.w3.org/2000/svg" y2="2100" x1="0" x2="300" y1="2100" stroke-width="10"/>
+<g stroke="none" id="connector18terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="2095" width="0" x="0" height="10"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="2115" font-size="45" x="330">19 GND</text>
+<line stroke="#555555" id="connector19pin" xmlns="http://www.w3.org/2000/svg" y2="2200" x1="0" x2="300" y1="2200" stroke-width="10"/>
+<g stroke="none" id="connector19terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="2195" width="0" x="0" height="10"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="2215" font-size="45" x="330">20 VDD:IO</text>
+<line stroke="#555555" id="connector20pin" xmlns="http://www.w3.org/2000/svg" y2="600" x1="1700" x2="2000" y1="600" stroke-width="10"/>
+<g stroke="none" id="connector20terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="595" width="0" x="2000" height="10"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="615" font-size="45" x="1670" text-anchor="end">1 VDD:IO</text>
+<line stroke="#555555" id="connector21pin" xmlns="http://www.w3.org/2000/svg" y2="700" x1="1700" x2="2000" y1="700" stroke-width="10"/>
+<g stroke="none" id="connector21terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="695" width="0" x="2000" height="10"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="715" font-size="45" x="1670" text-anchor="end">2 GND</text>
+<line stroke="#555555" id="connector22pin" xmlns="http://www.w3.org/2000/svg" y2="800" x1="1700" x2="2000" y1="800" stroke-width="10"/>
+<g stroke="none" id="connector22terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="795" width="0" x="2000" height="10"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="815" font-size="45" x="1670" text-anchor="end">3 P1.00</text>
+<line stroke="#555555" id="connector23pin" xmlns="http://www.w3.org/2000/svg" y2="900" x1="1700" x2="2000" y1="900" stroke-width="10"/>
+<g stroke="none" id="connector23terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="895" width="0" x="2000" height="10"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="915" font-size="45" x="1670" text-anchor="end">4 P1.01</text>
+<line stroke="#555555" id="connector24pin" xmlns="http://www.w3.org/2000/svg" y2="1000" x1="1700" x2="2000" y1="1000" stroke-width="10"/>
+<g stroke="none" id="connector24terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="995" width="0" x="2000" height="10"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="1015" font-size="45" x="1670" text-anchor="end">5 P1.02</text>
+<line stroke="#555555" id="connector25pin" xmlns="http://www.w3.org/2000/svg" y2="1100" x1="1700" x2="2000" y1="1100" stroke-width="10"/>
+<g stroke="none" id="connector25terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="1095" width="0" x="2000" height="10"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="1115" font-size="45" x="1670" text-anchor="end">6 P1.03</text>
+<line stroke="#555555" id="connector26pin" xmlns="http://www.w3.org/2000/svg" y2="1200" x1="1700" x2="2000" y1="1200" stroke-width="10"/>
+<g stroke="none" id="connector26terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="1195" width="0" x="2000" height="10"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="1215" font-size="45" x="1670" text-anchor="end">7 P1.04</text>
+<line stroke="#555555" id="connector27pin" xmlns="http://www.w3.org/2000/svg" y2="1300" x1="1700" x2="2000" y1="1300" stroke-width="10"/>
+<g stroke="none" id="connector27terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="1295" width="0" x="2000" height="10"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="1315" font-size="45" x="1670" text-anchor="end">8 P1.05</text>
+<line stroke="#555555" id="connector28pin" xmlns="http://www.w3.org/2000/svg" y2="1400" x1="1700" x2="2000" y1="1400" stroke-width="10"/>
+<g stroke="none" id="connector28terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="1395" width="0" x="2000" height="10"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="1415" font-size="45" x="1670" text-anchor="end">9 P1.06</text>
+<line stroke="#555555" id="connector29pin" xmlns="http://www.w3.org/2000/svg" y2="1500" x1="1700" x2="2000" y1="1500" stroke-width="10"/>
+<g stroke="none" id="connector29terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="1495" width="0" x="2000" height="10"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="1515" font-size="45" x="1670" text-anchor="end">10 P1.07</text>
+<line stroke="#555555" id="connector30pin" xmlns="http://www.w3.org/2000/svg" y2="1600" x1="1700" x2="2000" y1="1600" stroke-width="10"/>
+<g stroke="none" id="connector30terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="1595" width="0" x="2000" height="10"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="1615" font-size="45" x="1670" text-anchor="end">11 P1.08</text>
+<line stroke="#555555" id="connector31pin" xmlns="http://www.w3.org/2000/svg" y2="1700" x1="1700" x2="2000" y1="1700" stroke-width="10"/>
+<g stroke="none" id="connector31terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="1695" width="0" x="2000" height="10"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="1715" font-size="45" x="1670" text-anchor="end">12 P1.09</text>
+<line stroke="#555555" id="connector32pin" xmlns="http://www.w3.org/2000/svg" y2="1800" x1="1700" x2="2000" y1="1800" stroke-width="10"/>
+<g stroke="none" id="connector32terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="1795" width="0" x="2000" height="10"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="1815" font-size="45" x="1670" text-anchor="end">13 P1.10</text>
+<line stroke="#555555" id="connector33pin" xmlns="http://www.w3.org/2000/svg" y2="1900" x1="1700" x2="2000" y1="1900" stroke-width="10"/>
+<g stroke="none" id="connector33terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="1895" width="0" x="2000" height="10"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="1915" font-size="45" x="1670" text-anchor="end">14 P1.11</text>
+<line stroke="#555555" id="connector34pin" xmlns="http://www.w3.org/2000/svg" y2="2000" x1="1700" x2="2000" y1="2000" stroke-width="10"/>
+<g stroke="none" id="connector34terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="1995" width="0" x="2000" height="10"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="2015" font-size="45" x="1670" text-anchor="end">15 P1.12</text>
+<line stroke="#555555" id="connector35pin" xmlns="http://www.w3.org/2000/svg" y2="2100" x1="1700" x2="2000" y1="2100" stroke-width="10"/>
+<g stroke="none" id="connector35terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="2095" width="0" x="2000" height="10"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="2115" font-size="45" x="1670" text-anchor="end">16 P1.13</text>
+<line stroke="#555555" id="connector36pin" xmlns="http://www.w3.org/2000/svg" y2="2200" x1="1700" x2="2000" y1="2200" stroke-width="10"/>
+<g stroke="none" id="connector36terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="2195" width="0" x="2000" height="10"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="2215" font-size="45" x="1670" text-anchor="end">17 P1.14</text>
+<line stroke="#555555" id="connector37pin" xmlns="http://www.w3.org/2000/svg" y2="2300" x1="1700" x2="2000" y1="2300" stroke-width="10"/>
+<g stroke="none" id="connector37terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="2295" width="0" x="2000" height="10"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="2315" font-size="45" x="1670" text-anchor="end">18 NC</text>
+<line stroke="#555555" id="connector38pin" xmlns="http://www.w3.org/2000/svg" y2="2400" x1="1700" x2="2000" y1="2400" stroke-width="10"/>
+<g stroke="none" id="connector38terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="2395" width="0" x="2000" height="10"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="2415" font-size="45" x="1670" text-anchor="end">19 GND</text>
+<line stroke="#555555" id="connector39pin" xmlns="http://www.w3.org/2000/svg" y2="2500" x1="1700" x2="2000" y1="2500" stroke-width="10"/>
+<g stroke="none" id="connector39terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="2495" width="0" x="2000" height="10"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="2515" font-size="45" x="1670" text-anchor="end">20 VDD:IO</text>
+<line stroke="#555555" id="connector40pin" xmlns="http://www.w3.org/2000/svg" y2="2500" x1="0" x2="300" y1="2500" stroke-width="10"/>
+<g stroke="none" id="connector40terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="2495" width="0" x="0" height="10"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="2515" font-size="45" x="330">1 VDD:IO</text>
+<line stroke="#555555" id="connector41pin" xmlns="http://www.w3.org/2000/svg" y2="2600" x1="0" x2="300" y1="2600" stroke-width="10"/>
+<g stroke="none" id="connector41terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="2595" width="0" x="0" height="10"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="2615" font-size="45" x="330">2 GND</text>
+<line stroke="#555555" id="connector42pin" xmlns="http://www.w3.org/2000/svg" y2="2700" x1="0" x2="300" y1="2700" stroke-width="10"/>
+<g stroke="none" id="connector42terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="2695" width="0" x="0" height="10"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="2715" font-size="45" x="330">3 P2.00</text>
+<line stroke="#555555" id="connector43pin" xmlns="http://www.w3.org/2000/svg" y2="2800" x1="0" x2="300" y1="2800" stroke-width="10"/>
+<g stroke="none" id="connector43terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="2795" width="0" x="0" height="10"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="2815" font-size="45" x="330">4 P2.01</text>
+<line stroke="#555555" id="connector44pin" xmlns="http://www.w3.org/2000/svg" y2="2900" x1="0" x2="300" y1="2900" stroke-width="10"/>
+<g stroke="none" id="connector44terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="2895" width="0" x="0" height="10"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="2915" font-size="45" x="330">5 P2.02</text>
+<line stroke="#555555" id="connector45pin" xmlns="http://www.w3.org/2000/svg" y2="3000" x1="0" x2="300" y1="3000" stroke-width="10"/>
+<g stroke="none" id="connector45terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="2995" width="0" x="0" height="10"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="3015" font-size="45" x="330">6 P2.03</text>
+<line stroke="#555555" id="connector46pin" xmlns="http://www.w3.org/2000/svg" y2="3100" x1="0" x2="300" y1="3100" stroke-width="10"/>
+<g stroke="none" id="connector46terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="3095" width="0" x="0" height="10"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="3115" font-size="45" x="330">7 P2.04</text>
+<line stroke="#555555" id="connector47pin" xmlns="http://www.w3.org/2000/svg" y2="3200" x1="0" x2="300" y1="3200" stroke-width="10"/>
+<g stroke="none" id="connector47terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="3195" width="0" x="0" height="10"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="3215" font-size="45" x="330">8 P2.05</text>
+<line stroke="#555555" id="connector48pin" xmlns="http://www.w3.org/2000/svg" y2="3300" x1="0" x2="300" y1="3300" stroke-width="10"/>
+<g stroke="none" id="connector48terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="3295" width="0" x="0" height="10"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="3315" font-size="45" x="330">9 P2.06</text>
+<line stroke="#555555" id="connector49pin" xmlns="http://www.w3.org/2000/svg" y2="3400" x1="0" x2="300" y1="3400" stroke-width="10"/>
+<g stroke="none" id="connector49terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="3395" width="0" x="0" height="10"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="3415" font-size="45" x="330">10 P2.07</text>
+<line stroke="#555555" id="connector50pin" xmlns="http://www.w3.org/2000/svg" y2="3500" x1="0" x2="300" y1="3500" stroke-width="10"/>
+<g stroke="none" id="connector50terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="3495" width="0" x="0" height="10"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="3515" font-size="45" x="330">11 P2.08</text>
+<line stroke="#555555" id="connector51pin" xmlns="http://www.w3.org/2000/svg" y2="3600" x1="0" x2="300" y1="3600" stroke-width="10"/>
+<g stroke="none" id="connector51terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="3595" width="0" x="0" height="10"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="3615" font-size="45" x="330">12 P2.09</text>
+<line stroke="#555555" id="connector52pin" xmlns="http://www.w3.org/2000/svg" y2="3700" x1="0" x2="300" y1="3700" stroke-width="10"/>
+<g stroke="none" id="connector52terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="3695" width="0" x="0" height="10"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="3715" font-size="45" x="330">13 P2.10</text>
+<line stroke="#555555" id="connector53pin" xmlns="http://www.w3.org/2000/svg" y2="3800" x1="0" x2="300" y1="3800" stroke-width="10"/>
+<g stroke="none" id="connector53terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="3795" width="0" x="0" height="10"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="3815" font-size="45" x="330">14 NC</text>
+<line stroke="#555555" id="connector54pin" xmlns="http://www.w3.org/2000/svg" y2="3900" x1="0" x2="300" y1="3900" stroke-width="10"/>
+<g stroke="none" id="connector54terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="3895" width="0" x="0" height="10"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="3915" font-size="45" x="330">15 NC</text>
+<line stroke="#555555" id="connector55pin" xmlns="http://www.w3.org/2000/svg" y2="4000" x1="0" x2="300" y1="4000" stroke-width="10"/>
+<g stroke="none" id="connector55terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="3995" width="0" x="0" height="10"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="4015" font-size="45" x="330">16 NC</text>
+<line stroke="#555555" id="connector56pin" xmlns="http://www.w3.org/2000/svg" y2="4100" x1="0" x2="300" y1="4100" stroke-width="10"/>
+<g stroke="none" id="connector56terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="4095" width="0" x="0" height="10"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="4115" font-size="45" x="330">17 NC</text>
+<line stroke="#555555" id="connector57pin" xmlns="http://www.w3.org/2000/svg" y2="4200" x1="0" x2="300" y1="4200" stroke-width="10"/>
+<g stroke="none" id="connector57terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="4195" width="0" x="0" height="10"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="4215" font-size="45" x="330">18 NC</text>
+<line stroke="#555555" id="connector58pin" xmlns="http://www.w3.org/2000/svg" y2="4300" x1="0" x2="300" y1="4300" stroke-width="10"/>
+<g stroke="none" id="connector58terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="4295" width="0" x="0" height="10"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="4315" font-size="45" x="330">19 GND</text>
+<line stroke="#555555" id="connector59pin" xmlns="http://www.w3.org/2000/svg" y2="4400" x1="0" x2="300" y1="4400" stroke-width="10"/>
+<g stroke="none" id="connector59terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="4395" width="0" x="0" height="10"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="4415" font-size="45" x="330">20 VDD:IO</text>
+<line stroke="#555555" id="connector60pin" xmlns="http://www.w3.org/2000/svg" y2="300" x1="1700" x2="2000" y1="300" stroke-width="10"/>
+<g stroke="none" id="connector60terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="295" width="0" x="2000" height="10"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="315" font-size="45" x="1670" text-anchor="end">VDD</text>
+<line stroke="#555555" id="connector61pin" xmlns="http://www.w3.org/2000/svg" y2="200" x1="1700" x2="2000" y1="200" stroke-width="10"/>
+<g stroke="none" id="connector61terminal" xmlns="http://www.w3.org/2000/svg" fill="none" y="195" width="0" x="2000" height="10"/>
+<text xmlns="http://www.w3.org/2000/svg" font-family="Droid Sans" fill="#000000" y="215" font-size="45" x="1670" text-anchor="end">P5V0</text>
 </g>
-</g><g partID='11340'><line stroke-linecap='round' stroke='#404040' x1='3900' y1='700' x2='2100' y2='700' stroke-width='9.7222' /></g><circle  fill="black" cx="3900" cy="700" r="20" stroke-width="0" stroke="none" /><g partID='11350'><line stroke-linecap='round' stroke='#404040' x1='3900' y1='700' x2='3900' y2='1800' stroke-width='9.7222' /></g><circle  fill="black" cx="3900" cy="700" r="20" stroke-width="0" stroke="none" /><g partID='11360'><line stroke-linecap='round' stroke='#404040' x1='3900' y1='700' x2='4000' y2='700' stroke-width='9.7222' /></g><circle  fill="black" cx="3900" cy="700" r="20" stroke-width="0" stroke="none" /><g partID='11370'><line stroke-linecap='round' stroke='#404040' x1='3900' y1='1800' x2='5200' y2='1800' stroke-width='9.7222' /></g><g partID='11380'><line stroke-linecap='round' stroke='#404040' x1='2100' y1='700' x2='2100' y2='1900' stroke-width='9.7222' /></g><g partID='11390'><line stroke-linecap='round' stroke='#404040' x1='5200' y1='2400' x2='5200' y2='1800' stroke-width='9.7222' /></g><g partID='11400'><line stroke-linecap='round' stroke='#404040' x1='5200' y1='2400' x2='5100' y2='2400' stroke-width='9.7222' /></g><g partID='11410'><line stroke-linecap='round' stroke='#404040' x1='2100' y1='1900' x2='2000' y2='1900' stroke-width='9.7222' /></g><g partID='11420'><line stroke-linecap='round' stroke='#404040' x1='5300' y1='2300' x2='5100' y2='2300' stroke-width='9.7222' /></g><g partID='11430'><line stroke-linecap='round' stroke='#404040' x1='5300' y1='2300' x2='5300' y2='1700' stroke-width='9.7222' /></g><g partID='11440'><line stroke-linecap='round' stroke='#404040' x1='2200' y1='800' x2='2200' y2='2000' stroke-width='9.7222' /></g><g partID='11450'><line stroke-linecap='round' stroke='#404040' x1='2200' y1='800' x2='3800' y2='800' stroke-width='9.7222' /></g><circle  fill="black" cx="3800" cy="800" r="20" stroke-width="0" stroke="none" /><g partID='11460'><line stroke-linecap='round' stroke='#404040' x1='3800' y1='800' x2='3800' y2='1700' stroke-width='9.7222' /></g><circle  fill="black" cx="3800" cy="800" r="20" stroke-width="0" stroke="none" /><g partID='11470'><line stroke-linecap='round' stroke='#404040' x1='3800' y1='800' x2='4000' y2='800' stroke-width='9.7222' /></g><circle  fill="black" cx="3800" cy="800" r="20" stroke-width="0" stroke="none" /><g partID='11480'><line stroke-linecap='round' stroke='#404040' x1='2200' y1='2000' x2='2000' y2='2000' stroke-width='9.7222' /></g><g partID='11490'><line stroke-linecap='round' stroke='#404040' x1='3800' y1='1700' x2='5300' y2='1700' stroke-width='9.7222' /></g><g partID='11500'><line stroke-linecap='round' stroke='#404040' x1='5100' y1='1300' x2='5100' y2='500' stroke-width='9.7222' /></g><g partID='11510'><line stroke-linecap='round' stroke='#404040' x1='5100' y1='1300' x2='2300' y2='1300' stroke-width='9.7222' /></g><g partID='11520'><line stroke-linecap='round' stroke='#404040' x1='5900' y1='500' x2='5100' y2='500' stroke-width='9.7222' /></g><circle  fill="black" cx="5900" cy="500" r="20" stroke-width="0" stroke="none" /><g partID='11530'><line stroke-linecap='round' stroke='#404040' x1='5900' y1='500' x2='5900' y2='600' stroke-width='9.7222' /></g><circle  fill="black" cx="5900" cy="500" r="20" stroke-width="0" stroke="none" /><g partID='11540'><line stroke-linecap='round' stroke='#404040' x1='5900' y1='500' x2='7000' y2='500' stroke-width='9.7222' /></g><circle  fill="black" cx="5900" cy="500" r="20" stroke-width="0" stroke="none" /><g partID='11550'><line stroke-linecap='round' stroke='#404040' x1='2300' y1='2100' x2='2000' y2='2100' stroke-width='9.7222' /></g><g partID='11560'><line stroke-linecap='round' stroke='#404040' x1='2300' y1='2100' x2='2300' y2='1300' stroke-width='9.7222' /></g><g partID='11570'><line stroke-linecap='round' stroke='#404040' x1='5900' y1='5000' x2='2400' y2='5000' stroke-width='9.7222' /></g><circle  fill="black" cx="5900" cy="5000" r="20" stroke-width="0" stroke="none" /><g partID='11580'><line stroke-linecap='round' stroke='#404040' x1='5900' y1='5000' x2='7000' y2='5000' stroke-width='9.7222' /></g><circle  fill="black" cx="5900" cy="5000" r="20" stroke-width="0" stroke="none" /><g partID='11590'><line stroke-linecap='round' stroke='#404040' x1='5900' y1='5000' x2='5900' y2='5100' stroke-width='9.7222' /></g><circle  fill="black" cx="5900" cy="5000" r="20" stroke-width="0" stroke="none" /><g partID='11600'><line stroke-linecap='round' stroke='#404040' x1='2400' y1='5000' x2='2400' y2='1400' stroke-width='9.7222' /></g><g partID='11610'><line stroke-linecap='round' stroke='#404040' x1='2400' y1='1400' x2='2000' y2='1400' stroke-width='9.7222' /></g><g partID='11620'><line stroke-linecap='round' stroke='#404040' x1='3700' y1='2400' x2='4000' y2='2400' stroke-width='9.7222' /></g><g partID='11630'><line stroke-linecap='round' stroke='#404040' x1='3700' y1='2400' x2='3700' y2='1400' stroke-width='9.7222' /></g><g partID='11640'><line stroke-linecap='round' stroke='#404040' x1='3700' y1='1400' x2='5900' y2='1400' stroke-width='9.7222' /></g><circle  fill="black" cx="5900" cy="1400" r="20" stroke-width="0" stroke="none" /><g partID='11650'><line stroke-linecap='round' stroke='#404040' x1='5900' y1='1400' x2='7000' y2='1400' stroke-width='9.7222' /></g><circle  fill="black" cx="5900" cy="1400" r="20" stroke-width="0" stroke="none" /><g partID='11660'><line stroke-linecap='round' stroke='#404040' x1='5900' y1='1400' x2='5900' y2='1500' stroke-width='9.7222' /></g><circle  fill="black" cx="5900" cy="1400" r="20" stroke-width="0" stroke="none" /><g partID='11670'><line stroke-linecap='round' stroke='#404040' x1='5400' y1='3100' x2='5400' y2='2300' stroke-width='9.7222' /></g><g partID='11680'><line stroke-linecap='round' stroke='#404040' x1='5400' y1='3100' x2='3900' y2='3100' stroke-width='9.7222' /></g><g partID='11690'><line stroke-linecap='round' stroke='#404040' x1='3900' y1='2500' x2='4000' y2='2500' stroke-width='9.7222' /></g><g partID='11700'><line stroke-linecap='round' stroke='#404040' x1='3900' y1='2500' x2='3900' y2='3100' stroke-width='9.7222' /></g><g partID='11710'><line stroke-linecap='round' stroke='#404040' x1='5900' y1='2300' x2='5400' y2='2300' stroke-width='9.7222' /></g><circle  fill="black" cx="5900" cy="2300" r="20" stroke-width="0" stroke="none" /><g partID='11720'><line stroke-linecap='round' stroke='#404040' x1='5900' y1='2300' x2='7000' y2='2300' stroke-width='9.7222' /></g><circle  fill="black" cx="5900" cy="2300" r="20" stroke-width="0" stroke="none" /><g partID='11730'><line stroke-linecap='round' stroke='#404040' x1='5900' y1='2300' x2='5900' y2='2400' stroke-width='9.7222' /></g><circle  fill="black" cx="5900" cy="2300" r="20" stroke-width="0" stroke="none" /><g partID='11740'><line stroke-linecap='round' stroke='#404040' x1='3800' y1='2600' x2='3800' y2='3200' stroke-width='9.7222' /></g><g partID='11750'><line stroke-linecap='round' stroke='#404040' x1='3800' y1='2600' x2='4000' y2='2600' stroke-width='9.7222' /></g><g partID='11760'><line stroke-linecap='round' stroke='#404040' x1='5900' y1='3200' x2='7000' y2='3200' stroke-width='9.7222' /></g><circle  fill="black" cx="5900" cy="3200" r="20" stroke-width="0" stroke="none" /><g partID='11770'><line stroke-linecap='round' stroke='#404040' x1='5900' y1='3200' x2='5900' y2='3300' stroke-width='9.7222' /></g><circle  fill="black" cx="5900" cy="3200" r="20" stroke-width="0" stroke="none" /><g partID='11780'><line stroke-linecap='round' stroke='#404040' x1='5900' y1='3200' x2='3800' y2='3200' stroke-width='9.7222' /></g><circle  fill="black" cx="5900" cy="3200" r="20" stroke-width="0" stroke="none" /><g partID='11790'><line stroke-linecap='round' stroke='#404040' x1='5200' y1='4100' x2='5200' y2='2600' stroke-width='9.7222' /></g><g partID='11800'><line stroke-linecap='round' stroke='#404040' x1='5200' y1='4100' x2='5900' y2='4100' stroke-width='9.7222' /></g><circle  fill="black" cx="5900" cy="4100" r="20" stroke-width="0" stroke="none" /><g partID='11810'><line stroke-linecap='round' stroke='#404040' x1='5200' y1='2600' x2='5100' y2='2600' stroke-width='9.7222' /></g><g partID='11820'><line stroke-linecap='round' stroke='#404040' x1='7000' y1='4100' x2='5900' y2='4100' stroke-width='9.7222' /></g><circle  fill="black" cx="5900" cy="4100" r="20" stroke-width="0" stroke="none" /><g partID='11830'><line stroke-linecap='round' stroke='#404040' x1='5900' y1='4100' x2='5900' y2='4200' stroke-width='9.7222' /></g><circle  fill="black" cx="5900" cy="4100" r="20" stroke-width="0" stroke="none" /><g partID='11840'><line stroke-linecap='round' stroke='#404040' x1='6900' y1='4000' x2='6900' y2='3700' stroke-width='9.7222' /></g><circle  fill="black" cx="6900" cy="4000" r="20" stroke-width="0" stroke="none" /><circle  fill="black" cx="6900" cy="3700" r="20" stroke-width="0" stroke="none" /><g partID='11850'><line stroke-linecap='round' stroke='#404040' x1='6900' y1='4000' x2='6900' y2='4600' stroke-width='9.7222' /></g><circle  fill="black" cx="6900" cy="4000" r="20" stroke-width="0" stroke="none" /><circle  fill="black" cx="6900" cy="4600" r="20" stroke-width="0" stroke="none" /><g partID='11860'><line stroke-linecap='round' stroke='#404040' x1='6900' y1='4000' x2='7000' y2='4000' stroke-width='9.7222' /></g><circle  fill="black" cx="6900" cy="4000" r="20" stroke-width="0" stroke="none" /><g partID='11870'><line stroke-linecap='round' stroke='#404040' x1='6200' y1='4600' x2='6200' y2='5500' stroke-width='9.7222' /></g><circle  fill="black" cx="6200" cy="4600" r="20" stroke-width="0" stroke="none" /><g partID='11880'><line stroke-linecap='round' stroke='#404040' x1='6200' y1='4600' x2='6900' y2='4600' stroke-width='9.7222' /></g><circle  fill="black" cx="6200" cy="4600" r="20" stroke-width="0" stroke="none" /><circle  fill="black" cx="6900" cy="4600" r="20" stroke-width="0" stroke="none" /><g partID='11890'><line stroke-linecap='round' stroke='#404040' x1='6200' y1='4600' x2='5900' y2='4600' stroke-width='9.7222' /></g><circle  fill="black" cx="6200" cy="4600" r="20" stroke-width="0" stroke="none" /><g partID='11900'><line stroke-linecap='round' stroke='#404040' x1='3900' y1='4500' x2='4000' y2='4500' stroke-width='9.7222' /></g><circle  fill="black" cx="3900" cy="4500" r="20" stroke-width="0" stroke="none" /><g partID='11910'><line stroke-linecap='round' stroke='#404040' x1='3900' y1='4500' x2='3900' y2='3300' stroke-width='9.7222' /></g><circle  fill="black" cx="3900" cy="4500" r="20" stroke-width="0" stroke="none" /><g partID='11920'><line stroke-linecap='round' stroke='#404040' x1='3900' y1='4500' x2='2100' y2='4500' stroke-width='9.7222' /></g><circle  fill="black" cx="3900" cy="4500" r="20" stroke-width="0" stroke="none" /><g partID='11930'><line stroke-linecap='round' stroke='#404040' x1='5900' y1='5500' x2='5900' y2='5400' stroke-width='9.7222' /></g><g partID='11940'><line stroke-linecap='round' stroke='#404040' x1='5900' y1='5500' x2='6200' y2='5500' stroke-width='9.7222' /></g><g partID='11950'><line stroke-linecap='round' stroke='#404040' x1='6900' y1='4600' x2='6900' y2='4900' stroke-width='9.7222' /></g><circle  fill="black" cx="6900" cy="4600" r="20" stroke-width="0" stroke="none" /><g partID='11960'><line stroke-linecap='round' stroke='#404040' x1='7000' y1='3100' x2='6900' y2='3100' stroke-width='9.7222' /></g><circle  fill="black" cx="6900" cy="3100" r="20" stroke-width="0" stroke="none" /><g partID='11970'><line stroke-linecap='round' stroke='#404040' x1='6900' y1='3100' x2='6900' y2='2800' stroke-width='9.7222' /></g><circle  fill="black" cx="6900" cy="3100" r="20" stroke-width="0" stroke="none" /><circle  fill="black" cx="6900" cy="2800" r="20" stroke-width="0" stroke="none" /><g partID='11980'><line stroke-linecap='round' stroke='#404040' x1='6900' y1='3100' x2='6900' y2='3700' stroke-width='9.7222' /></g><circle  fill="black" cx="6900" cy="3100" r="20" stroke-width="0" stroke="none" /><circle  fill="black" cx="6900" cy="3700" r="20" stroke-width="0" stroke="none" /><g partID='11990'><line stroke-linecap='round' stroke='#404040' x1='5200' y1='1000' x2='5900' y2='1000' stroke-width='9.7222' /></g><circle  fill="black" cx="5200" cy="1000" r="20" stroke-width="0" stroke="none" /><g partID='12000'><line stroke-linecap='round' stroke='#404040' x1='5200' y1='1000' x2='5200' y2='400' stroke-width='9.7222' /></g><circle  fill="black" cx="5200" cy="1000" r="20" stroke-width="0" stroke="none" /><g partID='12010'><line stroke-linecap='round' stroke='#404040' x1='5200' y1='1000' x2='5200' y2='1500' stroke-width='9.7222' /></g><circle  fill="black" cx="5200" cy="1000" r="20" stroke-width="0" stroke="none" /><g partID='12020'><line stroke-linecap='round' stroke='#404040' x1='6900' y1='1900' x2='5900' y2='1900' stroke-width='9.7222' /></g><circle  fill="black" cx="6900" cy="1900" r="20" stroke-width="0" stroke="none" /><g partID='12030'><line stroke-linecap='round' stroke='#404040' x1='6900' y1='1900' x2='6900' y2='1300' stroke-width='9.7222' /></g><circle  fill="black" cx="6900" cy="1900" r="20" stroke-width="0" stroke="none" /><circle  fill="black" cx="6900" cy="1300" r="20" stroke-width="0" stroke="none" /><g partID='12040'><line stroke-linecap='round' stroke='#404040' x1='6900' y1='1900' x2='6900' y2='2200' stroke-width='9.7222' /></g><circle  fill="black" cx="6900" cy="1900" r="20" stroke-width="0" stroke="none" /><circle  fill="black" cx="6900" cy="2200" r="20" stroke-width="0" stroke="none" /><g partID='12050'><line stroke-linecap='round' stroke='#404040' x1='6900' y1='400' x2='6900' y2='1300' stroke-width='9.7222' /></g><circle  fill="black" cx="6900" cy="400" r="20" stroke-width="0" stroke="none" /><circle  fill="black" cx="6900" cy="1300" r="20" stroke-width="0" stroke="none" /><g partID='12060'><line stroke-linecap='round' stroke='#404040' x1='6900' y1='400' x2='7000' y2='400' stroke-width='9.7222' /></g><circle  fill="black" cx="6900" cy="400" r="20" stroke-width="0" stroke="none" /><g partID='12070'><line stroke-linecap='round' stroke='#404040' x1='6900' y1='400' x2='5200' y2='400' stroke-width='9.7222' /></g><circle  fill="black" cx="6900" cy="400" r="20" stroke-width="0" stroke="none" /><g partID='12080'><line stroke-linecap='round' stroke='#404040' x1='6900' y1='1300' x2='7000' y2='1300' stroke-width='9.7222' /></g><circle  fill="black" cx="6900" cy="1300" r="20" stroke-width="0" stroke="none" /><g partID='12090'><line stroke-linecap='round' stroke='#404040' x1='2100' y1='4500' x2='2100' y2='2400' stroke-width='9.7222' /></g><circle  fill="black" cx="2100" cy="2400" r="20" stroke-width="0" stroke="none" /><g partID='12100'><line stroke-linecap='round' stroke='#404040' x1='5900' y1='3700' x2='5900' y2='3600' stroke-width='9.7222' /></g><g partID='12110'><line stroke-linecap='round' stroke='#404040' x1='5900' y1='3700' x2='6900' y2='3700' stroke-width='9.7222' /></g><circle  fill="black" cx="6900" cy="3700" r="20" stroke-width="0" stroke="none" /><g partID='12120'><line stroke-linecap='round' stroke='#404040' x1='6900' y1='2200' x2='6900' y2='2800' stroke-width='9.7222' /></g><circle  fill="black" cx="6900" cy="2200" r="20" stroke-width="0" stroke="none" /><circle  fill="black" cx="6900" cy="2800" r="20" stroke-width="0" stroke="none" /><g partID='12130'><line stroke-linecap='round' stroke='#404040' x1='6900' y1='2200' x2='7000' y2='2200' stroke-width='9.7222' /></g><circle  fill="black" cx="6900" cy="2200" r="20" stroke-width="0" stroke="none" /><g partID='12140'><line stroke-linecap='round' stroke='#404040' x1='6900' y1='2800' x2='5900' y2='2800' stroke-width='9.7222' /></g><circle  fill="black" cx="6900" cy="2800" r="20" stroke-width="0" stroke="none" /><g partID='12150'><line stroke-linecap='round' stroke='#404040' x1='2500' y1='1500' x2='2500' y2='2400' stroke-width='9.7222' /></g><g partID='12160'><line stroke-linecap='round' stroke='#404040' x1='2500' y1='1500' x2='3600' y2='1500' stroke-width='9.7222' /></g><circle  fill="black" cx="3600" cy="1500" r="20" stroke-width="0" stroke="none" /><g partID='12170'><line stroke-linecap='round' stroke='#404040' x1='4500' y1='3300' x2='4500' y2='3000' stroke-width='9.7222' /></g><g partID='12180'><line stroke-linecap='round' stroke='#404040' x1='4500' y1='3300' x2='3900' y2='3300' stroke-width='9.7222' /></g><g partID='12190'><line stroke-linecap='round' stroke='#404040' x1='4500' y1='1500' x2='5200' y2='1500' stroke-width='9.7222' /></g><circle  fill="black" cx="4500" cy="1500" r="20" stroke-width="0" stroke="none" /><g partID='12200'><line stroke-linecap='round' stroke='#404040' x1='4500' y1='1500' x2='3600' y2='1500' stroke-width='9.7222' /></g><circle  fill="black" cx="4500" cy="1500" r="20" stroke-width="0" stroke="none" /><circle  fill="black" cx="3600" cy="1500" r="20" stroke-width="0" stroke="none" /><g partID='12210'><line stroke-linecap='round' stroke='#404040' x1='4500' y1='1500' x2='4500' y2='1200' stroke-width='9.7222' /></g><circle  fill="black" cx="4500" cy="1500" r="20" stroke-width="0" stroke="none" /><g partID='12220'><line stroke-linecap='round' stroke='#404040' x1='5900' y1='1000' x2='5900' y2='900' stroke-width='9.7222' /></g><g partID='12230'><line stroke-linecap='round' stroke='#404040' x1='6900' y1='4900' x2='7000' y2='4900' stroke-width='9.7222' /></g><g partID='12240'><line stroke-linecap='round' stroke='#404040' x1='2500' y1='2400' x2='2100' y2='2400' stroke-width='9.7222' /></g><circle  fill="black" cx="2100" cy="2400" r="20" stroke-width="0" stroke="none" /><g partID='12250'><line stroke-linecap='round' stroke='#404040' x1='4000' y1='2300' x2='3600' y2='2300' stroke-width='9.7222' /></g><g partID='12260'><line stroke-linecap='round' stroke='#404040' x1='5900' y1='1900' x2='5900' y2='1800' stroke-width='9.7222' /></g><g partID='12270'><line stroke-linecap='round' stroke='#404040' x1='3600' y1='1500' x2='3600' y2='2300' stroke-width='9.7222' /></g><circle  fill="black" cx="3600" cy="1500" r="20" stroke-width="0" stroke="none" /><g partID='12280'><line stroke-linecap='round' stroke='#404040' x1='2100' y1='2400' x2='2000' y2='2400' stroke-width='9.7222' /></g><circle  fill="black" cx="2100" cy="2400" r="20" stroke-width="0" stroke="none" /><g partID='12290'><line stroke-linecap='round' stroke='#404040' x1='5900' y1='4600' x2='5900' y2='4500' stroke-width='9.7222' /></g><g partID='12300'><line stroke-linecap='round' stroke='#404040' x1='5900' y1='2700' x2='5900' y2='2800' stroke-width='9.7222' /></g><g partID='12310'><line stroke-linecap='round' stroke='#404040' x1='4000' y1='4400' x2='2600' y2='4400' stroke-width='9.7222' /></g><g partID='12320'><line stroke-linecap='round' stroke='#404040' x1='6800' y1='300' x2='5100' y2='300' stroke-width='9.7222' /></g><circle  fill="black" cx="6800" cy="300" r="20" stroke-width="0" stroke="none" /><g partID='12330'><line stroke-linecap='round' stroke='#404040' x1='6800' y1='300' x2='6800' y2='1200' stroke-width='9.7222' /></g><circle  fill="black" cx="6800" cy="300" r="20" stroke-width="0" stroke="none" /><circle  fill="black" cx="6800" cy="1200" r="20" stroke-width="0" stroke="none" /><g partID='12340'><line stroke-linecap='round' stroke='#404040' x1='6800' y1='300' x2='7000' y2='300' stroke-width='9.7222' /></g><circle  fill="black" cx="6800" cy="300" r="20" stroke-width="0" stroke="none" /><g partID='12350'><line stroke-linecap='round' stroke='#404040' x1='6800' y1='3000' x2='6800' y2='3900' stroke-width='9.7222' /></g><circle  fill="black" cx="6800" cy="3000" r="20" stroke-width="0" stroke="none" /><circle  fill="black" cx="6800" cy="3900" r="20" stroke-width="0" stroke="none" /><g partID='12360'><line stroke-linecap='round' stroke='#404040' x1='6800' y1='3000' x2='7000' y2='3000' stroke-width='9.7222' /></g><circle  fill="black" cx="6800" cy="3000" r="20" stroke-width="0" stroke="none" /><g partID='12370'><line stroke-linecap='round' stroke='#404040' x1='6800' y1='3000' x2='6800' y2='2100' stroke-width='9.7222' /></g><circle  fill="black" cx="6800" cy="3000" r="20" stroke-width="0" stroke="none" /><circle  fill="black" cx="6800" cy="2100" r="20" stroke-width="0" stroke="none" /><g partID='12380'><line stroke-linecap='round' stroke='#404040' x1='4500' y1='1600' x2='4500' y2='1900' stroke-width='9.7222' /></g><g partID='12390'><line stroke-linecap='round' stroke='#404040' x1='4500' y1='1600' x2='2600' y2='1600' stroke-width='9.7222' /></g><circle  fill="black" cx="2600" cy="1600" r="20" stroke-width="0" stroke="none" /><g partID='12400'><line stroke-linecap='round' stroke='#404040' x1='2000' y1='300' x2='2600' y2='300' stroke-width='9.7222' /></g><circle  fill="black" cx="2600" cy="300" r="20" stroke-width="0" stroke="none" /><g partID='12410'><line stroke-linecap='round' stroke='#404040' x1='2600' y1='200' x2='4500' y2='200' stroke-width='9.7222' /></g><circle  fill="black" cx="4500" cy="200" r="20" stroke-width="0" stroke="none" /><g partID='12420'><line stroke-linecap='round' stroke='#404040' x1='2600' y1='200' x2='2600' y2='300' stroke-width='9.7222' /></g><circle  fill="black" cx="2600" cy="300" r="20" stroke-width="0" stroke="none" /><g partID='12430'><line stroke-linecap='round' stroke='#404040' x1='6800' y1='3900' x2='7000' y2='3900' stroke-width='9.7222' /></g><circle  fill="black" cx="6800" cy="3900" r="20" stroke-width="0" stroke="none" /><g partID='12440'><line stroke-linecap='round' stroke='#404040' x1='6800' y1='3900' x2='6800' y2='4800' stroke-width='9.7222' /></g><circle  fill="black" cx="6800" cy="3900" r="20" stroke-width="0" stroke="none" /><g partID='12450'><line stroke-linecap='round' stroke='#404040' x1='2600' y1='4400' x2='2600' y2='1600' stroke-width='9.7222' /></g><circle  fill="black" cx="2600" cy="1600" r="20" stroke-width="0" stroke="none" /><g partID='12460'><line stroke-linecap='round' stroke='#404040' x1='4500' y1='200' x2='5100' y2='200' stroke-width='9.7222' /></g><circle  fill="black" cx="4500" cy="200" r="20" stroke-width="0" stroke="none" /><g partID='12470'><line stroke-linecap='round' stroke='#404040' x1='4500' y1='200' x2='4500' y2='300' stroke-width='9.7222' /></g><circle  fill="black" cx="4500" cy="200" r="20" stroke-width="0" stroke="none" /><g partID='12480'><line stroke-linecap='round' stroke='#404040' x1='6800' y1='1200' x2='6800' y2='2100' stroke-width='9.7222' /></g><circle  fill="black" cx="6800" cy="1200" r="20" stroke-width="0" stroke="none" /><circle  fill="black" cx="6800" cy="2100" r="20" stroke-width="0" stroke="none" /><g partID='12490'><line stroke-linecap='round' stroke='#404040' x1='6800' y1='1200' x2='7000' y2='1200' stroke-width='9.7222' /></g><circle  fill="black" cx="6800" cy="1200" r="20" stroke-width="0" stroke="none" /><g partID='12500'><line stroke-linecap='round' stroke='#404040' x1='2600' y1='300' x2='2600' y2='1600' stroke-width='9.7222' /></g><circle  fill="black" cx="2600" cy="300" r="20" stroke-width="0" stroke="none" /><circle  fill="black" cx="2600" cy="1600" r="20" stroke-width="0" stroke="none" /><g partID='12510'><line stroke-linecap='round' stroke='#404040' x1='6800' y1='2100' x2='7000' y2='2100' stroke-width='9.7222' /></g><circle  fill="black" cx="6800" cy="2100" r="20" stroke-width="0" stroke="none" /><g partID='12520'><line stroke-linecap='round' stroke='#404040' x1='5100' y1='300' x2='5100' y2='200' stroke-width='9.7222' /></g><g partID='12530'><line stroke-linecap='round' stroke='#404040' x1='6800' y1='4800' x2='7000' y2='4800' stroke-width='9.7222' /></g></svg>
+</g><g partID='11570'><line stroke-linecap='round' stroke='#404040' x1='3900' y1='700' x2='2100' y2='700' stroke-width='9.7222' /></g><circle  fill="black" cx="3900" cy="700" r="20" stroke-width="0" stroke="none" /><g partID='11580'><line stroke-linecap='round' stroke='#404040' x1='3900' y1='700' x2='3900' y2='1800' stroke-width='9.7222' /></g><circle  fill="black" cx="3900" cy="700" r="20" stroke-width="0" stroke="none" /><g partID='11590'><line stroke-linecap='round' stroke='#404040' x1='3900' y1='700' x2='4000' y2='700' stroke-width='9.7222' /></g><circle  fill="black" cx="3900" cy="700" r="20" stroke-width="0" stroke="none" /><g partID='11600'><line stroke-linecap='round' stroke='#404040' x1='3900' y1='1800' x2='5200' y2='1800' stroke-width='9.7222' /></g><g partID='11610'><line stroke-linecap='round' stroke='#404040' x1='2100' y1='700' x2='2100' y2='1900' stroke-width='9.7222' /></g><g partID='11620'><line stroke-linecap='round' stroke='#404040' x1='5200' y1='2400' x2='5200' y2='1800' stroke-width='9.7222' /></g><g partID='11630'><line stroke-linecap='round' stroke='#404040' x1='5200' y1='2400' x2='5100' y2='2400' stroke-width='9.7222' /></g><g partID='11640'><line stroke-linecap='round' stroke='#404040' x1='2100' y1='1900' x2='2000' y2='1900' stroke-width='9.7222' /></g><g partID='11650'><line stroke-linecap='round' stroke='#404040' x1='5300' y1='2300' x2='5100' y2='2300' stroke-width='9.7222' /></g><g partID='11660'><line stroke-linecap='round' stroke='#404040' x1='5300' y1='2300' x2='5300' y2='1700' stroke-width='9.7222' /></g><g partID='11670'><line stroke-linecap='round' stroke='#404040' x1='2200' y1='800' x2='2200' y2='2000' stroke-width='9.7222' /></g><g partID='11680'><line stroke-linecap='round' stroke='#404040' x1='2200' y1='800' x2='3800' y2='800' stroke-width='9.7222' /></g><circle  fill="black" cx="3800" cy="800" r="20" stroke-width="0" stroke="none" /><g partID='11690'><line stroke-linecap='round' stroke='#404040' x1='3800' y1='800' x2='3800' y2='1700' stroke-width='9.7222' /></g><circle  fill="black" cx="3800" cy="800" r="20" stroke-width="0" stroke="none" /><g partID='11700'><line stroke-linecap='round' stroke='#404040' x1='3800' y1='800' x2='4000' y2='800' stroke-width='9.7222' /></g><circle  fill="black" cx="3800" cy="800" r="20" stroke-width="0" stroke="none" /><g partID='11710'><line stroke-linecap='round' stroke='#404040' x1='2200' y1='2000' x2='2000' y2='2000' stroke-width='9.7222' /></g><g partID='11720'><line stroke-linecap='round' stroke='#404040' x1='3800' y1='1700' x2='5300' y2='1700' stroke-width='9.7222' /></g><g partID='11730'><line stroke-linecap='round' stroke='#404040' x1='5100' y1='1300' x2='5100' y2='500' stroke-width='9.7222' /></g><g partID='11740'><line stroke-linecap='round' stroke='#404040' x1='5100' y1='1300' x2='2300' y2='1300' stroke-width='9.7222' /></g><g partID='11750'><line stroke-linecap='round' stroke='#404040' x1='5900' y1='500' x2='5100' y2='500' stroke-width='9.7222' /></g><circle  fill="black" cx="5900" cy="500" r="20" stroke-width="0" stroke="none" /><g partID='11760'><line stroke-linecap='round' stroke='#404040' x1='5900' y1='500' x2='5900' y2='600' stroke-width='9.7222' /></g><circle  fill="black" cx="5900" cy="500" r="20" stroke-width="0" stroke="none" /><g partID='11770'><line stroke-linecap='round' stroke='#404040' x1='5900' y1='500' x2='7000' y2='500' stroke-width='9.7222' /></g><circle  fill="black" cx="5900" cy="500" r="20" stroke-width="0" stroke="none" /><g partID='11780'><line stroke-linecap='round' stroke='#404040' x1='2300' y1='2100' x2='2000' y2='2100' stroke-width='9.7222' /></g><g partID='11790'><line stroke-linecap='round' stroke='#404040' x1='2300' y1='2100' x2='2300' y2='1300' stroke-width='9.7222' /></g><g partID='11800'><line stroke-linecap='round' stroke='#404040' x1='3700' y1='2400' x2='4000' y2='2400' stroke-width='9.7222' /></g><g partID='11810'><line stroke-linecap='round' stroke='#404040' x1='3700' y1='2400' x2='3700' y2='1400' stroke-width='9.7222' /></g><g partID='11820'><line stroke-linecap='round' stroke='#404040' x1='3700' y1='1400' x2='5900' y2='1400' stroke-width='9.7222' /></g><circle  fill="black" cx="5900" cy="1400" r="20" stroke-width="0" stroke="none" /><g partID='11830'><line stroke-linecap='round' stroke='#404040' x1='5900' y1='1400' x2='7000' y2='1400' stroke-width='9.7222' /></g><circle  fill="black" cx="5900" cy="1400" r="20" stroke-width="0" stroke="none" /><g partID='11840'><line stroke-linecap='round' stroke='#404040' x1='5900' y1='1400' x2='5900' y2='1500' stroke-width='9.7222' /></g><circle  fill="black" cx="5900" cy="1400" r="20" stroke-width="0" stroke="none" /><g partID='11850'><line stroke-linecap='round' stroke='#404040' x1='5400' y1='3100' x2='5400' y2='2300' stroke-width='9.7222' /></g><g partID='11860'><line stroke-linecap='round' stroke='#404040' x1='5400' y1='3100' x2='3900' y2='3100' stroke-width='9.7222' /></g><g partID='11870'><line stroke-linecap='round' stroke='#404040' x1='3900' y1='2500' x2='4000' y2='2500' stroke-width='9.7222' /></g><g partID='11880'><line stroke-linecap='round' stroke='#404040' x1='3900' y1='2500' x2='3900' y2='3100' stroke-width='9.7222' /></g><g partID='11890'><line stroke-linecap='round' stroke='#404040' x1='5900' y1='2300' x2='5400' y2='2300' stroke-width='9.7222' /></g><circle  fill="black" cx="5900" cy="2300" r="20" stroke-width="0" stroke="none" /><g partID='11900'><line stroke-linecap='round' stroke='#404040' x1='5900' y1='2300' x2='7000' y2='2300' stroke-width='9.7222' /></g><circle  fill="black" cx="5900" cy="2300" r="20" stroke-width="0" stroke="none" /><g partID='11910'><line stroke-linecap='round' stroke='#404040' x1='5900' y1='2300' x2='5900' y2='2400' stroke-width='9.7222' /></g><circle  fill="black" cx="5900" cy="2300" r="20" stroke-width="0" stroke="none" /><g partID='11920'><line stroke-linecap='round' stroke='#404040' x1='3800' y1='2600' x2='3800' y2='3200' stroke-width='9.7222' /></g><g partID='11930'><line stroke-linecap='round' stroke='#404040' x1='3800' y1='2600' x2='4000' y2='2600' stroke-width='9.7222' /></g><g partID='11940'><line stroke-linecap='round' stroke='#404040' x1='5900' y1='3200' x2='7000' y2='3200' stroke-width='9.7222' /></g><circle  fill="black" cx="5900" cy="3200" r="20" stroke-width="0" stroke="none" /><g partID='11950'><line stroke-linecap='round' stroke='#404040' x1='5900' y1='3200' x2='5900' y2='3300' stroke-width='9.7222' /></g><circle  fill="black" cx="5900" cy="3200" r="20" stroke-width="0" stroke="none" /><g partID='11960'><line stroke-linecap='round' stroke='#404040' x1='5900' y1='3200' x2='3800' y2='3200' stroke-width='9.7222' /></g><circle  fill="black" cx="5900" cy="3200" r="20" stroke-width="0" stroke="none" /><g partID='11970'><line stroke-linecap='round' stroke='#404040' x1='5200' y1='4100' x2='5200' y2='2600' stroke-width='9.7222' /></g><g partID='11980'><line stroke-linecap='round' stroke='#404040' x1='5200' y1='4100' x2='5900' y2='4100' stroke-width='9.7222' /></g><circle  fill="black" cx="5900" cy="4100" r="20" stroke-width="0" stroke="none" /><g partID='11990'><line stroke-linecap='round' stroke='#404040' x1='5200' y1='2600' x2='5100' y2='2600' stroke-width='9.7222' /></g><g partID='12000'><line stroke-linecap='round' stroke='#404040' x1='7000' y1='4100' x2='5900' y2='4100' stroke-width='9.7222' /></g><circle  fill="black" cx="5900" cy="4100" r="20" stroke-width="0" stroke="none" /><g partID='12010'><line stroke-linecap='round' stroke='#404040' x1='5900' y1='4100' x2='5900' y2='4200' stroke-width='9.7222' /></g><circle  fill="black" cx="5900" cy="4100" r="20" stroke-width="0" stroke="none" /><g partID='12020'><line stroke-linecap='round' stroke='#404040' x1='6200' y1='9300' x2='6200' y2='8000' stroke-width='9.7222' /></g><circle  fill="black" cx="6200" cy="8000" r="20" stroke-width="0" stroke="none" /><g partID='12030'><line stroke-linecap='round' stroke='#404040' x1='6200' y1='9300' x2='5900' y2='9300' stroke-width='9.7222' /></g><g partID='12040'><line stroke-linecap='round' stroke='#404040' x1='6200' y1='3700' x2='6200' y2='4600' stroke-width='9.7222' /></g><circle  fill="black" cx="6200" cy="3700" r="20" stroke-width="0" stroke="none" /><circle  fill="black" cx="6200" cy="4600" r="20" stroke-width="0" stroke="none" /><g partID='12050'><line stroke-linecap='round' stroke='#404040' x1='6200' y1='3700' x2='6900' y2='3700' stroke-width='9.7222' /></g><circle  fill="black" cx="6200" cy="3700" r="20" stroke-width="0" stroke="none" /><circle  fill="black" cx="6900" cy="3700" r="20" stroke-width="0" stroke="none" /><g partID='12060'><line stroke-linecap='round' stroke='#404040' x1='6200' y1='3700' x2='5900' y2='3700' stroke-width='9.7222' /></g><circle  fill="black" cx="6200" cy="3700" r="20" stroke-width="0" stroke="none" /><g partID='12070'><line stroke-linecap='round' stroke='#404040' x1='6900' y1='2800' x2='6900' y2='2200' stroke-width='9.7222' /></g><circle  fill="black" cx="6900" cy="2800" r="20" stroke-width="0" stroke="none" /><circle  fill="black" cx="6900" cy="2200" r="20" stroke-width="0" stroke="none" /><g partID='12080'><line stroke-linecap='round' stroke='#404040' x1='6900' y1='2800' x2='6900' y2='3100' stroke-width='9.7222' /></g><circle  fill="black" cx="6900" cy="2800" r="20" stroke-width="0" stroke="none" /><circle  fill="black" cx="6900" cy="3100" r="20" stroke-width="0" stroke="none" /><g partID='12090'><line stroke-linecap='round' stroke='#404040' x1='6900' y1='2800' x2='5900' y2='2800' stroke-width='9.7222' /></g><circle  fill="black" cx="6900" cy="2800" r="20" stroke-width="0" stroke="none" /><g partID='12100'><line stroke-linecap='round' stroke='#404040' x1='4500' y1='3300' x2='4500' y2='3000' stroke-width='9.7222' /></g><g partID='12110'><line stroke-linecap='round' stroke='#404040' x1='4500' y1='3300' x2='3900' y2='3300' stroke-width='9.7222' /></g><g partID='12120'><line stroke-linecap='round' stroke='#404040' x1='4500' y1='1500' x2='5200' y2='1500' stroke-width='9.7222' /></g><circle  fill="black" cx="4500" cy="1500" r="20" stroke-width="0" stroke="none" /><g partID='12130'><line stroke-linecap='round' stroke='#404040' x1='4500' y1='1500' x2='3600' y2='1500' stroke-width='9.7222' /></g><circle  fill="black" cx="4500" cy="1500" r="20" stroke-width="0" stroke="none" /><circle  fill="black" cx="3600" cy="1500" r="20" stroke-width="0" stroke="none" /><g partID='12140'><line stroke-linecap='round' stroke='#404040' x1='4500' y1='1500' x2='4500' y2='1200' stroke-width='9.7222' /></g><circle  fill="black" cx="4500" cy="1500" r="20" stroke-width="0" stroke="none" /><g partID='12150'><line stroke-linecap='round' stroke='#404040' x1='6200' y1='8000' x2='5900' y2='8000' stroke-width='9.7222' /></g><circle  fill="black" cx="6200" cy="8000" r="20" stroke-width="0" stroke="none" /><g partID='12160'><line stroke-linecap='round' stroke='#404040' x1='6200' y1='8000' x2='6200' y2='5400' stroke-width='9.7222' /></g><circle  fill="black" cx="6200" cy="8000" r="20" stroke-width="0" stroke="none" /><circle  fill="black" cx="6200" cy="5400" r="20" stroke-width="0" stroke="none" /><g partID='12170'><line stroke-linecap='round' stroke='#404040' x1='6200' y1='4600' x2='6200' y2='5100' stroke-width='9.7222' /></g><circle  fill="black" cx="6200" cy="4600" r="20" stroke-width="0" stroke="none" /><circle  fill="black" cx="6200" cy="5100" r="20" stroke-width="0" stroke="none" /><g partID='12180'><line stroke-linecap='round' stroke='#404040' x1='6200' y1='4600' x2='5900' y2='4600' stroke-width='9.7222' /></g><circle  fill="black" cx="6200" cy="4600" r="20" stroke-width="0" stroke="none" /><g partID='12190'><line stroke-linecap='round' stroke='#404040' x1='5200' y1='1500' x2='5200' y2='1000' stroke-width='9.7222' /></g><circle  fill="black" cx="5200" cy="1000" r="20" stroke-width="0" stroke="none" /><g partID='12200'><line stroke-linecap='round' stroke='#404040' x1='4000' y1='2300' x2='3600' y2='2300' stroke-width='9.7222' /></g><g partID='12210'><line stroke-linecap='round' stroke='#404040' x1='6900' y1='1300' x2='6900' y2='400' stroke-width='9.7222' /></g><circle  fill="black" cx="6900" cy="1300" r="20" stroke-width="0" stroke="none" /><circle  fill="black" cx="6900" cy="400" r="20" stroke-width="0" stroke="none" /><g partID='12220'><line stroke-linecap='round' stroke='#404040' x1='6900' y1='1300' x2='6900' y2='1900' stroke-width='9.7222' /></g><circle  fill="black" cx="6900" cy="1300" r="20" stroke-width="0" stroke="none" /><circle  fill="black" cx="6900" cy="1900" r="20" stroke-width="0" stroke="none" /><g partID='12230'><line stroke-linecap='round' stroke='#404040' x1='6900' y1='1300' x2='7000' y2='1300' stroke-width='9.7222' /></g><circle  fill="black" cx="6900" cy="1300" r="20" stroke-width="0" stroke="none" /><g partID='12240'><line stroke-linecap='round' stroke='#404040' x1='3600' y1='1500' x2='2400' y2='1500' stroke-width='9.7222' /></g><circle  fill="black" cx="3600" cy="1500" r="20" stroke-width="0" stroke="none" /><g partID='12250'><line stroke-linecap='round' stroke='#404040' x1='3600' y1='1500' x2='3600' y2='2300' stroke-width='9.7222' /></g><circle  fill="black" cx="3600" cy="1500" r="20" stroke-width="0" stroke="none" /><g partID='12260'><line stroke-linecap='round' stroke='#404040' x1='6900' y1='3700' x2='6900' y2='3100' stroke-width='9.7222' /></g><circle  fill="black" cx="6900" cy="3700" r="20" stroke-width="0" stroke="none" /><circle  fill="black" cx="6900" cy="3100" r="20" stroke-width="0" stroke="none" /><g partID='12270'><line stroke-linecap='round' stroke='#404040' x1='6900' y1='3700' x2='6900' y2='4000' stroke-width='9.7222' /></g><circle  fill="black" cx="6900" cy="3700" r="20" stroke-width="0" stroke="none" /><g partID='12280'><line stroke-linecap='round' stroke='#404040' x1='6200' y1='5400' x2='6200' y2='5100' stroke-width='9.7222' /></g><circle  fill="black" cx="6200" cy="5400" r="20" stroke-width="0" stroke="none" /><circle  fill="black" cx="6200" cy="5100" r="20" stroke-width="0" stroke="none" /><g partID='12290'><line stroke-linecap='round' stroke='#404040' x1='6200' y1='5400' x2='5900' y2='5400' stroke-width='9.7222' /></g><circle  fill="black" cx="6200" cy="5400" r="20" stroke-width="0" stroke="none" /><g partID='12300'><line stroke-linecap='round' stroke='#404040' x1='7000' y1='400' x2='6900' y2='400' stroke-width='9.7222' /></g><circle  fill="black" cx="6900" cy="400" r="20" stroke-width="0" stroke="none" /><g partID='12310'><line stroke-linecap='round' stroke='#404040' x1='6900' y1='400' x2='5200' y2='400' stroke-width='9.7222' /></g><circle  fill="black" cx="6900" cy="400" r="20" stroke-width="0" stroke="none" /><g partID='12320'><line stroke-linecap='round' stroke='#404040' x1='6900' y1='3100' x2='7000' y2='3100' stroke-width='9.7222' /></g><circle  fill="black" cx="6900" cy="3100" r="20" stroke-width="0" stroke="none" /><g partID='12330'><line stroke-linecap='round' stroke='#404040' x1='2400' y1='2400' x2='2100' y2='2400' stroke-width='9.7222' /></g><circle  fill="black" cx="2100" cy="2400" r="20" stroke-width="0" stroke="none" /><g partID='12340'><line stroke-linecap='round' stroke='#404040' x1='2400' y1='2400' x2='2400' y2='1500' stroke-width='9.7222' /></g><g partID='12350'><line stroke-linecap='round' stroke='#404040' x1='6900' y1='1900' x2='5900' y2='1900' stroke-width='9.7222' /></g><circle  fill="black" cx="6900" cy="1900" r="20" stroke-width="0" stroke="none" /><g partID='12360'><line stroke-linecap='round' stroke='#404040' x1='6900' y1='1900' x2='6900' y2='2200' stroke-width='9.7222' /></g><circle  fill="black" cx="6900" cy="1900" r="20" stroke-width="0" stroke="none" /><circle  fill="black" cx="6900" cy="2200" r="20" stroke-width="0" stroke="none" /><g partID='12370'><line stroke-linecap='round' stroke='#404040' x1='3900' y1='4500' x2='3900' y2='5600' stroke-width='9.7222' /></g><circle  fill="black" cx="3900" cy="4500" r="20" stroke-width="0" stroke="none" /><g partID='12380'><line stroke-linecap='round' stroke='#404040' x1='3900' y1='4500' x2='4000' y2='4500' stroke-width='9.7222' /></g><circle  fill="black" cx="3900" cy="4500" r="20" stroke-width="0" stroke="none" /><g partID='12390'><line stroke-linecap='round' stroke='#404040' x1='3900' y1='4500' x2='3900' y2='3300' stroke-width='9.7222' /></g><circle  fill="black" cx="3900" cy="4500" r="20" stroke-width="0" stroke="none" /><g partID='12400'><line stroke-linecap='round' stroke='#404040' x1='3900' y1='4500' x2='2100' y2='4500' stroke-width='9.7222' /></g><circle  fill="black" cx="3900" cy="4500" r="20" stroke-width="0" stroke="none" /><g partID='12410'><line stroke-linecap='round' stroke='#404040' x1='5900' y1='9300' x2='5900' y2='9200' stroke-width='9.7222' /></g><g partID='12420'><line stroke-linecap='round' stroke='#404040' x1='5200' y1='1000' x2='5900' y2='1000' stroke-width='9.7222' /></g><circle  fill="black" cx="5200" cy="1000" r="20" stroke-width="0" stroke="none" /><g partID='12430'><line stroke-linecap='round' stroke='#404040' x1='5200' y1='1000' x2='5200' y2='400' stroke-width='9.7222' /></g><circle  fill="black" cx="5200" cy="1000" r="20" stroke-width="0" stroke="none" /><g partID='12440'><line stroke-linecap='round' stroke='#404040' x1='5900' y1='5300' x2='5900' y2='5400' stroke-width='9.7222' /></g><g partID='12450'><line stroke-linecap='round' stroke='#404040' x1='5900' y1='8000' x2='5900' y2='7900' stroke-width='9.7222' /></g><g partID='12460'><line stroke-linecap='round' stroke='#404040' x1='6900' y1='2200' x2='7000' y2='2200' stroke-width='9.7222' /></g><circle  fill="black" cx="6900" cy="2200" r="20" stroke-width="0" stroke="none" /><g partID='12470'><line stroke-linecap='round' stroke='#404040' x1='2100' y1='2400' x2='2100' y2='4500' stroke-width='9.7222' /></g><circle  fill="black" cx="2100" cy="2400" r="20" stroke-width="0" stroke="none" /><g partID='12480'><line stroke-linecap='round' stroke='#404040' x1='2100' y1='2400' x2='2000' y2='2400' stroke-width='9.7222' /></g><circle  fill="black" cx="2100" cy="2400" r="20" stroke-width="0" stroke="none" /><g partID='12490'><line stroke-linecap='round' stroke='#404040' x1='6200' y1='5100' x2='7400' y2='5100' stroke-width='9.7222' /></g><circle  fill="black" cx="6200" cy="5100" r="20" stroke-width="0" stroke="none" /><g partID='12500'><line stroke-linecap='round' stroke='#404040' x1='5900' y1='1900' x2='5900' y2='1800' stroke-width='9.7222' /></g><g partID='12510'><line stroke-linecap='round' stroke='#404040' x1='5900' y1='900' x2='5900' y2='1000' stroke-width='9.7222' /></g><g partID='12520'><line stroke-linecap='round' stroke='#404040' x1='5900' y1='2700' x2='5900' y2='2800' stroke-width='9.7222' /></g><g partID='12530'><line stroke-linecap='round' stroke='#404040' x1='5900' y1='4500' x2='5900' y2='4600' stroke-width='9.7222' /></g><g partID='12540'><line stroke-linecap='round' stroke='#404040' x1='6900' y1='4000' x2='7000' y2='4000' stroke-width='9.7222' /></g><g partID='12550'><line stroke-linecap='round' stroke='#404040' x1='5900' y1='3600' x2='5900' y2='3700' stroke-width='9.7222' /></g><g partID='12560'><line stroke-linecap='round' stroke='#404040' x1='3900' y1='5600' x2='4000' y2='5600' stroke-width='9.7222' /></g><g partID='12570'><line stroke-linecap='round' stroke='#404040' x1='4000' y1='4400' x2='2500' y2='4400' stroke-width='9.7222' /></g><g partID='12580'><line stroke-linecap='round' stroke='#404040' x1='6800' y1='300' x2='5100' y2='300' stroke-width='9.7222' /></g><circle  fill="black" cx="6800" cy="300" r="20" stroke-width="0" stroke="none" /><g partID='12590'><line stroke-linecap='round' stroke='#404040' x1='6800' y1='300' x2='6800' y2='1200' stroke-width='9.7222' /></g><circle  fill="black" cx="6800" cy="300" r="20" stroke-width="0" stroke="none" /><circle  fill="black" cx="6800" cy="1200" r="20" stroke-width="0" stroke="none" /><g partID='12600'><line stroke-linecap='round' stroke='#404040' x1='6800' y1='300' x2='7000' y2='300' stroke-width='9.7222' /></g><circle  fill="black" cx="6800" cy="300" r="20" stroke-width="0" stroke="none" /><g partID='12610'><line stroke-linecap='round' stroke='#404040' x1='6800' y1='3000' x2='6800' y2='3900' stroke-width='9.7222' /></g><circle  fill="black" cx="6800" cy="3000" r="20" stroke-width="0" stroke="none" /><g partID='12620'><line stroke-linecap='round' stroke='#404040' x1='6800' y1='3000' x2='7000' y2='3000' stroke-width='9.7222' /></g><circle  fill="black" cx="6800" cy="3000" r="20" stroke-width="0" stroke="none" /><g partID='12630'><line stroke-linecap='round' stroke='#404040' x1='6800' y1='3000' x2='6800' y2='2100' stroke-width='9.7222' /></g><circle  fill="black" cx="6800" cy="3000" r="20" stroke-width="0" stroke="none" /><circle  fill="black" cx="6800" cy="2100" r="20" stroke-width="0" stroke="none" /><g partID='12640'><line stroke-linecap='round' stroke='#404040' x1='4500' y1='1600' x2='4500' y2='1900' stroke-width='9.7222' /></g><g partID='12650'><line stroke-linecap='round' stroke='#404040' x1='4500' y1='1600' x2='2500' y2='1600' stroke-width='9.7222' /></g><circle  fill="black" cx="2500" cy="1600" r="20" stroke-width="0" stroke="none" /><g partID='12660'><line stroke-linecap='round' stroke='#404040' x1='2000' y1='300' x2='2500' y2='300' stroke-width='9.7222' /></g><circle  fill="black" cx="2500" cy="300" r="20" stroke-width="0" stroke="none" /><g partID='12670'><line stroke-linecap='round' stroke='#404040' x1='2500' y1='1600' x2='2500' y2='4400' stroke-width='9.7222' /></g><circle  fill="black" cx="2500" cy="1600" r="20" stroke-width="0" stroke="none" /><g partID='12680'><line stroke-linecap='round' stroke='#404040' x1='2500' y1='1600' x2='2500' y2='300' stroke-width='9.7222' /></g><circle  fill="black" cx="2500" cy="1600" r="20" stroke-width="0" stroke="none" /><circle  fill="black" cx="2500" cy="300" r="20" stroke-width="0" stroke="none" /><g partID='12690'><line stroke-linecap='round' stroke='#404040' x1='6800' y1='3900' x2='7000' y2='3900' stroke-width='9.7222' /></g><g partID='12700'><line stroke-linecap='round' stroke='#404040' x1='4500' y1='200' x2='5100' y2='200' stroke-width='9.7222' /></g><circle  fill="black" cx="4500" cy="200" r="20" stroke-width="0" stroke="none" /><g partID='12710'><line stroke-linecap='round' stroke='#404040' x1='4500' y1='200' x2='2500' y2='200' stroke-width='9.7222' /></g><circle  fill="black" cx="4500" cy="200" r="20" stroke-width="0" stroke="none" /><g partID='12720'><line stroke-linecap='round' stroke='#404040' x1='4500' y1='200' x2='4500' y2='300' stroke-width='9.7222' /></g><circle  fill="black" cx="4500" cy="200" r="20" stroke-width="0" stroke="none" /><g partID='12730'><line stroke-linecap='round' stroke='#404040' x1='2500' y1='200' x2='2500' y2='300' stroke-width='9.7222' /></g><circle  fill="black" cx="2500" cy="300" r="20" stroke-width="0" stroke="none" /><g partID='12740'><line stroke-linecap='round' stroke='#404040' x1='6800' y1='1200' x2='6800' y2='2100' stroke-width='9.7222' /></g><circle  fill="black" cx="6800" cy="1200" r="20" stroke-width="0" stroke="none" /><circle  fill="black" cx="6800" cy="2100" r="20" stroke-width="0" stroke="none" /><g partID='12750'><line stroke-linecap='round' stroke='#404040' x1='6800' y1='1200' x2='7000' y2='1200' stroke-width='9.7222' /></g><circle  fill="black" cx="6800" cy="1200" r="20" stroke-width="0" stroke="none" /><g partID='12760'><line stroke-linecap='round' stroke='#404040' x1='6800' y1='2100' x2='7000' y2='2100' stroke-width='9.7222' /></g><circle  fill="black" cx="6800" cy="2100" r="20" stroke-width="0" stroke="none" /><g partID='12770'><line stroke-linecap='round' stroke='#404040' x1='5100' y1='300' x2='5100' y2='200' stroke-width='9.7222' /></g><g partID='12780'><line stroke-linecap='round' stroke='#404040' x1='5700' y1='7500' x2='5700' y2='8800' stroke-width='9.7222' /></g><g partID='12790'><line stroke-linecap='round' stroke='#404040' x1='5700' y1='7500' x2='5900' y2='7500' stroke-width='9.7222' /></g><circle  fill="black" cx="5900" cy="7500" r="20" stroke-width="0" stroke="none" /><g partID='12800'><line stroke-linecap='round' stroke='#404040' x1='5900' y1='4900' x2='5900' y2='5000' stroke-width='9.7222' /></g><g partID='12810'><line stroke-linecap='round' stroke='#404040' x1='5900' y1='4900' x2='5700' y2='4900' stroke-width='9.7222' /></g><g partID='12820'><line stroke-linecap='round' stroke='#404040' x1='2600' y1='1400' x2='2000' y2='1400' stroke-width='9.7222' /></g><g partID='12830'><line stroke-linecap='round' stroke='#404040' x1='2600' y1='1400' x2='2600' y2='6700' stroke-width='9.7222' /></g><g partID='12840'><line stroke-linecap='round' stroke='#404040' x1='5700' y1='4900' x2='5700' y2='6700' stroke-width='9.7222' /></g><circle  fill="black" cx="5700" cy="6700" r="20" stroke-width="0" stroke="none" /><g partID='12850'><line stroke-linecap='round' stroke='#404040' x1='5900' y1='8800' x2='5900' y2='8900' stroke-width='9.7222' /></g><g partID='12860'><line stroke-linecap='round' stroke='#404040' x1='5900' y1='8800' x2='5700' y2='8800' stroke-width='9.7222' /></g><g partID='12870'><line stroke-linecap='round' stroke='#404040' x1='2600' y1='6700' x2='5700' y2='6700' stroke-width='9.7222' /></g><circle  fill="black" cx="5700" cy="6700" r="20" stroke-width="0" stroke="none" /><g partID='12880'><line stroke-linecap='round' stroke='#404040' x1='5700' y1='6700' x2='5900' y2='6700' stroke-width='9.7222' /></g><circle  fill="black" cx="5700" cy="6700" r="20" stroke-width="0" stroke="none" /><circle  fill="black" cx="5900" cy="6700" r="20" stroke-width="0" stroke="none" /><g partID='12890'><line stroke-linecap='round' stroke='#404040' x1='5900' y1='6600' x2='5900' y2='6700' stroke-width='9.7222' /></g><circle  fill="black" cx="5900" cy="6700" r="20" stroke-width="0" stroke="none" /><g partID='12900'><line stroke-linecap='round' stroke='#404040' x1='5900' y1='6700' x2='5900' y2='7500' stroke-width='9.7222' /></g><circle  fill="black" cx="5900" cy="6700" r="20" stroke-width="0" stroke="none" /><circle  fill="black" cx="5900" cy="7500" r="20" stroke-width="0" stroke="none" /><g partID='12910'><line stroke-linecap='round' stroke='#404040' x1='5900' y1='7500' x2='5900' y2='7600' stroke-width='9.7222' /></g><circle  fill="black" cx="5900" cy="7500" r="20" stroke-width="0" stroke="none" /><g partID='12920'><line stroke-linecap='round' stroke='#404040' x1='5900' y1='5500' x2='6300' y2='5500' stroke-width='9.7222' /></g><g partID='12930'><line stroke-linecap='round' stroke='#404040' x1='5900' y1='5500' x2='5900' y2='6300' stroke-width='9.7222' /></g><g partID='12940'><line stroke-linecap='round' stroke='#404040' x1='7400' y1='5300' x2='6300' y2='5300' stroke-width='9.7222' /></g><g partID='12950'><line stroke-linecap='round' stroke='#404040' x1='6300' y1='5300' x2='6300' y2='5500' stroke-width='9.7222' /></g><g partID='12960'><line stroke-linecap='round' stroke='#404040' x1='3800' y1='5500' x2='2700' y2='5500' stroke-width='9.7222' /></g><circle  fill="black" cx="3800" cy="5500" r="20" stroke-width="0" stroke="none" /><g partID='12970'><line stroke-linecap='round' stroke='#404040' x1='3800' y1='5500' x2='3800' y2='4800' stroke-width='9.7222' /></g><circle  fill="black" cx="3800" cy="5500" r="20" stroke-width="0" stroke="none" /><g partID='12980'><line stroke-linecap='round' stroke='#404040' x1='3800' y1='5500' x2='4000' y2='5500' stroke-width='9.7222' /></g><circle  fill="black" cx="3800" cy="5500" r="20" stroke-width="0" stroke="none" /><g partID='12990'><line stroke-linecap='round' stroke='#404040' x1='2700' y1='600' x2='2100' y2='600' stroke-width='9.7222' /></g><g partID='13000'><line stroke-linecap='round' stroke='#404040' x1='2700' y1='600' x2='2700' y2='5500' stroke-width='9.7222' /></g><g partID='13010'><line stroke-linecap='round' stroke='#404040' x1='2100' y1='600' x2='2100' y2='200' stroke-width='9.7222' /></g><g partID='13020'><line stroke-linecap='round' stroke='#404040' x1='3800' y1='4800' x2='6300' y2='4800' stroke-width='9.7222' /></g><g partID='13030'><line stroke-linecap='round' stroke='#404040' x1='7400' y1='5000' x2='6300' y2='5000' stroke-width='9.7222' /></g><g partID='13040'><line stroke-linecap='round' stroke='#404040' x1='2100' y1='200' x2='2000' y2='200' stroke-width='9.7222' /></g><g partID='13050'><line stroke-linecap='round' stroke='#404040' x1='6300' y1='4800' x2='6300' y2='5000' stroke-width='9.7222' /></g></svg>

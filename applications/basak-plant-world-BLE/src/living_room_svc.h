@@ -8,6 +8,10 @@
  *   moisture   a7c10004-...  N x uint8 soil moisture % (0..100, 255 = no reading),
  *                         one byte per sensor in order, read + notify
  *
+ *   gas        a7c10005-...  MQ-2 gas, 4 bytes, read + notify:
+ *                         uint16 LE gas_mv (AO millivolts, 0xFFFF = N/A),
+ *                         uint8 flags (bit0 = alarm, bit1 = warm-up), uint8 reserved = 0
+ *
  * All values need an encrypted link (LESC Just Works bond is enough).
  */
 #ifndef LIVING_ROOM_SVC_H_
@@ -21,6 +25,7 @@
 #define LR_UUID_HEARTBEAT_VAL LR_UUID_BASE(2)
 #define LR_UUID_LUX_VAL       LR_UUID_BASE(3)
 #define LR_UUID_MOIST_VAL     LR_UUID_BASE(4)
+#define LR_UUID_GAS_VAL       LR_UUID_BASE(5)
 
 /* Notify subscribed centrals (no-op when nobody is subscribed). */
 void lr_svc_heartbeat_update(uint32_t counter);
@@ -30,6 +35,9 @@ void lr_svc_lux_update(uint32_t milli_lux);
 
 /* Soil moisture percent per sensor (n bytes, 255 = invalid). */
 void lr_svc_moisture_update(const uint8_t *pct, uint8_t n);
+
+/* MQ-2 gas: 4-byte value (see above), notified to subscribers. */
+void lr_svc_gas_update(const uint8_t val[4]);
 
 /* Implemented by the application: a central enabled moisture notifications
  * (called from the BT stack: only wake a thread). */

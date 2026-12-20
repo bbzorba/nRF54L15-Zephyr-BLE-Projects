@@ -1,8 +1,82 @@
-# nRF54L15 DK sensor shield v2.3 (Fritzing)
+# nRF54L15 DK sensor shield v2.4 (Fritzing)
 
-> **BLE-only project.** This is the shield that is wired on the board today (sensor pins of v2.3, no Wi-Fi
-> module). The Wi-Fi variant (ESP-01S) lives in `applications/basak-plant-world-WiFi/hw_design/` (shield v4);
-> the nRF7002 EB II design (v3) was dropped.
+> **BLE-only project.** Shield for the nRF54L15 DK plant node (no Wi-Fi module; the Wi-Fi variant of this app was
+> deleted). v2.4 (2026-12-20) adds an MQ-2 gas sensor and puts the TSL2591 flat again; the section "v2.4" below
+> describes it, "Wire it today on the existing v2.3 shield" shows how to add the MQ-2 to a v2.3 board without
+> reprinting. The older sections (v2.3 and below) are kept as history; where they differ, v2.4 wins.
+
+## v2.4: MQ-2 gas sensor, TSL2591 flat again (2026-12-20)
+
+![PCB v2.4](images/nRF54L15_DK_sensor_shield_pcb.png)
+
+**What changed against v2.3** (v2.3 files backed up in `.claude-notes/backup-shield-v2.3-20261220/`):
+
+- **S6 soil header removed** (S1..S5 stay). P1.06 (AIN2) is now the **MQ-2 analog input**. New parts:
+  **MQ2** 1x4 header (top to bottom **VCC5, GND, DO, AO**; DO is not connected), **R7 10k** (AO to the P1.06 node), **R8 20k**
+  (node to GND), **C1 100 nF** optional (node to GND, ceramic), and the old **R6 1 MOhm** stays as a pull-down on the node
+  (so an unplugged MQ-2 reads ~0 V = N/A). R8 and R6 are in parallel: 20k || 1M = 19.6k, so the pin sees
+  AO x 19.6 / 29.6 = 0.662 x AO: **5 V -> 3.31 V**, 2.0 V (alarm) -> 1.32 V. The firmware uses the same numbers (Kconfig `APP_GAS_*`).
+- **J8 "5V IN"** (1x2: 5V, GND) next to the MQ-2 header: wire it to the DK **P5V0** pin (5.0 V from the USB/PMIC) with a
+  short jumper; a 0.6 mm trace carries the 5 V to MQ2 VCC5 (heater ~150 mA). 5 V reaches nothing else on the board.
+  J8 GND is tied to the shield GND (optional return wire).
+- **DK P5V0 pin:** the Nordic nRF54L15 DK User Guide (Connector interface, table for P30, P31, P32) gives the same pinout for
+  all three 2x2 headers: **pin 1 = P5V0 from the PMIC, pins 2 and 4 = GND, pin 3 = do not connect**. The guide does not say which
+  corner of the 2x2 header is pin 1, so the drawn position (P31, lower-left pin) is a placeholder: **measure with a multimeter
+  (USB connected): 5.0 V against a GND pin = P5V0**. The GND pins beep to the USB shield / header GND, pin 3 is open. Never
+  probe-and-guess with the shield powered.
+- **TSL2591 flat again** (parallel to the board, component side **up**, sensor chip facing away from the board, nothing above
+  it): 1x6 header pads at y = 17.0 mm, x = 88.0 .. 100.7 mm; top view, **left to right VIN 3Vo GND SCL SDA INT** (silkscreen
+  labels above the pads, the module outline 25.4 x 17.78 mm lies north of the pads: x 81.7..107.1, y 1.8..19.5 mm). Solder it
+  on a straight 1x6 header (module resting on the plastic, ~2.5 mm above the board); the pins go down through the shield.
+- **Sensors placed apart.** Distances between module bodies (keep-out rectangles; checked by `check_fritzing.py`):
+
+| Pair | Distance |
+|---|---|
+| MQ-2 (heater, can ~18 mm high) <-> TSL2591 | **42.6 mm** (MQ-2 far left, TSL2591 top right) |
+| MQ-2 <-> ADS1115 body | **53.8 mm** |
+| MQ-2 <-> nearest soil header pad (S1) | **12.2 mm** |
+| TSL2591 <-> ADS1115 body | 6.6 mm (TSL2591 moved up by 2 mm; only its own pads under it) |
+
+- **MQ-2 keep-out:** a 32 x 22 mm rectangle (x 7.5..39.5, y 26..48 mm, dashed on the silkscreen) is reserved for the typical
+  MQ-2 breakout (32 x 22 mm, sensor can ~18 mm high, heater hot: 150 mA x 5 V = 0.75 W). No pad or trace lies under it. The
+  header is on its left; connect module and header with jumper wires or plug the module in with a right-angle header.
+  The divider R7/R8/R6/C1 stands below the keep-out (y 52..55 mm), so the hot can does not sit above the resistors.
+- **Routing (still 0 vias):** J7 VDD now runs along y = 8.9 mm and the left edge (x = 2.0 mm) to S1 VCC (instead of x = 21);
+  the P1.06 node leaves the divider on the top layer along y = 52.2 mm, up x = 47.5 mm and along y = 30.5 mm into P1 pin 9;
+  the divider GND joins S1's GND pad; J8 GND / MQ-2 GND join the J7 GND trace at (23.5, 20.5); VDD for the TSL2591/ADS1115
+  runs up the right edge (x = 114.5) and along y = 14.5 mm. TSL2591 SCL on the top layer (y = 19.5), SDA on the bottom layer.
+- **Checks:** `python3 gen_fritzing.py && python3 check_fritzing.py && python3 render_previews.py` (in `tools/`): **12/12 nets
+  complete in breadboard, schematic and PCB view**, 87 trace segments (54 top, 33 bottom), **0 vias**, min trace clearance
+  0.750 mm (limit 0.254), closest DK male pin under a shield pad 5.10 mm, closest copper to a mounting-hole centre 3.43 mm
+  (keep-out 3.3), all module-spacing and keep-out checks pass, 0 dangling wire ends. Fritzing's interactive DRC is not run.
+- **Breadboard view:** MQ2 header on strips 53..56, R8 / R6 / C1 flat from GND strip 54 to the node strip 59, R7 flat from the
+  AO strip 56 to the node strip 59, J8 on strips 61/62; flying leads DK P5V0 -> J8 and DK P1.06 -> node strip.
+- **BOM changes:** minus 1x S6 header; plus 1x 1x4 header (MQ-2), 1x 1x2 header (J8), 1x 10k, 1x 20k,
+  1x 100 nF (optional), 1x MQ-2 module. Resistors 1/4 W or 1/8 W axial, mounted standing.
+
+**Never connect AO directly to P1.06 or to any nRF pin.** AO swings up to 5 V; the nRF54L15 pin tolerates only VDD + 0.3 V
+(3.6 V max) and would be damaged. Always through R7 10k with R8 20k to GND. VCC5 must never touch VDD, the S headers' VCC
+pins or the ADS1115/TSL2591 supply (3.3 V parts).
+
+## Wire it today on the existing v2.3 shield (no reprint)
+
+On the v2.3 board the former **S6 header** (pins top to bottom AOUT, GND, VCC at x = 81.25 mm) feeds P1.06 and already has the
+**1 MOhm R6** pull-down from its AOUT pad to GND. Use that header, but **leave its VCC pin empty (it is 3.3 V VDD)**:
+
+| From | To |
+|---|---|
+| MQ-2 **VCC** | DK **P5V0**: pin 1 of one of the 2x2 headers P30 / P31 / P32 (5.0 V; measure it first, see the v2.4 note; the other three pins are GND, GND and "do not connect"). Fit this jumper **before** the shield goes on (the pins are under the shield); it must not touch anything else. |
+| MQ-2 **GND** | S6 header **GND** pin (middle pin) |
+| MQ-2 **AO** | one end of a **10k** resistor |
+| other end of the 10k | S6 header **AOUT** pin (top pin, = P1.06) |
+| **20k** resistor | between the S6 **AOUT** pin and the S6 **GND** pin |
+| 100 nF (optional) | between the S6 AOUT pin and the S6 GND pin |
+| MQ-2 **DO** | not connected |
+
+Both resistor ends meeting the S6 AOUT pin: twist/solder them together with the jumper to the pin, or use a mini breadboard
+node. Check before powering: **S6 AOUT to GND = 19.6k (20k || 1M)** with the module unplugged, and with
+a multimeter that the S6 AOUT pin is **never above 3.4 V** when the module is powered (AO 5 V -> 3.31 V). The firmware needs
+the P1.06 flow-control note below (RTS/CTS switch off in the Board Configurator). Firmware 1.4.0 reads it as the gas sensor.
 
 **v2** (this file, `nRF54L15_DK_sensor_shield.fzz`): board outline = DK outline, **117.0 x 63.5 mm**, 6 mounting
 holes, 6x 1 MOhm pull-downs. v1 (62.5 x 35.5 mm, no pull-downs) is kept as `*_v1` files (`README_v1.md`,
@@ -11,7 +85,7 @@ still applies to pin choices, assumptions and sources unless this section says o
 
 ![PCB v2](images/nRF54L15_DK_sensor_shield_pcb.png)
 
-## v2.3: TSL2591 upright on the top edge (2026-12-12)
+## v2.3: TSL2591 upright on the top edge (2026-12-12; replaced by the flat TSL2591 in v2.4)
 
 - **TSL2591 stands upright** on the top board edge, top right (pads at y = 4.5 mm, x = 86.0..98.7 mm), sensor face
   **towards the top edge** (outwards). Solder it with a right-angle header or bend the straight header 90 degrees.
@@ -58,7 +132,7 @@ top to bottom **AOUT, GND, VCC** (VCC is the pin nearest the board edge; silkscr
 | S3 | ADS1115 A1 | sensor 3 |
 | S4 | ADS1115 A2 | sensor 4 |
 | S5 | ADS1115 A3 | sensor 5 |
-| S6 | P1.06 (AIN2), direct (VCOM1 flow control must be off) | sensor 6 |
+| S6 | P1.06 (AIN2), direct (VCOM1 flow control must be off); **v2.4: removed, P1.06 is the MQ-2 input** | sensor 6 (v2.3 only) |
 
 Every AOUT also has its 1 MOhm pull-down (R1..R6) to GND, so an empty header reads N/A.
 
@@ -272,7 +346,7 @@ Result: usable, with three conditions.
    the ADS1115 pull-ups would put 5 V on the nRF's I2C pins.
 3. **Height.** The socket height must clear the DK P0/P2/P30-P32 pins: trim all shield leads on the
    bottom flush.
-4. **Before S6 is used:** the uart20 RTS/CTS overlay change and the Board Configurator switch (see
+4. **Before P1.06 (S6 / MQ-2) is used:** the uart20 RTS/CTS overlay change (done in firmware since 1.3) and the Board Configurator switch (see
    "P1.06" above).
 5. **Button 0** shorts S1 AOUT to GND while pressed; don't press it during a measurement.
 6. Open the .fzz in Fritzing once and run Routing > Design Rules Check (0.254 mm keepout) before

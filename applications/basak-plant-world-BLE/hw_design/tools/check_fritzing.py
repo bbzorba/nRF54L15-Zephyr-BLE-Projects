@@ -32,21 +32,23 @@ err = errors.append
 
 # expected nets: (instance title, connector NAME); DK pins by connector id
 NETS = {
-    'VDD': [('DK1', '#connector60'), ('J7', 'VDD'), ('TSL2591', 'VIN'), ('ADS1115', 'VDD')] + [('S%d' % k, 'VCC') for k in range(1, 7)],
-    'GND': [('DK1', '#connector38'), ('J7', 'GND'), ('TSL2591', 'GND'), ('ADS1115', 'GND'), ('ADS1115', 'ADDR')] + [('S%d' % k, 'GND') for k in range(1, 7)]
-           + [('R%d' % k, 'GND') for k in range(1, 7)],
+    'VDD': [('DK1', '#connector60'), ('J7', 'VDD'), ('TSL2591', 'VIN'), ('ADS1115', 'VDD')] + [('S%d' % k, 'VCC') for k in range(1, 6)],
+    'GND': [('DK1', '#connector38'), ('J7', 'GND'), ('TSL2591', 'GND'), ('ADS1115', 'GND'), ('ADS1115', 'ADDR')] + [('S%d' % k, 'GND') for k in range(1, 6)]
+           + [('R%d' % k, 'GND') for k in range(1, 7)] + [('J8', 'GND'), ('MQ2', 'GND'), ('R8', 'GND'), ('C1', 'GND')],
+    '5V (P5V0)': [('DK1', '#connector61'), ('J8', '5V'), ('MQ2', 'VCC5')],
+    'MQ-2 AO': [('MQ2', 'AO'), ('R7', 'AO')],
     'SCL (P1.11)': [('DK1', '#connector33'), ('TSL2591', 'SCL'), ('ADS1115', 'SCL')],
     'SDA (P1.12)': [('DK1', '#connector34'), ('TSL2591', 'SDA'), ('ADS1115', 'SDA')],
     'P1.13 / S1': [('DK1', '#connector35'), ('S1', 'AOUT'), ('R1', 'AOUT')],
-    'P1.06 / S6': [('DK1', '#connector28'), ('S6', 'AOUT'), ('R6', 'AOUT')],
+    'P1.06 / MQ-2 node': [('DK1', '#connector28'), ('R7', 'P1.06'), ('R8', 'P1.06'), ('R6', 'AOUT'), ('C1', 'P1.06')],
     'A0 / S2': [('ADS1115', 'AIN0'), ('S2', 'AOUT'), ('R2', 'AOUT')],
     'A1 / S3': [('ADS1115', 'AIN1'), ('S3', 'AOUT'), ('R3', 'AOUT')],
     'A2 / S4': [('ADS1115', 'AIN2'), ('S4', 'AOUT'), ('R4', 'AOUT')],
     'A3 / S5': [('ADS1115', 'AIN3'), ('S5', 'AOUT'), ('R5', 'AOUT')],
 }
-POWER_NETS = ('VDD', 'GND')
+POWER_NETS = ('VDD', 'GND', '5V (P5V0)')
 DK_EXPECT = {'connector60': 'VDD', 'connector38': 'GND', 'connector33': 'P1.11', 'connector34': 'P1.12',
-             'connector35': 'P1.13', 'connector28': 'P1.06'}
+             'connector35': 'P1.13', 'connector28': 'P1.06', 'connector61': 'P5V0'}
 
 z = zipfile.ZipFile(FZZ)
 files = {n: z.read(n) for n in z.namelist()}
@@ -100,7 +102,7 @@ for i in root.find('instances'):
             d['views'][v.tag]['extras'] = we.attrib
     inst[i.get('modelIndex')] = d
 by_title = {d['title']: k for k, d in inst.items()}
-missing = [t for t in ['DK1', 'TSL2591', 'ADS1115', 'J7'] + ['S%d' % k for k in range(1, 7)] + ['R%d' % k for k in range(1, 7)] if t not in by_title]
+missing = [t for t in ['DK1', 'TSL2591', 'ADS1115', 'J7', 'J8', 'MQ2', 'R7', 'R8', 'C1'] + ['S%d' % k for k in range(1, 6)] + ['R%d' % k for k in range(1, 7)] if t not in by_title]
 if missing:
     err('missing instances: %s' % missing)
 
@@ -486,6 +488,69 @@ for s_ in shapes:
             err('copper %s is %.2f mm from mounting hole (%.1f, %.1f), keep-out %.1f' % (s_['who'], dd, hx, hy, G.HOLE_KEEPOUT))
 print('mounting holes: %d x %.1f mm at %s; closest copper %.2f mm from a hole centre (keep-out %.1f mm)'
       % (len(holes), G.HOLE_D, got, min_hole, G.HOLE_KEEPOUT))
+
+# ---- module bodies (v2.4): MQ-2 (32 x 22 mm, hot), TSL2591 (flat, face up), ADS1115 (face down): keep-outs and spacing
+ADS_BODY = (93.3, 26.1, 110.4, 54.0)
+BODIES = {'MQ-2': G.MQ_BODY, 'TSL2591': G.TSL_BODY, 'ADS1115': ADS_BODY}
+
+
+def rect_gap(a, b):
+    return math.hypot(max(b[0] - a[2], a[0] - b[2], 0), max(b[1] - a[3], a[1] - b[3], 0))
+
+
+def seg_hits_rect(p0, p1, r, m):
+    r = (r[0] - m, r[1] - m, r[2] + m, r[3] + m)
+    return d_seg_rect(p0, p1, r) == 0
+
+
+names = sorted(BODIES)
+spacing = {}
+for i in range(len(names)):
+    for j in range(i + 1, len(names)):
+        g_ = rect_gap(BODIES[names[i]], BODIES[names[j]])
+        spacing[(names[i], names[j])] = g_
+        if g_ < 3.0:
+            err('modules %s and %s only %.1f mm apart (min 3 mm)' % (names[i], names[j], g_))
+if rect_gap(BODIES['MQ-2'], BODIES['TSL2591']) < 35.0:
+    err('MQ-2 must be >= 35 mm from the TSL2591')
+if rect_gap(BODIES['MQ-2'], BODIES['ADS1115']) < 45.0:
+    err('MQ-2 must be >= 45 mm from the ADS1115')
+# nothing of the shield (pads, traces) under the MQ-2 body; no foreign pad under the other bodies
+for s_ in shapes:
+    if s_['kind'] == 'c':
+        for nm, r in BODIES.items():
+            if nm == 'TSL2591' and s_['who'].startswith('TSL2591.'):
+                continue
+            if nm == 'ADS1115' and s_['who'].startswith('ADS1115.'):
+                continue
+            if nm == 'MQ-2' and s_['who'].startswith('MQ2.'):
+                continue
+            if d_pt_rect(s_['c'], r) < s_['r']:
+                err('pad %s lies under the %s body' % (s_['who'], nm))
+for t in traces:
+    if seg_hits_rect(t['p0'], t['p1'], BODIES['MQ-2'], 0.3):
+        err('trace %s runs under the MQ-2 body' % t['mi'])
+# the MQ-2 body must stay clear of the screw heads and the soil headers; the TSL2591 clear of the P0/P2 pass-through pads
+for hx, hy, _ in holes:
+    for nm, r in BODIES.items():
+        if d_pt_rect((hx, hy), r) < 2.9:
+            err('%s body touches the screw head at (%.1f, %.1f)' % (nm, hx, hy))
+for hdr in ('P0', 'P2'):
+    for n in range(1, 21):
+        x_, y_ = G.hdr_pin_xy(hdr, n)
+        if d_pt_rect((x_, y_), BODIES['TSL2591']) < 1.5:
+            err('TSL2591 body too close to %s pad %d' % (hdr, n))
+soil = [(a_, b_) for t_, c_, (a_, b_) in pads_tht if t_.startswith('S') and t_[1:].isdigit()]
+d_soil = min(d_pt_rect(c_, BODIES['MQ-2']) for c_ in soil)
+d_ads_pads = min(d_pt_rect(c_, BODIES['MQ-2']) for t_, _, c_ in pads_tht if t_ == 'ADS1115')
+print('module spacing (mm between bodies): MQ-2 <-> TSL2591 %.1f, MQ-2 <-> ADS1115 %.1f, TSL2591 <-> ADS1115 %.1f; '
+      'MQ-2 body <-> nearest soil header pad %.1f; MQ-2 <-> ADS1115 pads %.1f'
+      % (spacing[('MQ-2', 'TSL2591')], spacing[('ADS1115', 'MQ-2')], spacing[('ADS1115', 'TSL2591')], d_soil, d_ads_pads))
+if d_soil < 8.0:
+    err('MQ-2 body only %.1f mm from a soil header pad' % d_soil)
+tsl_tr = sum(1 for t in traces if seg_hits_rect(t['p0'], t['p1'], BODIES['TSL2591'], 0))
+print('TSL2591 flat body %.1f..%.1f x %.1f..%.1f mm, %d trace segments pass under it (no part above any pad other than its own)'
+      % (BODIES['TSL2591'][0], BODIES['TSL2591'][2], BODIES['TSL2591'][1], BODIES['TSL2591'][3], tsl_tr))
 
 for n in notes:
     print('note:', n)

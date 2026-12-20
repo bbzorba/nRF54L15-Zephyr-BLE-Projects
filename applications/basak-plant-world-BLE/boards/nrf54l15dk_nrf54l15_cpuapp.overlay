@@ -163,7 +163,8 @@
  *  - S1: P1.13 (AIN6), direct SAADC. On the DK P1.13 is also button 0 (to
  *    GND, not initialised by this app). P1.14 is LED3 (left undriven by
  *    main.c, but wired to the LED), so it cannot be used.
- *  - S6: P1.06 (AIN2), direct SAADC (uart20 RTS removed above).
+ *  - MQ-2 gas sensor (gas.c, formerly S6): P1.06 (AIN2), SAADC, via the shield's
+ *    10k / 20k divider (AO 0..5 V -> 0..3.3 V; uart20 RTS removed above).
  *  - S2..S5: ADS1115 AIN0..3 on I2C22 (see &i2c22).
  * The shield has 1 MOhm pull-downs on every AOUT: an unplugged sensor reads
  * 0 V -> sent as 255 (N/A).
@@ -200,7 +201,7 @@
 
 / {
 	zephyr,user {
-		/* S1, S6 (SAADC), ADS1115 channel template for S2..S5 */
+		/* S1, MQ-2 (SAADC), ADS1115 channel template for S2..S5 */
 		io-channels = <&adc 6>, <&adc 2>, <&ads1115 0>;
 	};
 };
