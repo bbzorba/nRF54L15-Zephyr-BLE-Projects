@@ -203,9 +203,9 @@ a multimeter that the S6 AOUT pin is **never above 3.4 V** when the module is po
 the P1.06 flow-control note below (RTS/CTS switch off in the Board Configurator). Firmware 1.4.0 reads it as the gas sensor.
 
 **v2** (this file, `nRF54L15_DK_sensor_shield.fzz`): board outline = DK outline, **117.0 x 63.5 mm**, 6 mounting
-holes, 6x 1 MOhm pull-downs. v1 (62.5 x 35.5 mm, no pull-downs) is kept as `*_v1` files (`README_v1.md`,
-`nRF54L15_DK_sensor_shield_v1.fzz`, `tools/*_v1.py`, `parts/v1/`, `images/*_v1.*`); the v1 text below
-still applies to pin choices, assumptions and sources unless this section says otherwise.
+holes, 6x 1 MOhm pull-downs. The old v1 design files (62.5 x 35.5 mm) were removed on 2026-12-20 (user decision; they
+remain in git history); the v1 text below still applies to pin choices, assumptions and sources unless this section says
+otherwise.
 
 ![PCB v2](images/nRF54L15_DK_sensor_shield_pcb.png)
 
