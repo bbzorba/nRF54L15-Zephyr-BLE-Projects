@@ -3,7 +3,8 @@
 > **BLE-only project.** Shield for the nRF54L15 DK plant node (no Wi-Fi module; the Wi-Fi variant of this app was
 > deleted). v2.4 (2026-12-20) adds an MQ-2 gas sensor and puts the TSL2591 flat again; the section "v2.4" below
 > describes it, "Wire it today on the existing v2.3 shield" shows how to add the MQ-2 to a v2.3 board without
-> reprinting. The older sections (v2.3 and below) are kept as history; where they differ, v2.4 wins.
+> reprinting. Since the VDD fix (2026-12-20) the shield takes **both supplies from bottom sockets**: 3.3 V VDD from DK **P6**
+> (1x3, the DK's P6 jumper comes off) and 5 V from DK **P31** (2x2); J7/J8 are test points only. The older sections (v2.3 and below) are kept as history; where they differ, v2.4 wins.
 
 ## Review 2026-12-20 (independent check before ordering)
 
@@ -38,6 +39,21 @@ by one pitch) is caught (opens, 5V-GND short, DO connected).
   header; its pin 1 (P5V0) feeds the 5 V rail by a 0.6 mm bottom trace; pins 2..4 are unconnected pads (the KiCad template
   numbers them differently from Nordic). The J7/J8 GND trace was rerouted (y = 20.5, x = 48.6) so no copper passes the new
   socket pads. J8 is now a 5 V test point / fallback input.
+- **Major (fixed, 2026-12-20 VDD fix): 3.3 V VDD lead impossible to fit.** J7 was fed by a wire from DK P6 pin 2, which is
+  under the shield (11 mm gap, Dupont housing ~14 mm) and, worse, covered by the DK's P6 jumper. Fix, same as the 5 V feed:
+  a **1x3 female socket (8.5 mm) on the shield bottom plugs onto DK P6**. Nordic (nRF54L15 DK HW UG v1.0.0, fig. "External
+  VDDM supply"; nPM1304 EK UG connection table): **pin 1 = GND (right), pin 2 = VDD = VDD_nRF/VDDM, the nRF54L15 supply
+  (middle), pin 3 = PMIC buck output (left)**; the DK jumper sits on pins 3-2. With the shield on, **the jumper is removed
+  and the shield bridges pin 3 to pin 2** (0.6 mm bottom trace, carries the nRF + sensor current); pin 2/3 feed the VDD rail
+  (bottom trace down x = 25.83 and west along y = 5.54 to J7, then on as before). Pin 1 is a socket pad only. J7 is now a
+  VDD test point / fallback input. P6 is VDD_nRF, not VDD:IO (the buffered follower that also feeds the debugger; it left
+  the TSL2591 unpowered on 2026-12-04) and never P5V0 (5 V would reach the nRF I2C pins through the module pull-ups).
+- **P6 position (confidence: good, +-0.15 mm; verify by paper print).** No Nordic CAD file was used: the pads are measured
+  on the vector drawing of the UG figure rendered at 1200 dpi (51.0 px/mm; P1 pitch 2.54 mm = 129.5 px), referenced to P1
+  pin 1. The same drawing reproduces P1 pin 1 at 51.66/26.66 mm from the board edges (template 51.62/26.67), the board
+  height 63.45 mm (63.5) and P31 pin 1 at x 42.72 (template 42.76). Result: **P6 pins at y = 2.91 mm, x = 25.83 (pin 3),
+  28.37 (pin 2 VDD), 30.91 (pin 1)** in DK coordinates (old estimate 26.1/28.6/31.1, y 3.1). `review_check.py` checks the
+  row order, the 2.54 mm pitch and the VDD pad within 0.2 mm of that position.
 - **Resolved: P5V0 position.** The drawn "placeholder" (lower-left pin of P31) is correct: Nordic UG figure "nRF54L15 DK GPIO
   headers" (https://docs.nordicsemi.com/r/bundle/ug_nrf54l15_dk/page/ug/nrf54l15_dk/hw_desription/connector_if.html) shows the pin-1 circle and the
   "P5V0" label at the lower-left pin of P30/P31/P32; the KiCad template robbsabolovic/nRF54L15_Rebble_Shield_ThroughHole has
@@ -47,18 +63,23 @@ by one pitch) is caught (opens, 5V-GND short, DO connected).
 - **Minor (docs fixed):** the "wire it today on v2.3" section now names the lower-left pin and says how to connect under the
   shield (bare crimp contact or solder, no Dupont housing).
 
-**Numbers after the fix:** 91 trace segments (55 top, 36 bottom), 0 vias, min copper clearance between nets 0.750 mm
-(>= 0.3), copper >= 0.70 mm from the edge, >= 3.43 mm from a hole centre, closest foreign pad to a DK male pin 5.10 mm.
+**Numbers after the fixes (P31 + P6 sockets):** 124 pads, 94 trace segments (55 top, 39 bottom), 0 vias, min copper
+clearance between nets 0.750 mm (>= 0.3), copper >= 0.70 mm from the edge, >= 3.43 mm from a hole centre, closest foreign
+pad to a DK male pin 4.83 mm (J7 to P6 pin 3). Both checkers: 12/12 nets in breadboard, schematic and PCB view.
 
 **Remaining risks (check before / at assembly)**
-1. **J7 VDD lead has the same height problem:** DK P6 pin 2 is also under the shield (3 mm from the top edge, next to the
-   current-measure jumper). Use a bare crimp contact or a soldered wire, not a Dupont housing; measure 3.3 V on J7 first.
-2. DK male headers P31 and P1 must be the same height (both standard 2.54 mm headers on the DK figure); test-fit the bare
-   shield on the DK (or a 1:1 paper print) before soldering: P1 + P31 sockets and the six holes.
+1. **Paper-print test (before ordering):** print `images/nRF54L15_DK_sensor_shield_pcb.svg` at 100 % (check the 117.0 mm
+   board width with a ruler), pierce the pad centres and lay it on the DK: the P1, P31 and **P6** pins and the six holes
+   must line up. P6 is the one position taken from a drawing only (+-0.15 mm); a 1x3 socket tolerates that.
+2. DK male headers P6, P31 and P1 must be the same height (standard 2.54 mm headers on the DK figure); all three sockets
+   are 8.5 mm. Test-fit the bare shield with the three sockets before soldering anything else. **Remove the DK's P6 jumper
+   first** (keep it: refit it whenever the DK runs without the shield, or the nRF54L15 has no supply).
 3. Check 5.0 V between J8 5V and GND, and that P1.06 never exceeds 3.4 V with the MQ-2 in gas (DK VDD must be 3.3 V, not the
    1.8 V default, or the 3.31 V on P1.06 exceeds VDD + 0.3 V).
 4. MQ-2 modules differ: wire by the module's own pin labels (VCC GND DO AO). Never connect AO straight to an nRF pin.
-5. Hole diameter (3.2 mm) and the P6 / P5 positions are still approximate; Fritzing's GUI DRC has not been run.
+5. Hole diameter (3.2 mm) and the P5 position are still approximate; Fritzing's GUI DRC has not been run.
+6. First power-up: measure **3.3 V between J7 VDD and GND** (Board Configurator VDD = 3.3 V) and 5.0 V on J8. If J7 reads
+   0 V, the P6 socket does not make contact (the nRF54L15 is then unpowered too; nothing is damaged).
 
 ## v2.4: MQ-2 gas sensor, TSL2591 flat again (2026-12-20)
 
@@ -77,6 +98,12 @@ by one pitch) is caught (opens, 5V-GND short, DO connected).
   (heater ~150 mA). Pins 2..4 are socket pads only (not connected on the shield). 5 V reaches nothing else on the board.
   The former flying lead to the P5V0 pin is gone: that pin sits under the shield, where a Dupont housing (~14 mm) does not fit
   into the 11 mm gap between the boards.
+- **3.3 V VDD from the DK through a 1x3 socket on P6 (VDD fix 2026-12-20):** a 1x3 2.54 mm **female socket on the bottom**
+  (8.5 mm, like the P1/P31 sockets) plugs onto DK **P6** at x 25.83 / 28.37 / 30.91, y 2.91 mm. Pin 2 (middle) = DK VDD
+  (VDD_nRF), pin 3 (left, PMIC buck) is bridged to pin 2 on the shield, which replaces the DK's P6 jumper (**take the
+  jumper off before plugging the shield on; refit it when the shield is off**). Pin 1 (right, GND) is not connected.
+  **J7 "VDD TEST"** (1x2: GND, VDD) is the VDD test point; fallback only if the P6 socket is not fitted: keep the DK jumper
+  on and solder a wire from the **P6 pin 2 solder joint on the DK underside** to J7 pin 1 (no Dupont housing fits).
 - **J8 "5V TEST"** (1x2: 5V, GND) next to the MQ-2 header: test point of the 5 V rail (measure 5.0 V here after plugging the
   shield on). Fallback only if the P31 socket is not fitted: wire J8 pin 1 to the DK P5V0 pin. Never feed an external 5 V
   into J8 while the DK is powered (it would back-feed the DK's 5 V rail).
@@ -102,21 +129,23 @@ by one pitch) is caught (opens, 5V-GND short, DO connected).
   MQ-2 breakout (32 x 22 mm, sensor can ~18 mm high, heater hot: 150 mA x 5 V = 0.75 W). No pad or trace lies under it. The
   header is on its left; connect module and header with jumper wires or plug the module in with a right-angle header.
   The divider R7/R8/R6/C1 stands below the keep-out (y 52..55 mm), so the hot can does not sit above the resistors.
-- **Routing (still 0 vias):** J7 VDD now runs along y = 8.9 mm and the left edge (x = 2.0 mm) to S1 VCC (instead of x = 21);
+- **Routing (still 0 vias):** VDD: P6 pin 2 -> pin 3 (bridge, y = 2.91) -> down x = 25.83 -> west along y = 5.54 to J7
+  (bottom), then J7 VDD runs along y = 8.9 mm and the left edge (x = 2.0 mm) to S1 VCC (instead of x = 21);
   the P1.06 node leaves the divider on the top layer along y = 52.2 mm, up x = 47.5 mm and along y = 30.5 mm into P1 pin 9;
   the divider GND joins S1's GND pad; J8 GND / MQ-2 GND join the J7 GND trace, which runs along y = 20.5 mm and down
   x = 48.6 mm into P1 pin 2 (clear of the P31 socket); 5 V: P31 pin 1 -> x = 40.8 -> y = 23.04 (bottom) -> J8 -> MQ2 VCC5 (top);
   VDD for the TSL2591/ADS1115 runs up the right edge (x = 114.5) and along y = 14.5 mm. TSL2591 SCL on the top layer
   (y = 19.5), SDA on the bottom layer.
 - **Checks:** `python3 gen_fritzing.py && python3 check_fritzing.py && python3 review_check.py && python3 render_previews.py`
-  (in `tools/`): **12/12 nets complete in breadboard, schematic and PCB view** (both checkers), 91 trace segments (55 top,
-  36 bottom), **0 vias**, min copper clearance between nets 0.750 mm, copper >= 0.70 mm from the board edge, closest DK male
-  pin under a foreign shield pad 5.10 mm, closest copper to a mounting-hole centre 3.43 mm (keep-out 3.3), all module-spacing
+  (in `tools/`): **12/12 nets complete in breadboard, schematic and PCB view** (both checkers), 94 trace segments (55 top,
+  39 bottom), **0 vias**, min copper clearance between nets 0.750 mm, copper >= 0.70 mm from the board edge, closest DK male
+  pin under a foreign shield pad 4.83 mm, closest copper to a mounting-hole centre 3.43 mm (keep-out 3.3), all module-spacing
   and keep-out checks pass, 0 dangling wire ends. Fritzing's interactive DRC is not run.
 - **Breadboard view:** MQ2 header on strips 53..56, R8 / R6 / C1 flat from GND strip 54 to the node strip 59, R7 flat from the
   AO strip 56 to the node strip 59, J8 on strips 61/62; leads DK P5V0 (P31 pin 1; the P31 socket on the PCB) -> J8 and
   DK P1.06 -> node strip.
-- **BOM changes:** minus 1x S6 header; plus 1x **2x2 2.54 mm female socket, 8.5 mm (P31, bottom)**, 1x 1x4 header (MQ-2),
+- **BOM changes:** minus 1x S6 header; plus 1x **2x2 2.54 mm female socket, 8.5 mm (P31, bottom)**, 1x **1x3 2.54 mm
+  female socket, 8.5 mm (P6, bottom; VDD fix)**, 1x 1x4 header (MQ-2),
   1x 1x2 header (J8), 1x 10k, 1x 20k, 1x 100 nF (optional), 1x MQ-2 module. Resistors 1/4 W or 1/8 W axial, mounted standing.
 
 **Never connect AO directly to P1.06 or to any nRF pin.** AO swings up to 5 V; the nRF54L15 pin tolerates only VDD + 0.3 V
@@ -124,6 +153,11 @@ by one pitch) is caught (opens, 5V-GND short, DO connected).
 pins or the ADS1115/TSL2591 supply (3.3 V parts).
 
 ## Wire it today on the existing v2.3 shield (no reprint)
+
+**VDD on a v2.3 board (no P6 socket):** J7 still needs a lead to DK P6 pin 2 (middle pin of the 1x3 "VDDM CURRENT
+MEASURE" header at the top edge). That pin is under the shield and under the DK's P6 jumper, so a Dupont lead cannot be
+plugged on: keep the jumper on and **solder the wire to the P6 pin 2 solder joint on the DK underside**, lead it round the
+board edge to J7 pin 1 and measure 3.3 V on J7 before connecting sensors. Never VDD:IO, never P5V0.
 
 On the v2.3 board the former **S6 header** (pins top to bottom AOUT, GND, VCC at x = 81.25 mm) feeds P1.06 and already has the
 **1 MOhm R6** pull-down from its AOUT pad to GND. Use that header, but **leave its VCC pin empty (it is 3.3 V VDD)**:
@@ -342,7 +376,8 @@ Result: usable, with three conditions.
 
 ## Assumptions
 
-- **Supply.** The shield takes VDD from **J7 "VDD IN"** with a short wire from the DK VDD pin. This
+- **Supply.** (Superseded by the v2.4 VDD fix: VDD now comes through the P6 bottom socket, J7 is a test point.)
+  The shield takes VDD from **J7 "VDD IN"** with a short wire from the DK VDD pin. This
   is the pin the TSL2591 VIN uses today; Nordic's nPM1304 EK guide names it P6 pin 2. The P1
   header carries only VDD:IO, which gives the TSL2591 no power.
   - VDD must be **3.3 V**. The board default is 1.8 V; see `DEPLOYMENT.md`.
@@ -408,7 +443,8 @@ Result: usable, with three conditions.
    and test-fit it.
 2. **VDD.** Find the DK VDD pin (P6 pin 2, near the top edge; it may sit under the current-measure
    jumper). Measure **3.3 V**. It must not be VDD:IO, and it must never be P5V0 (5 V on P30-P32):
-   the ADS1115 pull-ups would put 5 V on the nRF's I2C pins.
+   the ADS1115 pull-ups would put 5 V on the nRF's I2C pins. (v2.4 VDD fix: P6 = 1x3 header, pin 1 GND right, pin 2 VDD
+   middle, pin 3 PMIC left; the shield's bottom socket takes it and replaces the jumper, see "Review 2026-12-20".)
 3. **Height.** The socket height must clear the DK P0/P2/P30-P32 pins: trim all shield leads on the
    bottom flush.
 4. **Before P1.06 (S6 / MQ-2) is used:** the uart20 RTS/CTS overlay change (done in firmware since 1.3) and the Board Configurator switch (see

@@ -56,9 +56,11 @@ EXPECT = {
             ('R8', 'GND'), ('C1', 'GND')] + [('S%d' % k, 'GND') for k in range(1, 6)] + [('R%d' % k, 'GND') for k in range(1, 7)],
 }
 # off-board ends (flying leads / DK pins that may be hybrid in PCB view)
-EXPECT_OFFBOARD = {'VDD 3V3': [('DK1', 'VDD')], '5V': [('DK1', 'P5V0')]}
+# DK P6 (Nordic nRF54L15 DK HW UG fig. "External VDDM supply" + nPM1304 EK UG): pin 1 GND (right), pin 2 VDD (middle,
+# VDD_nRF), pin 3 PMIC buck output (left, normally jumpered to pin 2). The shield socket bridges pin 3 to pin 2.
+EXPECT_OFFBOARD = {'VDD 3V3': [('DK1', 'VDD'), ('DK1', 'P6 pin 3')], '5V': [('DK1', 'P5V0')]}
 NO_CONNECT = [('TSL2591', '3.3V'), ('TSL2591', 'INT'), ('ADS1115', 'ALERT'), ('MQ2', 'DO'),
-              ('DK1', 'P31 pin 2'), ('DK1', 'P31 pin 3'), ('DK1', 'P31 pin 4')]
+              ('DK1', 'P31 pin 2'), ('DK1', 'P31 pin 3'), ('DK1', 'P31 pin 4'), ('DK1', 'P6 pin 1')]
 # nets that must never be joined (5 V must not reach any nRF pin or 3.3 V part)
 FORBIDDEN_PAIRS = [('5V', n) for n in EXPECT if n not in ('5V',)] + [('MQ_AO', n) for n in EXPECT if n not in ('MQ_AO',)]
 
@@ -592,6 +594,17 @@ def dk_pin_map(pads):
         info.append('PCB: P1.%02d pad at (%.3f, %.3f) mm = header pin %d (column %d, %s row)' % (port, x, y, n, col + 1, 'lower/odd' if odd else 'upper/even'))
     if 'P5V0' in byname:
         info.append('PCB: P5V0 pad at (%.3f, %.3f) mm' % byname['P5V0'][0])
+    # P6 socket: Nordic order left to right = pin 3 (PMIC), pin 2 (VDD), pin 1 (GND), 2.54 mm pitch, one row.
+    # Expected position from the Nordic UG drawing (measured independently, +-0.15 mm): VDD at DK (28.37, 2.91).
+    if all(k in byname for k in ('VDD', 'P6 pin 1', 'P6 pin 3')):
+        (x3, y3), (x2, y2), (x1, y1) = byname['P6 pin 3'][0], byname['VDD'][0], byname['P6 pin 1'][0]
+        info.append('PCB: P6 pads pin 3 (%.2f, %.2f), pin 2 VDD (%.2f, %.2f), pin 1 (%.2f, %.2f) mm' % (x3, y3, x2, y2, x1, y1))
+        if not (abs(x2 - x3 - 2.54) < 0.02 and abs(x1 - x2 - 2.54) < 0.02 and abs(y1 - y2) < 0.02 and abs(y3 - y2) < 0.02):
+            errors.append('PCB: P6 pads are not a 2.54 mm row with VDD in the middle')
+        if math.hypot(x2 - 28.37, y2 - 2.91) > 0.2:
+            errors.append('PCB: P6 VDD pad %.2f/%.2f mm off the Nordic drawing position (28.37, 2.91)' % (x2, y2))
+    else:
+        errors.append('PCB: P6 VDD socket pads missing')
 
 
 def silk_vs_pads(pads):

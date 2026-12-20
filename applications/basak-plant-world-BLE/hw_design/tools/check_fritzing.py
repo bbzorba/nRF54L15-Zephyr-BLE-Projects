@@ -3,8 +3,8 @@
 
 * unzip + parse every XML file (fz, fzp, svg); reject scripts / external references in SVGs
 * rebuild connectivity per view (wires, part buses, breadboard strips/rails) and check every net of
-  the shield netlist in breadboard, schematic and PCB view (PCB: traces only; hybrid connectors,
-  i.e. the off-board DK VDD pin, are skipped like Fritzing does); no two nets may be shorted
+  the shield netlist in breadboard, schematic and PCB view (PCB: traces only; hybrid connectors
+  are skipped like Fritzing does; since the VDD fix the DK VDD (P6) is a real socket pad); no two nets may be shorted
 * every wire end is attached (no dangling ends) in all views
 * geometric DRC of the PCB: copper clearance between different nets per layer (>= 0.254 mm),
   trace widths (signals >= 0.3 mm, VDD/GND >= 0.6 mm), trace ends on their pads, all copper inside
@@ -32,7 +32,7 @@ err = errors.append
 
 # expected nets: (instance title, connector NAME); DK pins by connector id
 NETS = {
-    'VDD': [('DK1', '#connector60'), ('J7', 'VDD'), ('TSL2591', 'VIN'), ('ADS1115', 'VDD')] + [('S%d' % k, 'VCC') for k in range(1, 6)],
+    'VDD': [('DK1', '#connector60'), ('DK1', '#connector66'), ('J7', 'VDD'), ('TSL2591', 'VIN'), ('ADS1115', 'VDD')] + [('S%d' % k, 'VCC') for k in range(1, 6)],
     'GND': [('DK1', '#connector38'), ('J7', 'GND'), ('TSL2591', 'GND'), ('ADS1115', 'GND'), ('ADS1115', 'ADDR')] + [('S%d' % k, 'GND') for k in range(1, 6)]
            + [('R%d' % k, 'GND') for k in range(1, 7)] + [('J8', 'GND'), ('MQ2', 'GND'), ('R8', 'GND'), ('C1', 'GND')],
     '5V (P5V0)': [('DK1', '#connector61'), ('J8', '5V'), ('MQ2', 'VCC5')],
@@ -48,7 +48,8 @@ NETS = {
 }
 POWER_NETS = ('VDD', 'GND', '5V (P5V0)')
 DK_EXPECT = {'connector60': 'VDD', 'connector38': 'GND', 'connector33': 'P1.11', 'connector34': 'P1.12',
-             'connector35': 'P1.13', 'connector28': 'P1.06', 'connector61': 'P5V0'}
+             'connector35': 'P1.13', 'connector28': 'P1.06', 'connector61': 'P5V0', 'connector65': 'P6 pin 1',
+             'connector66': 'P6 pin 3'}
 
 z = zipfile.ZipFile(FZZ)
 files = {n: z.read(n) for n in z.namelist()}
@@ -438,8 +439,8 @@ for hdr in ('P0', 'P1', 'P2'):
 # P0/P2 pass-through pads carry no shield traces
 for t in traces:
     for (omi, ocid, ol) in [x for c in t['conns'] for x in c[2]]:
-        if title_of.get(omi) == 'DK1' and ((int(ocid[9:]) < 60 and not (20 <= int(ocid[9:]) < 40)) or int(ocid[9:]) in (62, 63, 64)):
-            err('trace %s ends on P0/P2 pad or unused P31 socket pad %s' % (t['mi'], ocid))
+        if title_of.get(omi) == 'DK1' and ((int(ocid[9:]) < 60 and not (20 <= int(ocid[9:]) < 40)) or int(ocid[9:]) in (62, 63, 64, 65)):
+            err('trace %s ends on P0/P2 pad or unused P31/P6 socket pad %s' % (t['mi'], ocid))
 
 # shield THT pads must stay away from the DK male pins under the shield (P0, P2, P30..P32)
 dk_pins_under = [G.hdr_pin_xy(h, n) for h in ('P0', 'P2') for n in range(1, 21)]
