@@ -8,7 +8,7 @@ Outputs (relative to hw_design/):
   parts/Sensor_header_1x3_S1..S5.fzpz          1x3 2.54 mm headers VCC/GND/AOUT
   parts/MQ2_header_1x4.fzpz                    MQ-2 module header VCC5/GND/DO/AO
   parts/Resistor_R7_10k.fzpz, Resistor_R8_20k.fzpz, Cap_C1_100n.fzpz   MQ-2 AO divider (+ Pulldown_1M_R6)
-  parts/V5_IN_header_1x2.fzpz                  J8, wire input from the DK P5V0 pin
+  parts/V5_IN_header_1x2.fzpz                  J8, 5 V test point (5 V comes from DK P5V0 via the P31 socket)
   parts/VDD_IN_header_1x2.fzpz                 J7, wire input from the DK VDD pin
   nRF54L15_DK_sensor_shield.fzz
 
@@ -67,9 +67,17 @@ HDR_ROW = {'P0': (13.972, 11.432),    # (odd-pin row y, even-pin row y)
 PORT_MAX = {'P0': 4, 'P1': 14, 'P2': 10}     # highest port pin on the header (QFN48 nRF54L15)
 P5V0_HDR = {'P30': 12.67, 'P31': 25.37, 'P32': 38.07}   # 2x2 5 V headers, centre y; x 42.76/45.30
 P5V0_X = (42.761, 45.301)
-# P5V0 pin (pin 1 of P31, Nordic user guide: pin 1 P5V0, 2 and 4 GND, 3 do not connect). Which corner of the 2x2 header
-# is pin 1 is NOT documented: measure it. The drawn position is a placeholder (lower left pin of P31).
+# P5V0 = pin 1 of P30/P31/P32 (Nordic UG, connector interface: pin 1 P5V0 from the PMIC, 2 and 4 GND, 3 do not connect).
+# Pin 1 is the LOWER-LEFT pin (towards P2 / the USB side): review 2026-12-20, two independent sources agree:
+#  - Nordic UG figure "nRF54L15 DK GPIO headers" (connector_if page): each 2x2 header has its pin-1 circle and the
+#    "P5V0" label at the lower-left pin, "GND" at the top-left (same convention as P0..P2: pin 1 VDD:IO lower-left);
+#  - KiCad template robbsabolovic/nRF54L15_Rebble_Shield_ThroughHole: P31 VBUS pad at KiCad (95.61, 77.15) = DK (42.76, 26.64).
+# The template numbers the other three pins differently from Nordic, so only pin 1 is used on the shield.
 P5V0_PIN = (P5V0_X[0], P5V0_HDR['P31'] + 1.27)
+# v2.4 review: the shield takes P5V0 through a 2x2 female socket on its bottom side mating with the DK's P31 male header
+# (like the P1 socket); pins 2..4 are pass-through pads, not connected on the shield. Nordic pin order (odd row lower).
+P31_PIN = {1: (P5V0_X[0], P5V0_HDR['P31'] + 1.27), 2: (P5V0_X[0], P5V0_HDR['P31'] - 1.27),
+           3: (P5V0_X[1], P5V0_HDR['P31'] + 1.27), 4: (P5V0_X[1], P5V0_HDR['P31'] - 1.27)}
 VDD_PIN = (28.6, 3.1)                 # DK VDD pin used by the TSL2591 today (Nordic: P6 pin 2); approx.
 P6_X = (31.1, 28.6, 26.1)             # P6 pins 1 (GND), 2 (VDD), 3 (IDD side), approx.
 P5_PINS = ((33.5, 58.8), (36.05, 58.8), (38.6, 58.8))   # P5 "VDD SWD0 GND" male header, approx.
@@ -122,6 +130,8 @@ def dk_pins():
             out.append(('connector%d' % (h_i * 20 + n - 1), hdr, n, hdr_pin_name(hdr, n)))
     out.append(('connector60', 'P6', 2, 'VDD'))
     out.append(('connector61', 'P31', 1, 'P5V0'))
+    for n in (2, 3, 4):    # socket pads only, not connected on the shield (not on the DK GND bus on purpose)
+        out.append(('connector%d' % (60 + n), 'P31', n, 'P31 pin %d' % n))
     return out
 
 
@@ -129,7 +139,7 @@ def dk_cid(hdr, n):
     if hdr == 'P6':
         return 'connector60'
     if hdr == 'P31':
-        return 'connector61'
+        return 'connector%d' % (60 + n)
     return 'connector%d' % ({'P0': 0, 'P1': 20, 'P2': 40}[hdr] + n - 1)
 
 
@@ -188,7 +198,7 @@ def dk_breadboard_svg():
         if abs(px_ - VDD_PIN[0]) > 0.01:
             o.append('<rect x="%s" y="%s" width="0.64" height="0.64" fill="#d4af37"/>' % (f(px_ - 0.32), f(VDD_PIN[1] - 0.32)))
     t(VDD_PIN[0], 6.4, 'VDD', 1.2, 'middle', '#ffe060')
-    t(P5V0_PIN[0] - 3.2, P5V0_PIN[1] + 3.2, 'P5V0 = pin 1 (measure!)', 0.9, 'end', '#ffe060')
+    t(P5V0_PIN[0] - 3.2, P5V0_PIN[1] + 3.2, 'P5V0 = pin 1, lower left', 0.9, 'end', '#ffe060')
     t(31.1, 6.4, 'GND', 1.0)
     # 2x2 P5V0 headers
     for name, cy in P5V0_HDR.items():
@@ -219,7 +229,7 @@ def dk_breadboard_svg():
         x1, y1 = hdr_pin_xy(hdr, 1)
         o.append('<rect x="%s" y="%s" width="1.5" height="1.5" fill="none" stroke="#e03030" stroke-width="0.25"/>' % (f(x1 - 0.75), f(y1 - 0.75)))
     for cid, hdr, n, name in dk_pins():
-        x, y = (VDD_PIN if hdr == 'P6' else P5V0_PIN if hdr == 'P31' else hdr_pin_xy(hdr, n))
+        x, y = (VDD_PIN if hdr == 'P6' else P31_PIN[n] if hdr == 'P31' else hdr_pin_xy(hdr, n))
         o.append('<rect id="%spin" x="%s" y="%s" width="0.64" height="0.64" fill="#d4af37" stroke="#8a6d1e" stroke-width="0.08"/>'
                  % (cid, f(x - 0.32), f(y - 0.32)))
     o += ['</g>', '</svg>']
@@ -234,7 +244,7 @@ def dk_sch_pin(hdr, n):
     if hdr == 'P6':
         return 'R', 300.0
     if hdr == 'P31':
-        return 'R', 200.0
+        return 'R', 200.0 if n == 1 else 2600.0 + 100 * n
     if hdr == 'P1':
         return 'R', 500.0 + 100 * n
     if hdr == 'P0':
@@ -253,7 +263,7 @@ def dk_schematic_svg():
          '<text x="330" y="2420" font-family="Droid Sans" font-size="50" fill="#000000" font-weight="bold">P2 header</text>']
     for cid, hdr, n, name in dk_pins():
         side, y = dk_sch_pin(hdr, n)
-        lab = name if hdr in ('P6', 'P31') else '%s %s' % (n, name)
+        lab = (name if n == 1 else '%s (n.c.)' % name) if hdr == 'P31' else name if hdr == 'P6' else '%s %s' % (n, name)
         if side == 'L':
             o.append('<line id="%spin" x1="0" y1="%s" x2="300" y2="%s" stroke="#555555" stroke-width="10"/>' % (cid, f(y), f(y)))
             o.append('<rect id="%sterminal" x="0" y="%s" width="0" height="10" fill="none" stroke="none"/>' % (cid, f(y - 5)))
@@ -292,7 +302,14 @@ def dk_pcb_svg():
                  % (f(x1 - 1.27 - ox), f(yhe - 1.27 - oy)))
         o.append('<line x1="%s" y1="%s" x2="%s" y2="%s" stroke="#000000" stroke-width="0.3"/>'
                  % (f(x1 - 1.8 - ox), f(HDR_ROW[h][0] - 0.7 - oy), f(x1 - 1.8 - ox), f(HDR_ROW[h][0] + 0.7 - oy)))
-    for name in ('P31', 'P32'):
+    # P31: 2x2 female socket on the bottom (P5V0 = pin 1, lower left): solid outline + pin 1 mark
+    o.append('<rect x="%s" y="%s" width="5.08" height="5.08" fill="none" stroke="#000000" stroke-width="0.2"/>'
+             % (f(P5V0_X[0] - 1.27 - ox), f(P5V0_HDR['P31'] - 2.54 - oy)))
+    o.append('<line x1="%s" y1="%s" x2="%s" y2="%s" stroke="#000000" stroke-width="0.3"/>'
+             % (f(P5V0_X[0] - 1.8 - ox), f(P31_PIN[1][1] - 0.7 - oy), f(P5V0_X[0] - 1.8 - ox), f(P31_PIN[1][1] + 0.7 - oy)))
+    t(P5V0_X[0] + 1.27, P5V0_HDR['P31'] - 3.1, 'P31 5V', 1.0)
+    t(P5V0_X[0] - 1.9, P31_PIN[1][1] + 2.4, 'P5V0', 1.0, 'start')
+    for name in ('P32',):
         cy = P5V0_HDR[name]
         o.append('<rect x="%s" y="%s" width="5.08" height="5.08" fill="none" stroke="#000000" stroke-width="0.12" stroke-dasharray="0.6,0.6"/>'
                  % (f(P5V0_X[0] - 1.27 - ox), f(cy - 2.54 - oy)))
@@ -314,9 +331,9 @@ def dk_pcb_svg():
     t((mx0 + mx1) / 2, my0 + 6.4, 'KEEP CLEAR, NOTHING ELSE UNDER IT', 0.8)
     t(TSL_X0 + 2.54 * 2.5, TSL_PIN_Y - TSL_PAD_Y + 1.3, 'TSL2591 FLAT, FACE UP: KEEP OPEN ABOVE', 0.8)
     for i, nm in enumerate(TSL_PADS):
-        t(TSL_X0 + 2.54 * i, TSL_PIN_Y - 1.7, '3Vo' if nm == '3.3V' else nm, 0.7)
+        t(TSL_X0 + 2.54 * i, TSL_PIN_Y - 1.7, '3Vo' if nm == '3.3V' else nm, 1.0)
     for i, nm in enumerate(('VDD', 'GND', 'SCL', 'SDA', 'ADDR', 'ALRT', 'A0', 'A1', 'A2', 'A3')):
-        t(ADS_X - 1.5, ADS_Y0 + 2.54 * i + 0.3, nm, 0.8, 'end')
+        t(ADS_X - 1.5, ADS_Y0 + 2.54 * i + 0.35, nm, 1.0, 'end')
     for hx, hy in MOUNT_HOLES:   # screw head outline
         o.append('<circle cx="%s" cy="%s" r="2.9" fill="none" stroke="#000000" stroke-width="0.15"/>' % (f(hx - ox), f(hy - oy)))
     o.append('</g>')
@@ -326,6 +343,9 @@ def dk_pcb_svg():
             x, y = hdr_pin_xy(hdr, n)
             o.append('<circle id="%spin" cx="%s" cy="%s" r="%s" fill="none" stroke="#F7BD13" stroke-width="%s"/>'
                      % (dk_cid(hdr, n), f(x - ox), f(y - oy), f(P1_PAD_R), f(P1_PAD_SW)))
+    for n, (x, y) in sorted(P31_PIN.items()):   # P31 5 V socket (bottom): pin 1 P5V0, pins 2..4 not connected
+        o.append('<circle id="%spin" cx="%s" cy="%s" r="%s" fill="none" stroke="#F7BD13" stroke-width="%s"/>'
+                 % (dk_cid('P31', n), f(x - ox), f(y - oy), f(P1_PAD_R), f(P1_PAD_SW)))
     o += ['</g></g>', '</svg>']
     return '\n'.join(o)
 
@@ -346,7 +366,7 @@ def dk_fzp(base):
          '(pin n = port pin n-3; pins 1/20 VDD:IO, 2/19 GND) and the DK VDD pin (P6 pin 2 per Nordic, position approximate). '
          'Header positions from the community KiCad template robbsabolovic/nRF54L15_Rebble_Shield_ThroughHole (MIT), checked '
          'against the Nordic user guide figure. Breadboard view: top view of the DK. PCB view: the shield-side footprint only, '
-         'i.e. the 2x10 socket for P1 at its DK position, 2x10 pass-through pads for P0 and P2 (no shield traces) and silkscreen; VDD is a hybrid connector there.</description>',
+         'i.e. the 2x10 socket for P1 at its DK position, the 2x2 socket for P31 (P5V0 = pin 1, lower left), 2x10 pass-through pads for P0 and P2 (no shield traces) and silkscreen; VDD is a hybrid connector there.</description>',
          ' <views>',
          '  <iconView><layers image="icon/%s_icon.svg"><layer layerId="icon"/></layers></iconView>' % base,
          '  <breadboardView><layers image="breadboard/%s_breadboard.svg"><layer layerId="breadboard"/></layers></breadboardView>' % base,
@@ -355,14 +375,16 @@ def dk_fzp(base):
          ' </views>', ' <connectors>']
     for cid, hdr, n, name in dk_pins():
         if hdr == 'P31':
-            d = 'DK P5V0 (5.0 V from the USB/PMIC, pin 1 of P30/P31/P32; the position of pin 1 in the 2x2 header is not documented: measure 5 V against GND before wiring)'
+            d = ('DK P5V0 (5.0 V from the USB/PMIC), pin 1 of P31 = lower-left pin (Nordic UG figure: pin-1 circle + P5V0 label); '
+                 'the shield mates with it through a 2x2 female socket on its bottom side') if n == 1 else \
+                'P31 pin %d: socket pad only, not connected on the shield' % n
         elif hdr == 'P6':
             d = 'DK VDD (nRF:VDD, 1.8-3.3 V, set to 3.3 V). Nordic names it P6 pin 2; check the pin the TSL2591 uses today.'
         else:
             d = '%s pin %d: %s' % (hdr, n, name)
             if name in DK_NOTES:
                 d += ' (%s)' % DK_NOTES[name]
-        pcb_hybrid = '' if hdr in ('P0', 'P1', 'P2') else ' hybrid="yes"'
+        pcb_hybrid = '' if hdr in ('P0', 'P1', 'P2', 'P31') else ' hybrid="yes"'
         o += ['  <connector id="%s" name="%s" type="male">' % (cid, escape(name)),
               '   <description>%s</description>' % escape(d), '   <views>',
               '    <breadboardView><p layer="breadboard" svgId="%spin"/></breadboardView>' % cid,
@@ -716,7 +738,7 @@ def build_rc(mod, fname, label, kind, valtxt, title, desc, pins, pcb_swap=False,
     pc = [SVG_HEAD + '<svg xmlns="http://www.w3.org/2000/svg" version="1.2" width="%smm" height="%smm" viewBox="0 0 %s %s">'
           % (f(pw), f(ph), f(pw), f(ph)), '<g id="silkscreen">',
           '<circle cx="%s" cy="%s" r="1.3" fill="none" stroke="#000000" stroke-width="0.15"/>' % (f(ox), f(2.54 + oy)),
-          '<text x="%s" y="%s" font-family="OCRA" font-size="0.9" fill="#000000" text-anchor="middle">%s</text>' % (f(ox), f(oy - 1.2), label),
+          '<text x="%s" y="%s" font-family="OCRA" font-size="1.0" fill="#000000" text-anchor="middle">%s</text>' % (f(ox), f(oy - 1.2), label),
           '</g>', '<g id="copper1"><g id="copper0">']
     for i, y in enumerate(ys):
         pc.append('<circle id="connector%dpin" cx="%s" cy="%s" r="%s" fill="none" stroke="#F7BD13" stroke-width="%s"/>'
@@ -783,24 +805,25 @@ def build_c1():
                     [('P1.06', 'divider node = P1.06'), ('GND', 'ground')], bb_flat=(5, 'connector1'))
 
 
-MQ_PINS = [('VCC5', 'module supply 5 V (heater ~150 mA), from J8'), ('GND', 'ground'),
+MQ_PINS = [('VCC5', 'module supply 5 V (heater ~150 mA), DK P5V0 through the P31 socket'), ('GND', 'ground'),
            ('DO', 'digital output: not connected'), ('AO', 'analog output 0..5 V: only through R7 10k, NEVER directly to P1.06')]
 
 
 def build_mq2_header():
-    silk = [(0, -1.9, 'MQ-2', 1.2, 'middle')] + [(1.7, 2.54 * i + 0.4, nm, 0.9, 'start') for i, nm in enumerate(('VCC5', 'GND', 'DO', 'AO'))]
+    silk = [(0, -1.9, 'MQ-2', 1.2, 'middle')] + [(1.7, 2.54 * i + 0.4, nm, 1.0, 'start') for i, nm in enumerate(('VCC5', 'GND', 'DO', 'AO'))]
     return header_part('MQ2_header_1x4_3f6b8d1e5a2c4097b7d3e0a9c5f14b82_1', 'MQ2_header_1x4.fzpz',
                        'MQ-2 gas module header (1x4 2.54 mm: VCC5 GND DO AO)', 'MQ2', MQ_PINS, silk,
-                       'MQ-2 gas sensor module connection, 1x4 2.54 mm male header, top to bottom VCC5 (5 V from J8), GND, DO '
+                       'MQ-2 gas sensor module connection, 1x4 2.54 mm male header, top to bottom VCC5 (5 V, DK P5V0 via P31), GND, DO '
                        '(not connected), AO (to R7 10k only). Wired with jumper wires or plugged in.', 'MQ-2 module', pin1_top=True)
 
 
 def build_v5_in():
-    silk = [(-1.0, -1.7, 'J8 5V IN', 1.0, 'start'), (1.6, 0.45, 'GND', 1.0, 'start'), (1.6, 2.54 + 0.45, '5V', 1.0, 'start')]
+    silk = [(-1.0, -1.7, 'J8 5V TEST', 1.0, 'start'), (1.6, 0.45, 'GND', 1.0, 'start'), (1.6, 2.54 + 0.45, '5V', 1.0, 'start')]
     return header_part('V5_IN_header_1x2_7a1d4c9e2b6f4083a5e7d0c8b3f91e26_1', 'V5_IN_header_1x2.fzpz',
                        '5 V input header (1x2 2.54 mm: 5V GND)', 'J8',
-                       [('5V', '5 V input for the MQ-2 heater: wire from the DK P5V0 pin (P30/P31/P32 pin 1)'), ('GND', 'ground (optional return wire)')],
-                       silk, 'MQ-2 supply input. Pin 1 5V (wire it to the DK P5V0 pin, 5.0 V, never to P1.06 or VDD), pin 2 GND.', 'J8 5V in')
+                       [('5V', '5 V rail of the MQ-2 heater (= DK P5V0 through the P31 socket): test point / fallback input'), ('GND', 'ground')],
+                       silk, 'MQ-2 5 V rail test point. The rail comes from DK P5V0 through the P31 socket; only if that socket is not fitted, '
+                       'wire J8 pin 1 to the DK P5V0 pin instead. Never feed an external 5 V here while the DK is powered.', 'J8 5V')
 
 
 # =============================================================================================
@@ -885,6 +908,8 @@ CL_X = {'R7': 14.0, 'R8': 19.0, 'R6': 24.0, 'C1': 29.0}
 X_GM = 6.4                         # MQ-2 GND link column
 Y_NODE = 30.5                      # P1.06 node trace between P1 and P2
 X_NODE = 47.5
+X_GP1 = 48.6                       # J7/J8 GND riser into P1 pin 2 (east of the P31 socket)
+X_5V = 40.8                        # 5 V riser from the P31 socket pin 1 (between the MQ-2 keep-out and the socket)
 
 
 def mq_xy(i):
@@ -1169,7 +1194,8 @@ def main():
         # J7 GND -> down the left side -> along the P1 even row into P1 pin 2 (DK GND; the DK joins it to pin 19);
         # the J8 / MQ-2 GND link joins at (23.5, 20.5)
         ('GND', TOP, PWR, [(J7_X, J7_Y['GND']), (23.5, J7_Y['GND']), (23.5, J8_Y['GND'])], (J7, 'connector1'), None),
-        ('GND', TOP, PWR, [(23.5, J8_Y['GND']), (23.5, P1(2)[1]), P1(2)], None, D('P1', 2)),
+        # (review 2026-12-20: along y=20.5 and down x=48.6, clear of the new P31 socket pads at y 24.1 / 26.6)
+        ('GND', TOP, PWR, [(23.5, J8_Y['GND']), (X_GP1, J8_Y['GND']), (X_GP1, P1(2)[1]), P1(2)], None, D('P1', 2)),
         # ADS GND and ADDR (address 0x48) -> strap right of the pads -> down -> left to the x=88 riser
         ('GND', TOP, PWR, [ads_xy(1), (X_GR, ay(1)), (X_GR, ay(4))], (ADS, A['GND']), None),
         # TSL GND (top): up to y=13.5, right to the strap column, down into the ADS GND strap
@@ -1191,6 +1217,8 @@ def main():
     ] + [
         # ---- MQ-2 (top layer): 5 V from J8 to VCC5 (0.6 mm: heater 150 mA)
         ('5V', TOP, PWR, [(J8_X, J8_Y['5V']), MQP(0)], (J8, 'connector0'), (MQ, M['VCC5'])),
+        # 5 V from the P31 socket pin 1 (DK P5V0) to J8 (bottom layer: west, north past the P31 pin 2 pad, west along y=23.04)
+        ('5V', BOT, PWR, [P31_PIN[1], (X_5V, P31_PIN[1][1]), (X_5V, J8_Y['5V']), (J8_X, J8_Y['5V'])], D('P31', 1), (J8, 'connector0')),
         # AO -> down the left side -> along y=54.74 into R7 (bottom pad)
         ('MQ_AO', TOP, SIG, [MQP(3), (MQ_X, CL_YB), (CL_X['R7'], CL_YB)], (MQ, M['AO']), RB7),
         # P1.06 node (top): R7 - R8 - R6 - C1 along y=52.2, then to P1 pin 9 via x=47.5 and y=30.5
@@ -1279,7 +1307,7 @@ def main():
     yl = bbx(1, 'A')[1]
     p0, p1 = bbx(61, 'A'), bbx(53, 'A')
     bbw([p0, (p0[0], yl + 1.05 * 90), (p1[0], yl + 1.05 * 90), p1], ('BB', 'pin61A'), ('BB', 'pin53A'), WHT, 'J8 5V -> MQ-2 VCC5')
-    bbw([DK.scene('breadboardView', dk_cid('P31', 1)), bbx(61, 'D')], D('P31', 1), ('BB', 'pin61D'), WHT, 'DK P5V0 -> J8 5V IN (flying lead)')
+    bbw([DK.scene('breadboardView', dk_cid('P31', 1)), bbx(61, 'D')], D('P31', 1), ('BB', 'pin61D'), WHT, 'DK P5V0 (P31 pin 1) -> J8 5V (P31 socket on the PCB)')
     bbw([DK.scene('breadboardView', dk_cid('P1', 9)), bbx(59, 'E')], D('P1', 9), ('BB', 'pin59E'), PUR, 'DK P1.06 -> divider node')
 
     # ---------------- Schematic ----------------

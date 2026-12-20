@@ -438,8 +438,8 @@ for hdr in ('P0', 'P1', 'P2'):
 # P0/P2 pass-through pads carry no shield traces
 for t in traces:
     for (omi, ocid, ol) in [x for c in t['conns'] for x in c[2]]:
-        if title_of.get(omi) == 'DK1' and int(ocid[9:]) < 60 and not (20 <= int(ocid[9:]) < 40):
-            err('trace %s ends on P0/P2 pad %s' % (t['mi'], ocid))
+        if title_of.get(omi) == 'DK1' and ((int(ocid[9:]) < 60 and not (20 <= int(ocid[9:]) < 40)) or int(ocid[9:]) in (62, 63, 64)):
+            err('trace %s ends on P0/P2 pad or unused P31 socket pad %s' % (t['mi'], ocid))
 
 # shield THT pads must stay away from the DK male pins under the shield (P0, P2, P30..P32)
 dk_pins_under = [G.hdr_pin_xy(h, n) for h in ('P0', 'P2') for n in range(1, 21)]
