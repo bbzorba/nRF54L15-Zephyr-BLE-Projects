@@ -58,7 +58,8 @@ Hex mask, bit0 = S1 .. bit4 = S5 (bit5 = S6 is ignored: P1.06 is the MQ-2 input,
 | Sampling | one SAADC read every 10 s (`APP_GAS_CHECK_INTERVAL_S`) and with every 60 s sample; the value is notified with every sample and **immediately when the alarm flag changes** |
 | Warm-up | 180 s after boot (`APP_GAS_WARMUP_S`): value reported, flag bit1 set, no alarm |
 | Alarm | AO >= 2000 mV (`APP_GAS_ALARM_MV`), clears below 1800 mV (`APP_GAS_HYST_MV`) |
-| N/A | pin voltage < 50 mV (module unplugged, the 1 MOhm pulls to 0) or ADC error: `gas_mv = 0xFFFF` |
+| N/A | pin voltage < 50 mV or ADC error: `gas_mv = 0xFFFF`. Since 1.4.1 also when the **presence probe** fails (below) |
+| Presence probe (1.4.1) | before each read P1.06 is a GPIO input with the internal pull-down (~13 kOhm) for 2 ms and one SAADC sample is taken; < `APP_GAS_DETECT_MV` (30 mV) = nothing drives the pin -> N/A (a floating input otherwise reads ~110 mV = bogus ~165). Then the pull is removed (`GPIO_DISCONNECTED`) for the real read, so the value is unchanged. Connected: pin ~ 0.44 x AO with the pull-down (Rb' ~ 7.8k), a heated MQ-2 (AO >= 0.3 V) gives >= 100 mV. Trade-off: AO below ~70-90 mV (module cold, first seconds) also shows N/A. The nRF54L15 SAADC has no internal resistor (RESP) so the GPIO pull is used. Kconfig `APP_GAS_DETECT`, `APP_GAS_DETECT_MV`; host test in `tests/gas_logic_test.c` |
 | Kconfig | `APP_GAS_DIV_TOP_OHM=10000`, `APP_GAS_DIV_BOTTOM_OHM=20000`, `APP_GAS_PULLDOWN_OHM=1000000` (used for the mV conversion) |
 
 The S6 soil channel is removed: the moisture array keeps 6 bytes, S6 is always 255 (N/A), so the hub/website stay compatible.

@@ -61,6 +61,20 @@ int main(void)
 	r = gas_evaluate(&st, &cfg, 0, 250);
 	CHECK(r.ao_mv == GAS_MV_NA && r.flags == 0 && r.alarm_changed);
 
+	/* presence probe: pin with ~13k internal pull-down; Thevenin AO via 10k, Rb=20k||1M||13k */
+	{
+		double rb = 1.0 / (1.0 / 20000 + 1.0 / 1e6 + 1.0 / 13000);
+		int lo = (int)(300 * rb / (10000 + rb) + 0.5);        /* clean-air AO 0.3 V */
+		int lo5 = (int)(300 * rb / (10000 + 5000 + rb) + 0.5); /* + 5k module source */
+		double rbw = 1.0 / (1.0 / 20000 + 1.0 / 1e6 + 1.0 / 10000); /* weakest pull-down */
+
+		CHECK(lo >= 100 && lo5 >= 80);
+		CHECK(gas_probe_present(lo, 30) && gas_probe_present(lo5, 30));
+		CHECK(gas_probe_present((int)(300 * rbw / (15000 + rbw)), 30));
+		CHECK(!gas_probe_present(0, 30) && !gas_probe_present(5, 30) && !gas_probe_present(-1, 30));
+		CHECK(gas_probe_present(30, 30) && !gas_probe_present(29, 30));
+	}
+
 	{
 		uint8_t b[4];
 		struct gas_result e = {.ao_mv = 0x1234, .flags = 3};

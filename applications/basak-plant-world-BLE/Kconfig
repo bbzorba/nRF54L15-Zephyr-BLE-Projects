@@ -79,6 +79,33 @@ config APP_GAS_PULLDOWN_OHM
 	int "Shield pull-down on the P1.06 net (parallel to R2), ohm; 0 = none"
 	default 1000000
 
+config APP_GAS_DETECT
+	bool "Detect an unconnected MQ-2 (internal pull-down probe before each read)"
+	default y
+	help
+	  Before each gas read, P1.06 is switched to a GPIO input with the nRF54L
+	  internal pull-down (~13 kOhm) for about 2 ms and sampled. A floating
+	  pin (nothing wired, or the module unplugged) is pulled to ~0 V and the
+	  node reports N/A (0xFFFF). A pin driven by the MQ-2 AO through R1 stays
+	  above APP_GAS_DETECT_MV. The pull-down is then removed (pin back to
+	  disconnected) for the real reading, so it does not disturb the value
+	  and costs no standing current. The nRF54L15 SAADC has no internal
+	  resistor ladder (CH.CONFIG.RESP exists only on nRF52/53/91), hence the
+	  GPIO pull.
+
+config APP_GAS_DETECT_MV
+	int "Probe threshold at the pin with the pull-down on (mV)"
+	range 5 500
+	default 30
+	help
+	  Connected: pin = AO * Rb' / (R1 + Rb'), Rb' = (R2 || 1M || ~13k pull-down)
+	  ~ 7.8k, so pin ~ 0.44 * AO (about 0.34 * AO if the module adds ~5k source
+	  impedance). A heated MQ-2 in clean air has AO >= ~0.3 V = 100..130 mV at
+	  the pin, well above 30 mV. Floating: ~0 mV. Trade-off: a connected module
+	  whose AO is below ~70..90 mV (cold, first seconds after power) is also
+	  shown as N/A until it warms up. Raise it for noisier boards, lower it
+	  to detect a weaker AO.
+
 endmenu
 
 source "Kconfig.zephyr"

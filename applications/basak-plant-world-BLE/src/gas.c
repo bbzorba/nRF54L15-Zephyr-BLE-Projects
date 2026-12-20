@@ -1,5 +1,6 @@
 #include <zephyr/kernel.h>
 #include <zephyr/drivers/adc.h>
+#include <zephyr/drivers/gpio.h>
 #include <zephyr/logging/log.h>
 
 #include "gas.h"
@@ -22,6 +23,12 @@ static const struct gas_cfg cfg = {
 
 BUILD_ASSERT(CONFIG_APP_GAS_HYST_MV <= CONFIG_APP_GAS_ALARM_MV, "hysteresis above alarm level");
 
+#if CONFIG_APP_GAS_DETECT
+/* P1.06 (AIN2) as GPIO, only used to switch the internal pull-down on for the probe. */
+#define GAS_PIN 6
+static const struct device *const gpio1 = DEVICE_DT_GET(DT_NODELABEL(gpio1));
+#endif
+
 static struct gas_state state;
 static bool adc_ok;
 
@@ -35,20 +42,40 @@ int gas_init(void)
 	return 0;
 }
 
+static int32_t read_pin_mv(void)
+{
+	int16_t buf;
+	struct adc_sequence seq = {.buffer = &buf, .buffer_size = sizeof(buf)};
+	int32_t v;
+
+	if (adc_sequence_init_dt(&saadc_gas, &seq) != 0 || adc_read_dt(&saadc_gas, &seq) != 0) {
+		return -1;
+	}
+	v = buf;
+	return adc_raw_to_millivolts_dt(&saadc_gas, &v) == 0 ? v : -1;
+}
+
 void gas_check(struct gas_result *r)
 {
 	int32_t pin_mv = -1;
 
 	if (adc_ok) {
-		int16_t buf;
-		struct adc_sequence seq = {.buffer = &buf, .buffer_size = sizeof(buf)};
+		bool present = true;
 
-		if (adc_sequence_init_dt(&saadc_gas, &seq) == 0 && adc_read_dt(&saadc_gas, &seq) == 0) {
-			int32_t v = buf;
+#if CONFIG_APP_GAS_DETECT
+		if (device_is_ready(gpio1)) {
+			int32_t probe;
 
-			if (adc_raw_to_millivolts_dt(&saadc_gas, &v) == 0) {
-				pin_mv = v;
-			}
+			gpio_pin_configure(gpio1, GAS_PIN, GPIO_INPUT | GPIO_PULL_DOWN);
+			k_busy_wait(2000);
+			probe = read_pin_mv();
+			gpio_pin_configure(gpio1, GAS_PIN, GPIO_DISCONNECTED);
+			present = gas_probe_present(probe, CONFIG_APP_GAS_DETECT_MV);
+			LOG_DBG("gas probe %d mV present %d", (int)probe, present);
+		}
+#endif
+		if (present) {
+			pin_mv = read_pin_mv();
 		}
 	}
 	*r = gas_evaluate(&state, &cfg, pin_mv, (uint32_t)(k_uptime_get() / 1000));

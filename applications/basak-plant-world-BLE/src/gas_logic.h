@@ -35,6 +35,9 @@ struct gas_result {
 	bool alarm_changed;
 };
 
+/* Presence probe: pin voltage with the internal pull-down on. True = something drives the pin. */
+bool gas_probe_present(int32_t probe_mv, uint32_t min_mv);
+
 /* Pin millivolts -> AO millivolts (rounded). */
 uint32_t gas_pin_to_ao_mv(uint32_t pin_mv, const struct gas_cfg *cfg);
 

@@ -21,6 +21,11 @@ uint32_t gas_pin_to_ao_mv(uint32_t pin_mv, const struct gas_cfg *cfg)
 	return (uint32_t)(((uint64_t)pin_mv * (cfg->div_top_ohm + rb) + rb / 2) / rb);
 }
 
+bool gas_probe_present(int32_t probe_mv, uint32_t min_mv)
+{
+	return probe_mv >= 0 && (uint32_t)probe_mv >= min_mv;
+}
+
 struct gas_result gas_evaluate(struct gas_state *st, const struct gas_cfg *cfg,
 			       int32_t pin_mv, uint32_t uptime_s)
 {
