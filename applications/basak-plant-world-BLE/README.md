@@ -69,7 +69,7 @@ calibrated; the alarm level is a relative threshold (check it in clean air after
 | Characteristic | UUID | Properties | Value |
 |---|---|---|---|
 | heartbeat | `a7c10002-...` | read, notify | uint32 LE counter |
-| light_lux | `a7c10003-...` | read, notify | uint32 LE milli-lux (0xFFFFFFFF = N/A) |
+| light_lux | `a7c10003-...` | read, notify | uint32 LE milli-lux; **0xFFFFFFFF = N/A** (TSL2591 absent / probe or read failed; a missing sensor is re-probed every 10 min, silently) |
 | moisture | `a7c10004-...` | read, notify | 6 x uint8 percent (255 = N/A; S6 always 255) |
 | **gas** | `a7c10005-...` | read, notify (encrypted link) | 4 bytes: uint16 LE `gas_mv` (AO millivolts, 0xFFFF = N/A), uint8 `flags` (bit0 alarm, bit1 warm-up), uint8 reserved = 0 |
 
@@ -78,5 +78,5 @@ Attribute order in the service (existing indices unchanged, the new characterist
 
 ### Host test
 
-`gcc -Wall -Wextra -Isrc tests/gas_logic_test.c src/gas_logic.c -o /tmp/gas_test && /tmp/gas_test` (divider maths, N/A,
-warm-up, hysteresis, encoding).
+`gcc -Wall -Wextra -Isrc tests/gas_logic_test.c src/gas_logic.c -o /tmp/gas_test && /tmp/gas_test` (divider maths, gas N/A,
+warm-up, hysteresis, encoding, lux N/A mapping).

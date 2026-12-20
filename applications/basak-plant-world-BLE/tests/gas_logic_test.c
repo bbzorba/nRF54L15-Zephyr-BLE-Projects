@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "gas_logic.h"
+#include "light_logic.h"
 
 static int fails;
 #define CHECK(c) do { if (!(c)) { printf("FAIL line %d: %s\n", __LINE__, #c); fails++; } } while (0)
@@ -70,6 +71,12 @@ int main(void)
 		gas_encode(&e, b);
 		CHECK(b[0] == 0xFF && b[1] == 0xFF && b[2] == 0 && b[3] == 0);
 	}
+
+	/* lux N/A: any error -> 0xFFFFFFFF, real values pass through (even 0 lux) */
+	CHECK(light_report(-19, 0) == 0xFFFFFFFFu);
+	CHECK(light_report(-5, 1234) == 0xFFFFFFFFu);
+	CHECK(light_report(0, 0) == 0);
+	CHECK(light_report(0, 123456) == 123456);
 
 	printf(fails ? "%d FAILED\n" : "all gas_logic tests passed\n", fails);
 	return fails != 0;

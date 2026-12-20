@@ -41,6 +41,28 @@ void light_suspend(void)
 	}
 }
 
+/* A missing TSL2591 (not soldered / unplugged) is re-probed this often, silently:
+ * only a change (found / lost) is logged. */
+#define LIGHT_RETRY_S 600
+static int64_t next_retry;
+static bool was_ready;
+
+static void light_retry(void)
+{
+	if (k_uptime_get() < next_retry) {
+		return;
+	}
+	next_retry = k_uptime_get() + (int64_t)LIGHT_RETRY_S * 1000;
+	(void)device_init(dev);
+	if (device_is_ready(dev) != was_ready) {
+		was_ready = device_is_ready(dev);
+		LOG_INF("TSL2591 %s", was_ready ? "found" : "lost: N/A");
+	}
+	if (was_ready) {
+		light_suspend();
+	}
+}
+
 int light_get_lux(uint32_t *milli_lux)
 {
 	struct sensor_value v;
@@ -51,8 +73,11 @@ int light_get_lux(uint32_t *milli_lux)
 		return -EINVAL;
 	}
 	if (!device_is_ready(dev)) {
-		/* Driver init failed (sensor missing/miswired); device_init is not retried. */
-		return -ENODEV;
+		/* Driver init failed (sensor missing/miswired): re-probe every LIGHT_RETRY_S. */
+		light_retry();
+		if (!device_is_ready(dev)) {
+			return -ENODEV;
+		}
 	}
 	/* Power up, wait for one full integration cycle, read, power down. */
 	err = tsl_power(true);
@@ -106,13 +131,16 @@ int light_probe(void)
 		}
 	}
 	LOG_INF("I2C scan done: %d device(s)", found);
+	next_retry = k_uptime_get() + (int64_t)LIGHT_RETRY_S * 1000;
 	if (device_is_ready(dev)) {
+		was_ready = true;
 		light_suspend();
 		return 0;
 	}
 	int err = device_init(dev);
 
-	LOG_INF("TSL2591 init: %d (%s)", err, device_is_ready(dev) ? "ready" : "not ready");
+	was_ready = device_is_ready(dev);
+	LOG_INF("TSL2591 init: %d (%s)", err, was_ready ? "ready" : "not ready");
 	light_suspend(); /* powered up only while sampling */
 	return device_is_ready(dev) ? 0 : -ENODEV;
 }

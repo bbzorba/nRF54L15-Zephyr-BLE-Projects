@@ -248,15 +248,13 @@ static void gas_fast_check(void)
  */
 static void sample_and_notify(void)
 {
-	uint32_t mlux;
+	uint32_t mlux = 0;
 	int lerr = light_get_lux(&mlux);
 	uint8_t mp[MOIST_N];
 	char line[192];
 	int n = IS_ENABLED(CONFIG_LOG) ? 0 : (int)sizeof(line); /* no log: build no line */
 
-	if (lerr) {
-		mlux = LIGHT_INVALID; /* no sensor / read error: N/A */
-	}
+	mlux = light_report(lerr, mlux); /* no sensor / read error: 0xFFFFFFFF = N/A */
 	for (int i = 0; i < MOIST_N; i++) {
 		int32_t raw, mv;
 		int merr = moisture_read(i, &raw, &mv, &mp[i]);

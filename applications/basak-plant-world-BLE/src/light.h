@@ -4,8 +4,7 @@
 
 /* Read ambient light in milli-lux (lux * 1000). Returns 0 or -errno
  * (-ENODEV if the sensor is absent; call again later to retry). */
-/* Sentinel sent as milli-lux when the sensor is missing / read fails (= N/A). */
-#define LIGHT_INVALID 0xFFFFFFFFu
+#include "light_logic.h"   /* LIGHT_INVALID (0xFFFFFFFF = N/A) and light_report() */
 
 int light_get_lux(uint32_t *milli_lux);
 int light_probe(void);
