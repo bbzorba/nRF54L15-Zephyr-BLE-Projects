@@ -1,0 +1,41 @@
+*Pick And Place List
+*Company=
+*Author=
+*eMail=
+*
+*Project=shield
+*Date=21:41:11
+*CreatedBy=Fritzing 0.9.3b.04.19.5c895d327c44a3114e5fcc9d8260daf0cbb52806
+*
+*
+*Coordinates in mm, always center of component
+*Origin 0/0=Lower left corner of PCB
+*Rotation in degree (0-360, math. pos.)
+*
+*No;Value;Package;X;Y;Rotation;Side;Name
+1;;;6.29999;-42.43;0;Bottom;J8
+2;;THT, standing, 2.54 mm pitch;19;-10.63;0;Bottom;R8
+3;;THT, standing, 2.54 mm pitch;65.375;-7.83;0;Bottom;R3
+4;;THT, standing, 2.54 mm pitch;24;-10.63;0;Bottom;R6
+5;;;101.832;-23.47;0;Bottom;ADS1115
+6;;THT, standing, 2.54 mm pitch;29;-10.63;0;Bottom;C1
+7;;;62.275;-5.33001;0;Bottom;S3
+8;;THT, standing, 2.54 mm pitch;71.725;-7.83;0;Bottom;R4
+9;;;8.00001;-4.99999;0;Bottom;H4
+10;;THT, standing, 2.54 mm pitch;14;-10.63;0;Bottom;R7
+11;;;12.6;-58.5;0;Bottom;H1
+12;;;74.975;-5.33001;0;Bottom;S5
+13;;;94.35;-52.85;0;Bottom;TSL2591
+14;;;44;-58.5;0;Bottom;H2
+15;;;106;-4.99999;0;Bottom;H6
+16;;;5.57001;-27.4;0;Bottom;MQ2
+17;;;113.1;-58.5;0;Bottom;H3
+18;;THT, standing, 2.54 mm pitch;59.025;-7.83;0;Bottom;R2
+19;;;48.125;-5.33001;0;Bottom;S1
+20;;;58.5;-31.75;0;Bottom;DK1
+21;;;68.625;-5.33001;0;Bottom;S4
+22;;THT, standing, 2.54 mm pitch;78.075;-7.83;0;Bottom;R5
+23;;THT, standing, 2.54 mm pitch;52.675;-7.83;0;Bottom;R1
+24;;;44;-4.99999;0;Bottom;H5
+25;;;55.925;-5.33001;0;Bottom;S2
+26;;;17.35;-59.93;0;Bottom;J7

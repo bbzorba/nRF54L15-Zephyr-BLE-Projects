@@ -6,6 +6,27 @@
 > reprinting. Since the VDD fix (2026-12-20) the shield takes **both supplies from bottom sockets**: 3.3 V VDD from DK **P6**
 > (1x3, the DK's P6 jumper comes off) and 5 V from DK **P31** (2x2); J7/J8 are test points only. The older sections (v2.3 and below) are kept as history; where they differ, v2.4 wins.
 
+## Order these files (Gerber check 2026-12-20)
+
+- **Upload `nRF54L15_DK_sensor_shield_gerbers.zip`** (folder `gerbers/`, exported by Fritzing 0.9.3b `-gerber` from the
+  committed sketch). Settings: 2 layers, 1.6 mm FR-4, plated holes, HASL, any colour; 117.0 x 63.5 mm.
+- `tools/check_gerbers.py` checks these manufactured files independently: it rebuilds the copper netlist from the
+  Gerber flashes/traces plus the drill file and compares it with the expected nets. Result: 124 plated holes, all with
+  pads on both layers; 12/12 nets complete, no shorts; minimum copper clearance 0.496 mm; annular ring 0.35 mm; drills
+  1.0 mm (pins) and 3.2 mm (mounting); copper >= 0.5 mm from every mounting hole. A mutation test (one trace removed,
+  one short added) is caught.
+- GND reaches the DK through **two** DK GND pins, P1 pin 2 (MQ-2, J7, J8) and P1 pin 19 (sensors, ADS1115, TSL2591,
+  divider). The DK ground plane joins them, so this is one net; both P1 GND socket pins must be soldered.
+- **Do not re-save the sketch in the Fritzing GUI before ordering.** Fritzing 0.9.3b drops the top-layer trace-to-pad
+  links of these generated parts from its model when it saves (the copper it exports stays identical: checked on a
+  GUI-saved copy). Order from the zip.
+- **C1 (100 nF) is optional; leave it out if you have none.** It only filters noise on the P1.06 ADC node. Firmware
+  1.4.2 waits 5 ms after the MQ-2 presence probe so readings are also correct with C1 fitted. R7 10k / R8 20k are
+  **required**: the MQ-2 runs on 5 V and its AO can reach ~5 V, the nRF pin takes at most VDD + 0.3 V (3.6 V).
+- Before ordering, open `images/nRF54L15_DK_sensor_shield_pcb.svg` (true size, 117 mm wide) in Chrome/Edge, print it at
+  **scale 100 %** (not "fit to page"), check 117 mm with a ruler, and push the paper over the DK's P1, P31 and P6 pins. The two P6 pins the shield bridges (left and
+  middle, seen from the top with the USB-C edge on the left) must be the two that carry the DK's factory jumper.
+
 ## Review 2026-12-20 (independent check before ordering)
 
 Done with a separate checker, `tools/review_check.py`, which imports neither the generator nor `check_fritzing.py`. It
