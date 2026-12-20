@@ -26,6 +26,8 @@ the trial image itself once its BLE is up (`ota.c`); MCUboot reverts at the next
 until the hub reads back "slot 0 = new image, confirmed". The hub pairs with the node by passkey entry (LESC, level
 4) so it may use the SMP characteristic; sensor notifications keep running on the same connection.
 `make ota-win` (PC Bluetooth, needs a close node) still works.
+Duration: ~200 s for the 184 KB image with hub >= 1.4.3 (ATT MTU 247; ~320 s with the older 65-byte MTU). Needs hub >= 1.4.2 for node 1.4.0 (gas characteristic).
+
 
 ## Link tuning (2026-12-19, measured from the hub's MQTT/status)
 
