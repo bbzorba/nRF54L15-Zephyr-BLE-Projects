@@ -9,7 +9,10 @@
  *
  * Low power: between samples the main thread sleeps and Zephyr idles the CPU
  * (System ON, WFI; System OFF is not used, it would drop the BLE link). The
- * hub's link gets low-power connection parameters (HUB_CONN_PARAM below).
+ * hub's link gets low-power connection parameters (HUB_CONN_PARAM below), and
+ * while the hub is connected the node advertises only once per second (the
+ * advertising is then only needed by a PC/phone for an update). The I2C
+ * peripheral is off between transfers, the DK's flash chip in deep power-down.
  * No LEDs are driven (TODO: dry-plant LED alert, see main()).
  *
  * Console: in normal operation the app writes to the console (UART20 ->
@@ -30,6 +33,7 @@
 #include <zephyr/bluetooth/bluetooth.h>
 #include <zephyr/bluetooth/conn.h>
 #include <zephyr/bluetooth/gatt.h>
+#include <hal/nrf_gpio.h>
 
 #include "living_room_svc.h"
 #include "light.h"
@@ -55,13 +59,13 @@ LOG_MODULE_REGISTER(basak_plant_world, LOG_LEVEL_INF);
  * Connection parameters requested for the hub's link (the one that is only
  * encrypted, Just Works = security level 2; a PC/phone doing an update is
  * passkey-authenticated and keeps its fast parameters).
- * Interval 400-500 ms, peripheral latency 3: when it has nothing to send the
- * node listens only every 4th event (every 1.6-2 s); notifications still go
- * out at the next event. Supervision timeout 8 s (> 2 x 4 x 500 ms = 4 s,
- * with margin for the hub's shared Wi-Fi/BLE radio).
+ * Interval 400-500 ms, no peripheral latency, 20 s supervision timeout: 40
+ * chances to keep a weak link. Up to 1.4.x it was latency 3 / 8 s (the node
+ * listened every 1.6-2 s, 4 chances): on 2026-12-24 a link at about -85 to
+ * -95 dBm dropped every one to two minutes with it.
  * Sent 10 s after encryption so the hub's GATT discovery runs fast first.
  */
-#define HUB_CONN_PARAM BT_LE_CONN_PARAM(320, 400, 3, 800)
+#define HUB_CONN_PARAM BT_LE_CONN_PARAM(320, 400, 0, 2000)
 #define HUB_PARAM_DELAY K_SECONDS(10)
 
 /* Service UUID in the advertisement, name in the scan response. */
@@ -72,6 +76,13 @@ static const struct bt_data ad[] = {
 static const struct bt_data sd[] = {
 	BT_DATA(BT_DATA_NAME_COMPLETE, DEVICE_NAME, DEVICE_NAME_LEN),
 };
+
+/* Hub not connected: 100-150 ms, so it finds the node quickly. Hub connected:
+ * 1-1.2 s, only a PC/phone still needs to find the node.
+ */
+#define ADV_FAST BT_LE_ADV_CONN_FAST_2
+#define ADV_SLOW BT_LE_ADV_PARAM(BT_LE_ADV_OPT_CONN, BT_GAP_ADV_SLOW_INT_MIN, \
+				 BT_GAP_ADV_SLOW_INT_MAX, NULL)
 
 static struct k_work adv_work;
 static uint32_t heartbeat;
@@ -86,6 +97,14 @@ void lr_svc_subscribed(void)
 	/* Called from the BT stack: let the main thread sample and notify now */
 	atomic_set(&sample_now, 1);
 	k_sem_give(&wake_sem);
+	k_work_submit(&adv_work); /* the hub is connected: advertise slowly */
+}
+
+static void conn_is_hub(struct bt_conn *conn, void *user)
+{
+	if (lr_svc_is_subscribed(conn)) {
+		*(bool *)user = true;
+	}
 }
 
 static void param_work_handler(struct k_work *work)
@@ -106,8 +125,16 @@ static void param_work_handler(struct k_work *work)
 
 static void adv_work_handler(struct k_work *work)
 {
-	int err = bt_le_adv_start(BT_LE_ADV_CONN_FAST_2, ad, ARRAY_SIZE(ad), sd, ARRAY_SIZE(sd));
+	static bool slow_now;
+	bool slow = false;
+	int err;
 
+	bt_conn_foreach(BT_CONN_TYPE_LE, conn_is_hub, &slow);
+	if (slow != slow_now) {
+		(void)bt_le_adv_stop();
+		slow_now = slow;
+	}
+	err = bt_le_adv_start(slow ? ADV_SLOW : ADV_FAST, ad, ARRAY_SIZE(ad), sd, ARRAY_SIZE(sd));
 	if (err == -ENOMEM) {
 		/* All CONFIG_BT_MAX_CONN links in use; restarted on disconnect */
 		LOG_DBG("Connection slots full, advertising paused");
@@ -142,6 +169,7 @@ static void disconnected(struct bt_conn *conn, uint8_t reason)
 		param_conn = NULL;
 		bt_conn_unref(conn);
 	}
+	k_work_submit(&adv_work); /* the hub is gone: back to fast advertising at once */
 }
 
 static void le_param_updated(struct bt_conn *conn, uint16_t interval, uint16_t latency,
@@ -230,12 +258,28 @@ static void gas_notify(const struct gas_result *g)
 	lr_svc_gas_update(v);
 }
 
+/* No MQ-2 found at the last 3 reads: look again only with the next sample. One
+ * failed probe of a connected MQ-2 doesn't pause the fast alarm check.
+ */
+#define GAS_ABSENT_READS 3
+static uint8_t gas_misses;
+
+static void gas_count_misses(const struct gas_result *g)
+{
+	if (g->ao_mv != GAS_MV_NA) {
+		gas_misses = 0;
+	} else if (gas_misses < GAS_ABSENT_READS) {
+		gas_misses++;
+	}
+}
+
 /* Fast gas check: one SAADC read; notifies at once when the alarm flag changes. */
 static void gas_fast_check(void)
 {
 	struct gas_result g;
 
 	gas_check(&g);
+	gas_count_misses(&g);
 	if (g.alarm_changed) {
 		gas_notify(&g);
 		LOG_WRN("gas alarm %s (AO %u mV)", (g.flags & GAS_FLAG_ALARM) ? "ON" : "off", g.ao_mv);
@@ -273,6 +317,7 @@ static void sample_and_notify(void)
 	struct gas_result g;
 
 	gas_check(&g);
+	gas_count_misses(&g);
 	gas_notify(&g);
 	if (n < (int)sizeof(line)) {
 		if (g.ao_mv != GAS_MV_NA) {
@@ -296,6 +341,45 @@ static void sample_and_notify(void)
 	/* TODO: dry-plant alert on an LED (mp[i] below a threshold), later. */
 }
 
+/* The DK's MX25R64 flash (P2.05 CS, P2.01 SCK, P2.02 MOSI) is not used and has
+ * no driver here: send it into deep power-down (command 0xB9) once by hand
+ * instead of leaving it in standby. CS stays driven high, a low pulse on it
+ * wakes the chip.
+ */
+#define FLASH_CS   NRF_GPIO_PIN_MAP(2, 5)
+#define FLASH_SCK  NRF_GPIO_PIN_MAP(2, 1)
+#define FLASH_MOSI NRF_GPIO_PIN_MAP(2, 2)
+
+static void ext_flash_sleep(void)
+{
+	nrf_gpio_pin_set(FLASH_CS);
+	nrf_gpio_pin_clear(FLASH_SCK);
+	nrf_gpio_pin_clear(FLASH_MOSI);
+	nrf_gpio_cfg_output(FLASH_CS);
+	nrf_gpio_cfg_output(FLASH_SCK);
+	nrf_gpio_cfg_output(FLASH_MOSI);
+	k_busy_wait(5);
+	/* After a reboot it may still be in deep power-down and would ignore the
+	 * command: wake it first (CS pulse, then tRDP 35 us).
+	 */
+	nrf_gpio_pin_clear(FLASH_CS);
+	k_busy_wait(2);
+	nrf_gpio_pin_set(FLASH_CS);
+	k_busy_wait(100);
+	nrf_gpio_pin_clear(FLASH_CS);
+	k_busy_wait(1);
+	for (int i = 7; i >= 0; i--) {
+		nrf_gpio_pin_write(FLASH_MOSI, (0xB9 >> i) & 1);
+		k_busy_wait(1);
+		nrf_gpio_pin_set(FLASH_SCK);
+		k_busy_wait(1);
+		nrf_gpio_pin_clear(FLASH_SCK);
+	}
+	k_busy_wait(1);
+	nrf_gpio_pin_set(FLASH_CS);
+	nrf_gpio_pin_clear(FLASH_MOSI);
+}
+
 int main(void)
 {
 	int err;
@@ -306,6 +390,7 @@ int main(void)
 	 * power. TODO: LED logic for dry plants (see sample_and_notify()).
 	 */
 	ota_init();
+	ext_flash_sleep();
 	(void)light_probe();
 	(void)moisture_init();
 	(void)gas_init();
@@ -339,10 +424,10 @@ int main(void)
 		if (now >= next_sample) {
 			sample_and_notify();
 			next_sample = now + SAMPLE_MS;
-			next_gas = now + GAS_MS;
+			next_gas = gas_misses >= GAS_ABSENT_READS ? next_sample : now + GAS_MS;
 		} else if (now >= next_gas) {
 			gas_fast_check();
-			next_gas = now + GAS_MS;
+			next_gas = gas_misses >= GAS_ABSENT_READS ? next_sample : now + GAS_MS;
 		}
 		if (now >= next_hb) {
 			lr_svc_heartbeat_update(++heartbeat);

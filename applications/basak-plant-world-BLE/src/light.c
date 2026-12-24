@@ -13,9 +13,9 @@ static const struct i2c_dt_spec tsl_i2c = I2C_DT_SPEC_GET(DT_NODELABEL(tsl2591))
 
 /*
  * Power-down between samples (TSL2591: ~275 uA active, ~2.3 uA powered down).
- * The Zephyr driver only does this through CONFIG_PM_DEVICE, which would also
- * keep the console UARTE enabled all the time (its low-power mode is compiled
- * out with PM_DEVICE). So the ENABLE register (0x00) is written directly:
+ * The Zephyr driver only does this through CONFIG_PM_DEVICE, which the debug
+ * build (debug.conf) has off for the console UARTE's own low-power mode. So the
+ * ENABLE register (0x00) is written directly, the same in both builds:
  * PON|AEN = 0x03 (same value the driver's init writes) or 0 = power down.
  * Gain/integration registers keep their values while powered down.
  */

@@ -1,4 +1,4 @@
-# basak-plant-world-BLE (1.4.0)
+# basak-plant-world-BLE (1.5.0)
 
 Copy of `ble_plant_tracker` 1.2.2 (same BLE identity "living-room-node", services, UUIDs, MCUboot signing, passkey
 handling) for the ESP32-C6 home hub (node `living_room`): TSL2591 lux (optional, may be absent), up to 5 soil-moisture
@@ -40,8 +40,25 @@ Node in the living room, hub about -90 dBm away. 30-minute windows, node 100 % o
 | **Node TX +8 dBm** (`CONFIG_BT_CTLR_TX_PWR_PLUS_8`, 1.3.4) | node 1.3.4, hub 1.3.22 | **-82.5, -89 dBm** (kept) |
 | + hub TX +9 dBm (`CONFIG_APP_BLE_TX_PWR_DBM=9`) | node 1.3.4, hub 1.3.23 | -85.0, -95 dBm (not better: the hub's RSSI is set by the node's TX; reverted to the +3 dBm default, hub 1.3.24) |
 
-The hub (central) applies the connection parameters itself (500 ms interval, latency 3, 8 s supervision timeout);
-the node's own request only covers Just Works links and never fires for the hub's authenticated link.
+The hub (central) applies the connection parameters itself; the node's own request only covers Just Works links and
+never fires for the hub's authenticated link. Since hub 1.5.0 / node 1.5.0: 400-500 ms interval, no latency, 20 s
+supervision timeout. Before (latency 3, 8 s) the link had about 4 chances to survive; on 2026-12-24, at -85 to -95 dBm, it
+dropped every one to two minutes. The node now listens at every event (2 per second), the price for the stable link.
+
+## Power saving (1.5.0)
+
+| Part | Setting |
+|---|---|
+| Advertising | hub subscribed: every 1-1.2 s (only a PC/phone still needs it); hub gone: every 100-150 ms at once |
+| CPU | sleeps between events; ADC settling uses sleeps, no busy waits |
+| I2C22 | off between transfers (`CONFIG_PM_DEVICE_RUNTIME`, `zephyr,pm-device-runtime-auto`) |
+| TSL2591, ADS1115 | powered down between samples |
+| MQ-2 check | without an MQ-2 only with each sample; with one, every `CONFIG_APP_GAS_CHECK_INTERVAL_S` as before |
+| DK flash (MX25R64) | deep power-down at boot |
+| LEDs, console, log | not driven / off |
+
+TX power stays at +8 dBm (weak link). Not switchable by firmware: the soil sensors and the MQ-2 heater (wired to the
+supply) and the LEDs of the DK's debugger.
 
 ## Enabled sensors (`CONFIG_APP_MOIST_ENABLED_MASK`)
 

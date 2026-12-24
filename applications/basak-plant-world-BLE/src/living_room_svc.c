@@ -92,6 +92,11 @@ static void notify_u32(const struct bt_gatt_attr *attr, uint32_t v)
 	(void)bt_gatt_notify(NULL, attr, le, sizeof(le));
 }
 
+bool lr_svc_is_subscribed(struct bt_conn *conn)
+{
+	return bt_gatt_is_subscribed(conn, &lr_svc.attrs[2], BT_GATT_CCC_NOTIFY);
+}
+
 void lr_svc_heartbeat_update(uint32_t counter)
 {
 	hb_value = counter;

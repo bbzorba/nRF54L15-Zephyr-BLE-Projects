@@ -112,13 +112,15 @@
 	/* Log output only (no shell). Without RX the UARTE driver uses its
 	 * low-power mode: the peripheral (and its clock) is on only while a log
 	 * line is sent, instead of a receiver running all the time (~0.1-0.5 mA).
-	 * Needs CONFIG_PM_DEVICE=n (see light.c).
+	 * Needs CONFIG_PM_DEVICE=n (debug.conf; without it the UART is off).
 	 */
 	disable-rx;
 };
 
 &i2c22 {
 	status = "okay";
+	/* Peripheral and pins off between transfers (needs CONFIG_PM_DEVICE_RUNTIME) */
+	zephyr,pm-device-runtime-auto;
 	clock-frequency = <I2C_BITRATE_FAST>;
 	pinctrl-0 = <&i2c22_default>;
 	pinctrl-1 = <&i2c22_sleep>;

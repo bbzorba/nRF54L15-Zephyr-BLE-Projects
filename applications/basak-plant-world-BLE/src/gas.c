@@ -67,14 +67,17 @@ void gas_check(struct gas_result *r)
 			int32_t probe;
 
 			gpio_pin_configure(gpio1, GAS_PIN, GPIO_INPUT | GPIO_PULL_DOWN);
-			k_busy_wait(2000);
+			k_msleep(2);
 			probe = read_pin_mv();
 			gpio_pin_configure(gpio1, GAS_PIN, GPIO_DISCONNECTED);
-			/* Let the node recover from the pull-down before the real read:
-			 * with the optional C1 (100 nF) fitted, tau = (10k || 20k) * 100 nF
-			 * ~ 0.67 ms; 5 ms is > 7 tau (< 0.1 % error). */
-			k_busy_wait(5000);
 			present = gas_probe_present(probe, CONFIG_APP_GAS_DETECT_MV);
+			if (present) {
+				/* Let the node recover from the pull-down before the real
+				 * read: with the optional C1 (100 nF) fitted, tau =
+				 * (10k || 20k) * 100 nF ~ 0.67 ms; 5 ms is > 7 tau
+				 * (< 0.1 % error). */
+				k_msleep(5);
+			}
 			LOG_DBG("gas probe %d mV present %d", (int)probe, present);
 		}
 #endif

@@ -17,7 +17,10 @@
 #ifndef LIVING_ROOM_SVC_H_
 #define LIVING_ROOM_SVC_H_
 
+#include <stdbool.h>
 #include <stdint.h>
+
+#include <zephyr/bluetooth/conn.h>
 #include <zephyr/bluetooth/uuid.h>
 
 #define LR_UUID_BASE(n) BT_UUID_128_ENCODE(0xa7c10000 | (n), 0x1b2c, 0x4d3e, 0x8f90, 0x6c6976696e67)
@@ -26,6 +29,9 @@
 #define LR_UUID_LUX_VAL       LR_UUID_BASE(3)
 #define LR_UUID_MOIST_VAL     LR_UUID_BASE(4)
 #define LR_UUID_GAS_VAL       LR_UUID_BASE(5)
+
+/* True for the hub: this central has the heartbeat notifications on. */
+bool lr_svc_is_subscribed(struct bt_conn *conn);
 
 /* Notify subscribed centrals (no-op when nobody is subscribed). */
 void lr_svc_heartbeat_update(uint32_t counter);
