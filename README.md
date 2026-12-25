@@ -10,6 +10,8 @@ Zephyr / nRF Connect SDK workspace for the **nRF54L15 DK**, developed on
 | Board | `nrf54l15dk/nrf54l15/cpuapp`, flashed/debugged via the on-board J-Link |
 | Python | 3.12+ (workspace venv in `.venv`) |
 
+How it is built inside (boot, flash layout, diagrams): [ARCHITECTURE.md](ARCHITECTURE.md).
+
 ## Applications
 
 | App | What it does |
